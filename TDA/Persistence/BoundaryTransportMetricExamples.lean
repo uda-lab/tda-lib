@@ -156,52 +156,77 @@ private theorem sharp_atomic_triangle :
   rcases translated_powered_values with ⟨h01, h12, h02⟩
   norm_num [boundaryTransportDistance, h01, h12, h02]
 
-private theorem approximation_distance_bounds (p : ℝ) (hp : 1 ≤ p)
-    (μ ν : Measure Interior) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-    (hμ : (∫⁻ x, ENNReal.ofReal (depth x ^ p) ∂μ) < ∞)
-    (hν : (∫⁻ x, ENNReal.ofReal (depth x ^ p) ∂ν) < ∞)
-    (ε : ℝ≥0∞) (hε : 0 < ε) :
+private def approximationSourceLaw : Measure Interior :=
+  Measure.dirac Reverse.farSource
+
+private def approximationTargetLaw : Measure Interior :=
+  Measure.dirac Reverse.farTarget
+
+private theorem approximationSource_moment :
+    (∫⁻ x, ENNReal.ofReal (depth x ^ (1 : ℝ)) ∂approximationSourceLaw) < ∞ := by
+  simp [approximationSourceLaw, depth_eq, Reverse.farSource]
+
+private theorem approximationTarget_moment :
+    (∫⁻ x, ENNReal.ofReal (depth x ^ (1 : ℝ)) ∂approximationTargetLaw) < ∞ := by
+  simp [approximationTargetLaw, depth_eq, Reverse.farTarget]
+
+example :
     ∃ D E : FiniteWeightedDiagram,
-      atomicMeasure D univ = μ univ ∧ atomicMeasure E univ = ν univ ∧
-      boundaryTransportDistance p μ ν ≤
-        boundaryTransportDistance p (atomicMeasure D) (atomicMeasure E) + (ε + ε) ∧
-      boundaryTransportDistance p (atomicMeasure D) (atomicMeasure E) ≤
-        boundaryTransportDistance p μ ν + (ε + ε) := by
-  obtain ⟨D, hD, hnearD⟩ := exists_atomicMeasure_approx_same_mass p hp μ hμ ε hε
-  obtain ⟨E, hE, hnearE⟩ := exists_atomicMeasure_approx_same_mass p hp ν hν ε hε
+      atomicMeasure D univ = approximationSourceLaw univ ∧
+      atomicMeasure E univ = approximationTargetLaw univ ∧
+      boundaryTransportDistance 1 approximationSourceLaw approximationTargetLaw ≤
+        boundaryTransportDistance 1 (atomicMeasure D) (atomicMeasure E) + (1 + 1) ∧
+      boundaryTransportDistance 1 (atomicMeasure D) (atomicMeasure E) ≤
+        boundaryTransportDistance 1 approximationSourceLaw approximationTargetLaw + (1 + 1) := by
+  letI : IsFiniteMeasure approximationSourceLaw := by
+    change IsFiniteMeasure (Measure.dirac Reverse.farSource)
+    infer_instance
+  letI : IsFiniteMeasure approximationTargetLaw := by
+    change IsFiniteMeasure (Measure.dirac Reverse.farTarget)
+    infer_instance
+  obtain ⟨D, hD, hnearD⟩ := exists_atomicMeasure_approx_same_mass 1 (by norm_num)
+    approximationSourceLaw approximationSource_moment 1 (by norm_num)
+  obtain ⟨E, hE, hnearE⟩ := exists_atomicMeasure_approx_same_mass 1 (by norm_num)
+    approximationTargetLaw approximationTarget_moment 1 (by norm_num)
   have : IsFiniteMeasure (atomicMeasure D) := atomicMeasure_isFinite D
   have : IsFiniteMeasure (atomicMeasure E) := atomicMeasure_isFinite E
-  have hDrev : boundaryTransportDistance p (atomicMeasure D) μ ≤ ε := by
+  have hDrev : boundaryTransportDistance 1 (atomicMeasure D) approximationSourceLaw ≤ 1 := by
     rw [boundaryTransportDistance_symm]
     exact hnearD.le
-  have hErev : boundaryTransportDistance p (atomicMeasure E) ν ≤ ε := by
+  have hErev : boundaryTransportDistance 1 (atomicMeasure E) approximationTargetLaw ≤ 1 := by
     rw [boundaryTransportDistance_symm]
     exact hnearE.le
   refine ⟨D, E, hD, hE, ?_, ?_⟩
   · calc
-      boundaryTransportDistance p μ ν ≤ boundaryTransportDistance p μ (atomicMeasure D) +
-          boundaryTransportDistance p (atomicMeasure D) ν :=
-        boundaryTransportDistance_triangle p hp μ (atomicMeasure D) ν
-      _ ≤ boundaryTransportDistance p μ (atomicMeasure D) +
-          (boundaryTransportDistance p (atomicMeasure D) (atomicMeasure E) +
-            boundaryTransportDistance p (atomicMeasure E) ν) :=
-        add_le_add le_rfl (boundaryTransportDistance_triangle p hp (atomicMeasure D)
-          (atomicMeasure E) ν)
-      _ ≤ ε + (boundaryTransportDistance p (atomicMeasure D) (atomicMeasure E) + ε) :=
+      boundaryTransportDistance 1 approximationSourceLaw approximationTargetLaw ≤
+          boundaryTransportDistance 1 approximationSourceLaw (atomicMeasure D) +
+          boundaryTransportDistance 1 (atomicMeasure D) approximationTargetLaw :=
+        boundaryTransportDistance_triangle 1 (by norm_num) approximationSourceLaw
+          (atomicMeasure D) approximationTargetLaw
+      _ ≤ boundaryTransportDistance 1 approximationSourceLaw (atomicMeasure D) +
+          (boundaryTransportDistance 1 (atomicMeasure D) (atomicMeasure E) +
+            boundaryTransportDistance 1 (atomicMeasure E) approximationTargetLaw) :=
+        add_le_add le_rfl (boundaryTransportDistance_triangle 1 (by norm_num)
+          (atomicMeasure D) (atomicMeasure E) approximationTargetLaw)
+      _ ≤ 1 + (boundaryTransportDistance 1 (atomicMeasure D) (atomicMeasure E) + 1) :=
         add_le_add hnearD.le (add_le_add le_rfl hErev)
-      _ = boundaryTransportDistance p (atomicMeasure D) (atomicMeasure E) + (ε + ε) := by
+      _ = boundaryTransportDistance 1 (atomicMeasure D) (atomicMeasure E) + (1 + 1) := by
         ac_rfl
   · calc
-      boundaryTransportDistance p (atomicMeasure D) (atomicMeasure E) ≤
-          boundaryTransportDistance p (atomicMeasure D) μ +
-            boundaryTransportDistance p μ (atomicMeasure E) :=
-        boundaryTransportDistance_triangle p hp (atomicMeasure D) μ (atomicMeasure E)
-      _ ≤ boundaryTransportDistance p (atomicMeasure D) μ +
-          (boundaryTransportDistance p μ ν + boundaryTransportDistance p ν (atomicMeasure E)) :=
-        add_le_add le_rfl (boundaryTransportDistance_triangle p hp μ ν (atomicMeasure E))
-      _ ≤ ε + (boundaryTransportDistance p μ ν + ε) :=
+      boundaryTransportDistance 1 (atomicMeasure D) (atomicMeasure E) ≤
+          boundaryTransportDistance 1 (atomicMeasure D) approximationSourceLaw +
+            boundaryTransportDistance 1 approximationSourceLaw (atomicMeasure E) :=
+        boundaryTransportDistance_triangle 1 (by norm_num) (atomicMeasure D)
+          approximationSourceLaw (atomicMeasure E)
+      _ ≤ boundaryTransportDistance 1 (atomicMeasure D) approximationSourceLaw +
+          (boundaryTransportDistance 1 approximationSourceLaw approximationTargetLaw +
+            boundaryTransportDistance 1 approximationTargetLaw (atomicMeasure E)) :=
+        add_le_add le_rfl (boundaryTransportDistance_triangle 1 (by norm_num)
+          approximationSourceLaw approximationTargetLaw (atomicMeasure E))
+      _ ≤ 1 + (boundaryTransportDistance 1 approximationSourceLaw approximationTargetLaw + 1) :=
         add_le_add hDrev (add_le_add le_rfl hnearE.le)
-      _ = boundaryTransportDistance p μ ν + (ε + ε) := by ac_rfl
+      _ = boundaryTransportDistance 1 approximationSourceLaw approximationTargetLaw + (1 + 1) := by
+        ac_rfl
 
 private def fractionalLaw : Measure Interior :=
   (3 / 2 : ℝ≥0∞) • Measure.dirac Reverse.farSource

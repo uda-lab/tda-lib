@@ -95,6 +95,12 @@ theorem bump_not_controlled :
     plHeight edgeGraph flat (edgePoint edgeGraph d₀ half)|
   rw [hmid, ENNReal.ofReal_one]
 
+example :
+    interleavingDistance (intervalComponents (plHeight edgeGraph flat))
+      (intervalComponents (plHeight edgeGraph tilted)) ≤
+        edist (UniformFun.ofFun flat) (UniformFun.ofFun tilted) := by
+  exact interleavingDistance_intervalComponents_plHeight_le_edist_ofFun edgeGraph flat tilted
+
 end
 
 end TDA.Reeb.Examples.GraphPLVertexPerturbation

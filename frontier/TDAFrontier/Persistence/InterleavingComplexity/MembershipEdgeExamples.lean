@@ -78,4 +78,6 @@ example : asymmetricMembershipPair ∈ problem ↔
         verify (asymmetricMembershipPair, w) = true :=
   verify_exactLength_iff asymmetricMembershipPair
 
+example : problem ∈ Cslib.Complexity.NP encPair := one_mem_NP
+
 end TDA.Persistence.InterleavingComplexity
