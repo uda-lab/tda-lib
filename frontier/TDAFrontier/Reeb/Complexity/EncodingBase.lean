@@ -33,9 +33,10 @@ def encIso : IsoCode ↪ List Bool :=
 def encDecision : DecisionCode ↪ List Bool := encProd encFraction encIso
 
 private def signedNumerator (c : FractionCode) : ℤ :=
-  if c.1 then -(c.2.1 : ℤ) else c.2.1
+  WireFraction.numerator c
 
-/-- Interpret the raw signed numerator magnitude divided by its denominator. -/
+/-- Interpret the raw signed numerator magnitude divided by its denominator; a zero denominator
+produces `0`. -/
 def fractionValue (c : FractionCode) : ℚ := WireFraction.value c
 
 @[simp] theorem fractionValue_positive (num den : ℕ) :
@@ -403,12 +404,12 @@ theorem validRadius_poly :
 @[fun_prop]
 theorem fractionLT_poly :
     ComputableInPolyTime fractionLT (encProd encFraction encFraction) encBool := by
-  polytime [fractionLT, crossLeft, crossRight, signedNumerator]
+  polytime [fractionLT, crossLeft, crossRight, signedNumerator, WireFraction.numerator]
 
 @[fun_prop]
 theorem fractionLE_poly :
     ComputableInPolyTime fractionLE (encProd encFraction encFraction) encBool := by
-  polytime [fractionLE, crossLeft, crossRight, signedNumerator]
+  polytime [fractionLE, crossLeft, crossRight, signedNumerator, WireFraction.numerator]
 
 @[fun_prop]
 theorem fractionEq_poly :
@@ -424,7 +425,7 @@ theorem validGrid_poly :
 theorem shiftFraction_poly :
     ComputableInPolyTime shiftFraction
       (encProd encFraction (encProd encFraction encBool)) encFraction := by
-  polytime [shiftFraction, shiftedNumerator, signedNumerator]
+  polytime [shiftFraction, shiftedNumerator, signedNumerator, WireFraction.numerator]
 
 private theorem nestedListOccurrenceCount_le {α : Type} (enc : α ↪ List Bool)
     (blocks : List (List α)) :
@@ -461,7 +462,7 @@ theorem decisionOccurrenceCount_le_encDecision_length (x : DecisionCode) :
 
 private theorem signedNumerator_size (c : FractionCode) :
     (signedNumerator c).natAbs.size = c.2.1.size := by
-  by_cases hs : c.1 <;> simp [signedNumerator, hs]
+  by_cases hs : c.1 <;> simp [signedNumerator, WireFraction.numerator, hs]
 
 private theorem one_shift_numerator_size_bound (a b : FractionCode) (subtract : Bool) :
     (shiftedNumerator (a, (b, subtract))).natAbs.size ≤

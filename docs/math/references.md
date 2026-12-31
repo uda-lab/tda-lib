@@ -643,7 +643,7 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   the third for every member of an actual `IsPersistencePair`; these statements include the
   source's optimal-volume case. In Eqs. 13–14 the printed symbol `σ₀` is not bound in
   Theorem B. The comparison reads those two cutoffs as the death simplex `ω₀` identified in
-  Eq. 10; under that reading the strict-before and inclusive-at-death cutoffs agree. This
+  Eq. 10; under that reading the library's two cutoffs agree with the source's. This
   source-notation ambiguity is recorded here.
 
   `exists_persistentVolume_of_isPersistencePair` derives nonemptiness of the constraint set
@@ -820,9 +820,9 @@ Registered under #1170, parent #1166. The catalogue records below come from #117
   O(1+r+c+N) word work on column lists, where N counts incidences. A linear output size alone
   is not a time bound, and an input-size convention based only on nonzeros still needs the
   separate empty-dimension normalization. `TDA.Simplicial.Patch.linear_work` and
-  `TDA.Simplicial.Patch.run_work_exact` bound the evaluator's assigned charge; the per-row,
-  per-column and per-record budgets rest on hand tallies that Lean does not check. Their
-  derivation by evaluating counted primitives remains outstanding in #1974.
+  `TDA.Simplicial.Patch.run_work_exact` bound a count obtained by evaluating counted primitives
+  under the unit table in `TDA/Simplicial/Patch/WordCost/Run.lean`. It counts word operations
+  under that table, not machine-model running time; the oracle's computation is outside the count.
 - **Rights/evidence:** **U**. Crossref has no `license` entry (`license: null`); its listed
   link is for similarity checking, not reuse. Metadata checked 2026-12-30 UTC; no source prose
   or figures are reproduced.

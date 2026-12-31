@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Fail if project Lean source code contains `include_str`, which reads a file at elaboration
 # time and can make a module depend on non-Lean files that change detection would otherwise miss.
-# The stable scan checks balanced-brace regions inside ordinary string literals.
+# The lexer ignores source comments and checks balanced-brace regions inside ordinary string
+# literals.
 # The lexer does not recognise every interpolation form; this guard inherits those accepted limits
 # (see Issue #1954).
 # Escaped names spelled `«include_str»` may also be rejected; this is fail-closed.

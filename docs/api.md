@@ -905,24 +905,27 @@ with the `Fin.val`-relabelled faces of `complex s.ports`. `emit_length` gives th
 
 `TDA.Simplicial.Patch.WordCost` adds a tagged word encoding: `encodeRecord` writes the record
 tag and its vertex IDs, `serialize` concatenates those records, and `parseWire` reads a full
-stream; `parseWire_serialize` proves the parser roundtrip. `runEval` returns the B7 stream, its
-wire, the evaluator's accumulated charge under the module's word-operation unit table, the
-retained column count and a numeric-word envelope. `run_fst`, `run_columnCount`, and
-`run_wire_roundtrip` identify the counted stream with `emit`, the retained count with
-`s.cols.length`, and the parser result with the stream;
-`run_wire_length` gives `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
-`run_work_exact` gives the exact value of the accumulated word-operation count
-`476 * s.r + 2483 * s.cols.length + 5592 * mass s.ports + 490`. `emitColumnCounted_work`
-gives the exact column contribution `3333 * k + 1217` after evaluating counted primitives,
-including structural append work `7 * xs.length + 2`; `emitColumnCounted_value` proves that the
-counted evaluator's output equals the existing `emitColumn` stream. Row emission, column
-recursion, serialization, and the top-level work are also derived by evaluating counted
-primitives under the module's unit table. This is a count of word operations under that table,
-not a machine-model running time. The
-public `run_work_bound` constant, the `linear_work` witness, and the work conjunct of
-`run_correctness` changed from `4096` to `16384`: the evaluated per-occurrence cost exceeds the
-earlier assigned envelope. For one column with 20 occurrences, work plus one is
-`115290 > 4096 * 24 = 98304`, so the earlier constant is insufficient.
+stream; `parseWire_serialize` proves the full-stream parser roundtrip, and
+`parseRecord_encodeRecord_append` proves `parseRecord (encodeRecord q ++ rest) = some (q, rest)`.
+`runEval` returns the B7 stream, its wire, the evaluator's accumulated charge under the module's
+word-operation unit table, the retained column count and a numeric-word envelope. `run_fst`,
+`run_columnCount`, and `run_wire_roundtrip` identify the counted stream with `emit`, the retained
+count with `s.cols.length`, and the parser result with the stream; `run_wire_length` gives
+`15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
+`run_work_exact` gives the exact word-operation count of `(run s).2`,
+`476 * s.r + 2483 * s.cols.length + 5592 * mass s.ports + 490`;
+`run_work_eq_runEval_work_add_seven` states `(run s).2 = (runEval s).work + 7`. Under the premise
+`rows.length = k`, `emitColumnCounted_work` gives exact column work `3333 * k + 1217`, and
+`emitColumnCounted_value` equates its output to `emitColumn`'s record list. `decodeRankCounted`
+reads the retained column count and subtracts the oracle answer; `decodeRankCounted_value` equates
+its value with `decodeRank`, and `decodeRankCounted_work` gives exact work `4`. Row emission,
+column recursion, serialization, top-level work and decoding are derived by evaluating counted
+primitives under the module's unit table. This is a count of word operations under that table, not
+a machine-model running time; the oracle's computation is outside the count. The work conjunct of
+`run_correctness` includes the counted decoder work and is bounded by `16384 * scale s`. For one
+column with 20 occurrences, returned work plus decoder work is
+`115293 > 4096 * 24 = 98304`. `run_work_bound` proves `(run s).2 + 1 ≤ 16384 * scale s`, and
+`linear_work` uses that theorem as an existential linear witness.
 `run_word_bound` keeps the separate `4096` numeric-word envelope. The bound is
 `16384 * scale s`, where `scale s = 2 + s.cols.length + mass s.ports + s.r`. The returned
 `wordBound` remains `4096 * (2 + r + c + N) - 1`, using the equivalent construction
@@ -2083,8 +2086,9 @@ computability, and `systemOfDM_iff` gives exact YES-membership correspondence.
 by the reduction and available to the other Frontier families.
 Assuming `l.Nodup`, `countP_eq_card_filter_toFinset` and `count_map_eq_card_filter_toFinset` both
 give the corresponding count as the cardinality of `l.toFinset.filter (fun t => f t = u)`; the
-second count is in `l.map f`, which may contain duplicates. `exists_fin_get` turns any list
-membership proof into a `Fin l.length` index with that value.
+second count is in `l.map f`, which may contain duplicates. `exists_fin_get` is the forward
+direction of core `List.mem_iff_get`: it turns a list membership proof into a `Fin l.length` index
+with that value.
 `TDA.Simplicial.Localization.encCycle` encodes explicit face-record lists and edge-bit
 lists with unary entries and a binary support threshold.
 `unit_poly` proves `ComputableInPolyTime emitUnit encEq encCycle` for the exact emitter
@@ -2932,9 +2936,12 @@ and every `x ∈ s` satisfies `p x`.
 
 ### Finite parts of diagrams
 
-`TDA.Persistence.finitePart_add` states that extracting finite diagram points preserves multiset
-addition. `TDA.Persistence.finitePart_singleton` identifies the finite part of one point with a
-finite death as its endpoint pair. `TDA.Persistence.InterleavingsClientExamples` uses these laws
+`TDA.Persistence.finitePart_add` and `TDA.Persistence.essentialPart_add` state that extracting
+finite points and essential births preserves multiset addition. `finitePart_singleton` identifies
+the finite part of one point with a finite death as its endpoint pair. `finitePart_finiteEmbed` and
+`essentialPart_essentialEmbed` recover their corresponding multisets from the two explicit
+embeddings; `finitePart_essentialEmbed` and `essentialPart_finiteEmbed` give zero for the opposite
+parts. `TDA.Persistence.InterleavingsClientExamples` uses these laws
 to enumerate fresh finite diagram data through the public interface.
 Its `[2,7)` and `(3,8]` interval modules have finite-dimensional fibres, are left-bounded and
 q-tame (`clientLeft_finiteDimensional`, `clientRight_finiteDimensional`, `clientLeft_isLeftBounded`,
@@ -3965,8 +3972,9 @@ rejected), `invalidPromiseReductionFixture` (its promise output has distance `3`
 `allEightSignsSyntaxFixture` proves syntax for `allEightSignVectors`;
 `allEightSignsOrdinaryReductionFixture` proves both `allEightSignVectors ∉ EUThreeSAT` and
 `reduceSAT allEightSignVectors ∉ problem`; `allEightSignsPromiseReductionFixture` proves exact
-distance `3` for its promise output; and `allEightSignsProducerFixture` gives the certified producer
-equation for `allEightSignVectors`.
+distance `3` for its promise output; and `allEightSignsProducerFixture` states
+`reduceSAT allEightSignVectors = emitMaskLists
+  (maskToBirthLists allEightMaskInput, relationRows allEightMaskInput)`.
 `emptyCNFReductionFixture` (YES outputs with promised distance `1`),
 `sparseLargeLabelReductionFixture` and `sparseLargeLabelProducerFixture` (YES preservation and
 producer equation for labels at `2^100` and above), `fixedPromiseWireShapeFixture` (16 relation
@@ -3975,17 +3983,19 @@ rows on each side), `strictCutoffAtThree` (the test rejects equality at `3`), an
 the fixed estimate and factor `c = 3`, outside the collapse theorem's strict condition `c < 3`).
 `distancePromise_disjoint` proves that exact-distance `1` and exact-distance `3` pair codes are
 disjoint.
-`maskZero_emit_fixture` checks the empty mask output. For the separate size-1
-`fixedForwardBanInput` mask with its only forward entry banned, `fixedForwardBanRowFixture`
+`maskZero_emit_fixture` checks the empty mask output. For the size-1 input whose only forward entry
+is banned, `fixedForwardBanRowFixture`
 identifies the `ridx 0 0 2` row as grade `(16,0)` with coefficients `[true,false,true,false]`, and
 `fixedForwardBanShapeFixture` checks the fixed wire's births, 64 coefficient bits per side, zero
 diagonal rows and directed costs `3` and `1`.
 
 The membership fixtures name each parser and padding boundary. `empty_membership_fixture` checks
-that the 7-bit empty input has prefix length zero, accepts its fixed 128-bit all-false witness, and
+that the 7-bit empty input has prefix length zero, the 128-bit all-false witness length equals
+`membershipPolynomial.eval (encPair emptyMembershipCode).length`, accepts that witness, and
 rejects the same-length witness whose last bit is true;
-`boundary_against_empty_membership_fixture` accepts its one-bit `[true]` witness and rejects the
-empty witness. `ragged_membership_fixture` gives prefix length one and rejects `[false]` for
+`boundary_against_empty_membership_fixture` states
+`wireBits boundaryAgainstEmptyMembershipCode = 1`, accepts its one-bit `[true]` witness and rejects
+the empty witness. `ragged_membership_fixture` gives prefix length one and rejects `[false]` for
 `raggedMembershipCode`; `zero_denominator_membership_fixture` gives prefix length zero and rejects
 `[]` for `zeroDenominatorMembershipCode`; `unsupported_membership_fixture` gives prefix length one
 and rejects both `[false]` and `[true]` for `unsupportedMembershipCode`.
@@ -4006,9 +4016,10 @@ parsed pairs. In the wire encoding, when `parse z = some I` and `validateInput I
 `wireBits_eq_bits` identifies the six-block prefix length with the existing checker length.
 When `parse z = some I`, `parsedOccurrences_le_encodedInput` bounds the sum of the four occurrence
 counts by the encoded input length. `wireShapeOK_poly` certifies the total shape and denominator
-scan. Under input encoding `encProd encPair encBits` and output encoding
-`encProd encUnary (encProd encBits encBits)`, `wireLayout_poly` certifies that
-`wireLayout (z, bits)` returns `(wireBits z, (bits.take (wireBits z), bits.drop (wireBits z)))`.
+scan. The definition `wireLayout (z, bits)` returns
+`(wireBits z, (bits.take (wireBits z), bits.drop (wireBits z)))`. Under input encoding
+`encProd encPair encBits` and output encoding `encProd encUnary (encProd encBits encBits)`,
+`wireLayout_poly` proves polynomial-time computability under those input and output encodings.
 
 ### Finite presentations of categorical colimits
 
@@ -4935,7 +4946,10 @@ the bottleneck distance by any nonnegative uniform bound on the pointwise grade 
 
 `persistentVolumes k e b d` defines the chain constraint set for a degree-`p` birth face and
 degree-`p + 1` death face in a finite filtered complex over the field `k` with compatible
-order `e`. Its chains have coefficient one at `d`, support strictly after `b` and at or before
+order `e`. `prefixComplex_le_self` proves that each compatible-order prefix complex is a
+subcomplex of `K`. `boundary_single_faceBoundaryMatrix` identifies the boundary coefficient at
+`b` of the unit chain on `d` with the corresponding degreewise face-boundary matrix entry.
+Its chains have coefficient one at `d`, support strictly after `b` and at or before
 `d`, nonzero boundary coefficient at `b`, and zero boundary coefficients at degree-`p` faces
 strictly between them. For every member, `persistentVolume_boundary_not_cycle_before_birth`,
 `persistentVolume_boundary_cycle_at_birth`, and
@@ -4949,20 +4963,22 @@ These declarations use a finite `TotalFace K`, linearly ordered vertices `V` and
 and a coefficient field `k`; the two declarations using `IsPersistencePair` also require
 `[DecidableEq k]`. The examples include a two-triangle member of the constraint set and show
 that the single death triangle is not a member because its boundary is nonzero on the
-intervening diagonal.
+intervening diagonal. In the square fixture, `SquareVolume.faceBoundaryMatrix_eq_expected`
+identifies the face-boundary matrix with `SquareVolume.expected`, and `SquareVolume.square_pivots`
+states the resulting reduced-column pivots.
 
 `IsOptimalVolume` minimizes `Chain.support.card` on `persistentVolumes`, and
 `exists_optimalVolume_of_isPersistencePair` supplies a minimizer for every persistence pair
 on a finite complex. The minimum is over natural support cardinalities and does not require a
 finite coefficient field. For an actual pair, each optimal volume is a member of
 `persistentVolumes`, so `persistentVolume_boundary_not_boundary_before_death` applies to it
-and gives the before-death boundary exclusion in Theorem B's Eq. 13. For real grades and a
-positive bandwidth `δ`,
+and gives the before-death boundary exclusion, with correspondence locator
+`Obayashi23-VoR`, Theorem B, Eq. 13. For real grades and any real bandwidth `δ`,
 `stableVolumeCandidates` requires coefficient one at the death face, restricts every other
 supported face to a preceding face of grade at least the birth grade plus `δ`, and requires
 zero boundary coefficients on preceding degree-`p` faces whose grades meet that cutoff.
 `IsStableVolume` minimizes support cardinality on this candidate set.
-`stableSubVolumes` further restricts support to a supplied chain's support, and
+For any supplied chain `o`, `stableSubVolumes` further restricts support to `o.support`, and
 `IsStableSubVolume` minimizes on that set. `exists_isStableVolume_of_nonempty` and
 `exists_isStableSubVolume_of_nonempty` supply minimizers under nonemptiness of their
 respective candidate sets. A candidate set can be empty; the examples module shows this for
@@ -8703,11 +8719,13 @@ discrete space. A supplied functional-distortion witness at radius `r` bounds ge
 interleaving distance by `r` (`supplied_witness_bounds_geometric_distance`), while
 `reverse_factor_three` bounds functional-distortion distance by three times the geometric distance.
 `presented_height_distance_le_edist` states that the geometric interleaving distance between the
-presentations of `f,g : C(X, ℝ)` on the same space `X` is at most their uniform distance, and
+presentations of `f,g : C(X, ℝ)` on the same space `X` is at most
+`edist (UniformFun.ofFun ⇑f) (UniformFun.ofFun ⇑g)`, and
 `presented_distance_transport` preserves geometric distance under height-preserving homeomorphisms
-of the two presentation spaces. For two vertex-height assignments `h` and `g` on the same finite
-graph `G`, `graphPL_lifted_presentation_bound` bounds the geometric distance of their lifted PL
-height presentations by the uniform distance between `h` and `g`.
+of the two presentation spaces. For a finite type `V : Type 1`, a simple graph `G : SimpleGraph V`,
+and vertex-height assignments `h` and `g`, `graphPL_lifted_presentation_bound` bounds the
+geometric distance of their lifted PL height presentations by the uniform distance between `h` and
+`g`.
 
 For continuous maps `φ : C(X, Y)` and `ψ : C(Y, X)`,
 `functionalDistortionCorrespondence φ ψ` is the union of the graph of `φ` and the swapped graph
@@ -12505,6 +12523,8 @@ distance inequality used by the projection lemmas. The module checks naturality 
 zero-radius unit, applies the projected graded isometry and finite-direction convolution
 bound, and uses fresh rational point clouds for normalized real-height matching, the
 unequal-cardinality infinite case, and rejection of the zero direction.
+The client declarations carry the relevant `HasDerivedCategory` instances for their sheaf
+categories as hypotheses.
 
 The named clients state the instantiated laws: `clientLinearProjection_nonexpanding` derives
 non-expansion when the continuous linear functional has operator norm at most one.
@@ -12527,9 +12547,11 @@ For rational clouds, `clientDirection_ne_zero`, `clientCloudA_card_eq_clientClou
 `client_unit_heights_are_inner_product_projections` states a multiset equality between the
 projected heights of `clientCloudA` and its inner-product projections.
 `client_matching_is_normalized` equates the matching distance for fixed clouds `clientCloudA` and
-`clientCloudB` in direction `clientDirection` with `ENNReal.ofReal` of the `maxGap` of their sorted
-heights, divided by `Real.sqrt (directionSq clientDirection : ℝ)` using
-`(Fin.castOrderIso clientCloudA_card_eq_clientCloudB).toEquiv`.
+`clientCloudB` in direction `clientDirection` with `ENNReal.ofReal` applied to the whole real
+quotient `(maxGap (sortedHeight clientDirection clientCloudA)
+  (sortedHeight clientDirection clientCloudB)
+  (Fin.castOrderIso clientCloudA_card_eq_clientCloudB).toEquiv : ℝ) /
+  Real.sqrt (directionSq clientDirection : ℝ)`.
 For a supplied `q : ℚ`, `client_exact_squared_bridge` states that the squared distance is
 `.finite q` iff `q` equals the real squared matching distance (using `.toReal`).
 `client_equal_clouds_have_finite_rational_distance`

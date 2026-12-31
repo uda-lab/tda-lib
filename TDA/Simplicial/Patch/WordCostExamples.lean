@@ -36,6 +36,10 @@ example : (emitColumnCounted 20 2 ([0, 0] : List (Fin 2))).value =
     emitColumn 20 2 ([0, 0] : List (Fin 2)) rfl :=
   by decide
 
+example : (emitColumnCounted 20 2 ([1, 0] : List (Fin 2))).value =
+    emitColumn 20 2 ([1, 0] : List (Fin 2)) rfl := by
+  decide
+
 example : (run emptyInput).1 =
     [.v 0, .v 1, .v 2, .e 0 1, .e 0 2, .e 1 2, .t 0 1 2] := by
   decide
@@ -284,8 +288,12 @@ example (r : ℕ) :
   simp [hr, hb]
 
 example (r : ℕ) :
-    (run (isolatedRows r)).2 + 1 ≤ 16384 * scale (isolatedRows r) :=
-  run_work_bound (isolatedRows r)
+    (run (isolatedRows r)).2 +
+      (decodeRankCounted (runEval (isolatedRows r)).columnCount 0).work ≤
+        16384 * scale (isolatedRows r) := by
+  rw [run_work_exact, decodeRankCounted_work]
+  simp [scale, inputWords, isolatedRows, mass, Sparse.ports]
+  omega
 
 example (c : ℕ) : (runEval (emptyColumns c)).columnCount = c := by
   simpa [emptyColumns] using run_columnCount (emptyColumns c)
@@ -401,8 +409,12 @@ example : (run (repeatedColumn 21)).2 = 120881 := by
   norm_num
 
 example (k : ℕ) :
-    (run (repeatedColumn k)).2 + 1 ≤ 16384 * scale (repeatedColumn k) :=
-  run_work_bound (repeatedColumn k)
+    (run (repeatedColumn k)).2 +
+      (decodeRankCounted (runEval (repeatedColumn k)).columnCount 0).work ≤
+        16384 * scale (repeatedColumn k) := by
+  rw [run_work_exact, decodeRankCounted_work]
+  simp [scale, inputWords, repeatedColumn, mass, Sparse.ports]
+  omega
 
 example : (run (repeatedColumn 20)).1 = emit (repeatedColumn 20) :=
   run_fst (repeatedColumn 20)
@@ -427,12 +439,27 @@ example : (emitColumnCounted 3 21 (List.replicate 21 (0 : Fin 1))).work =
     3333 * 21 + 1217 := by
   exact emitColumnCounted_work 3 21 _ (by simp)
 
-example : (run (repeatedColumn 20)).2 + 1 = 115290 ∧
+example : (emitColumnCounted 3 20 (List.replicate 20 (0 : Fin 1))).work =
+    3333 * 20 + 1217 := by
+  decide +kernel
+
+example : (emitColumnCounted 3 21 (List.replicate 21 (0 : Fin 1))).work =
+    3333 * 21 + 1217 := by
+  decide +kernel
+
+example : parseRecord (encodeRecord (.e 7 4) ++ [9, 10]) =
+    some (.e 7 4, [9, 10]) := by
+  decide
+
+example : (run (repeatedColumn 20)).2 +
+    (decodeRankCounted (runEval (repeatedColumn 20)).columnCount 0).work = 115293 ∧
     4096 * scale (repeatedColumn 20) = 98304 ∧
-    115290 > 4096 * scale (repeatedColumn 20) := by
-  have hwork : (run (repeatedColumn 20)).2 + 1 = 115290 := by
-    rw [run_work_exact, repeatedColumn_mass]
-    change 476 * 1 + 2483 * 1 + 5592 * 20 + 490 + 1 = 115290
+    115293 > 4096 * scale (repeatedColumn 20) := by
+  have hwork :
+      (run (repeatedColumn 20)).2 +
+        (decodeRankCounted (runEval (repeatedColumn 20)).columnCount 0).work = 115293 := by
+    rw [run_work_exact, repeatedColumn_mass, decodeRankCounted_work]
+    change 476 * 1 + 2483 * 1 + 5592 * 20 + 490 + 4 = 115293
     norm_num
   have hscale : scale (repeatedColumn 20) = 24 := by
     change 2 + 1 + mass (repeatedColumn 20).ports + 1 = 24
@@ -518,7 +545,8 @@ example (oracle : List ℕ → ℕ) :
       (((run mixedInput).1.map vertices).toFinset =
         (complex mixedInput.ports).faces.image (fun f => f.image Fin.val)) ∧
       (parseWire e.wire = some (run mixedInput).1) ∧
-      ((run mixedInput).2 + 1 ≤ 16384 * scale mixedInput) ∧
+      ((run mixedInput).2 + (decodeRankCounted e.columnCount ans).work ≤
+        16384 * scale mixedInput) ∧
       (ans = beta2 mixedInput.ports →
         decodeRank e.columnCount ans = (mat mixedInput.ports).rank) :=
   run_correctness mixedInput oracle

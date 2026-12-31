@@ -11043,9 +11043,11 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.persistencePairDiagram_points_eq_finitePart_dgm
 #print axioms TDA.Persistence.Reduction.mem_finitePart_dgm_iff_exists_isPersistencePair
 #print axioms TDA.Persistence.Reduction.bottleneck_persistencePairDiagram_le_of_abs_sub_le
+#print axioms TDA.Persistence.essentialPart_add
 #print axioms TDA.Persistence.finitePart_finiteEmbed
 #print axioms TDA.Persistence.essentialPart_finiteEmbed
 #print axioms TDA.Persistence.finitePart_essentialEmbed
+#print axioms TDA.Persistence.essentialPart_essentialEmbed
 
 #print axioms TDA.Persistence.Reduction.persistentVolumes
 #print axioms TDA.Persistence.Reduction.persistentVolume_boundary_not_cycle_before_birth
@@ -11063,6 +11065,8 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.Reduction.exists_isStableSubVolume_of_nonempty
 #print axioms TDA.Persistence.Reduction.Examples.SquareVolume.faceBoundaryMatrix_eq_expected
 #print axioms TDA.Persistence.Reduction.Examples.SquareVolume.square_pivots
+#print axioms TDA.Persistence.Reduction.prefixComplex_le_self
+#print axioms TDA.Persistence.Reduction.boundary_single_faceBoundaryMatrix
 
 #print axioms TDA.Persistence.InterleavingComplexity.idx_value
 #print axioms TDA.Persistence.InterleavingComplexity.ridx_value

@@ -10,54 +10,11 @@ open TDA.Persistence TDA.Simplicial TDA.Filtration
 
 local notation "Z₂" => ZMod 2
 
-private theorem prefixComplex_le_self {V : Type*} [LinearOrder V]
-    {K : PreAbstractSimplicialComplex V} [Fintype (TotalFace K)]
-    {α : Type*} [LinearOrder α] {f : FilterFunction K α}
-    (e : CompatibleOrder f) (t : ℕ) : e.prefixComplex t ≤ K := by
-  intro s hs
-  exact ((e.mem_prefixComplex t s).mp hs).1
-
 private abbrev DE := DelayedEdge.C.toPre
 private abbrev FT := FilledTriangle.C.toPre
 
 private local instance : NeZero (faceCount DE) := ⟨by decide⟩
 private local instance : NeZero (faceCount FT) := ⟨by decide⟩
-
-private theorem boundary_single_coeff
-    {V : Type*} [LinearOrder V] {K : PreAbstractSimplicialComplex V}
-    [Fintype (TotalFace K)] (R : Type*) [CommRing R] {p : ℕ}
-    (b : Face K p) (d : Face K (p + 1)) :
-    (boundary K R p (Finsupp.single d (1 : R))) b =
-      ∑ i : Fin (p + 2),
-        if deletedFace K p d i = b then (-1 : R) ^ (i : ℕ) else 0 := by
-  classical
-  rw [boundary_single]
-  rw [Finsupp.smul_apply, one_smul, Finsupp.finsetSum_apply]
-  apply Finset.sum_congr rfl
-  intro i hi
-  by_cases hdel : deletedFace K p d i = b
-  · simp [Finsupp.single_apply, hdel]
-  · simp [Finsupp.single_apply, hdel, eq_comm]
-
-private theorem boundary_single_faceBoundaryMatrix
-    {V : Type u} [LinearOrder V] {K : PreAbstractSimplicialComplex V}
-    [Fintype (TotalFace K)] {α : Type*} [LinearOrder α]
-    {f : FilterFunction K α} (k : Type u) [Field k] [DecidableEq k] {p : ℕ}
-    (e : CompatibleOrder f) (b : Face K p) (d : Face K (p + 1)) :
-    (boundary K k p (Finsupp.single d (1 : k))) b =
-      faceBoundaryMatrix (K := K) k e (degreewiseFaceIndex (K := K) e p b)
-        (degreewiseFaceIndex (K := K) e (p + 1) d) := by
-  have hcoeff := boundary_single_coeff (K := K) k b d
-  letI : Fintype (Face K (p + 1)) := Fintype.ofFinite _
-  have hentry := faceBoundaryMatrix_of_degree (K := K) k e
-    (degreewiseFaceIndex (K := K) e p b)
-    (degreewiseFaceIndex (K := K) e (p + 1) d) p
-    (degreewiseFaceIndex_degree e p b) (degreewiseFaceIndex_degree e (p + 1) d)
-  rw [indexedFace_degreewiseFaceIndex e p b,
-    indexedFace_degreewiseFaceIndex e (p + 1) d] at hentry
-  have hmatrix := boundaryMatrix_apply K k p b d
-  rw [hmatrix] at hentry
-  exact hcoeff.trans hentry.symm
 
 private noncomputable def delayedBirth : Face DE 0 :=
   indexedFace DelayedEdge.e 1 0 (by decide)
@@ -294,6 +251,7 @@ def f : FilterFunction C.toPre ℕ where
   value s := s.val.card - 1
   mono := fun h => Nat.sub_le_sub_right (Finset.card_le_card h) 1
 
+/-- Enumerate the square fixture's faces in the order used by `e`. -/
 def enumFun (i : Fin (faceCount C.toPre)) : TotalFace C.toPre :=
   if i.val = 0 then ⟨{0}, by decide⟩
   else if i.val = 1 then ⟨{1}, by decide⟩
@@ -314,6 +272,7 @@ noncomputable def e : CompatibleOrder f where
 
 private local instance : NeZero (faceCount C.toPre) := ⟨by decide⟩
 
+/-- Expected face-boundary matrix with rows and columns in the order given by `e`. -/
 def expected : Matrix (Fin (faceCount C.toPre)) (Fin (faceCount C.toPre)) (ZMod 2) :=
   fun r c =>
     if c.val = 4 then (if r.val = 0 ∨ r.val = 1 then 1 else 0)

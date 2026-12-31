@@ -66,7 +66,8 @@ end Internal
 
 export Internal (finitePart_add)
 
-private theorem essentialPart_add {α : Type u} [LinearOrder α]
+/-- The essential part preserves addition of persistence diagrams as multisets. -/
+theorem essentialPart_add {α : Type u} [LinearOrder α]
     (s t : Multiset (α × WithTop α)) :
     essentialPart (s + t) = essentialPart s + essentialPart t := by
   exact Multiset.filterMap_add _ _ _
@@ -98,10 +99,12 @@ theorem essentialPart_finiteEmbed {α : Type u} [LinearOrder α]
   rw [essentialPart, Multiset.filterMap_map]
   simpa only [Function.comp_def] using (filterMap_none (γ := α) s)
 
-private theorem essentialPart_essentialEmbed {α : Type u} [LinearOrder α]
-    (s : Multiset α) : essentialPart (s.map essentialEmbed) = s := by
+/-- Mapping essential births to `⊤` preserves their multiset in the essential part. -/
+theorem essentialPart_essentialEmbed {α : Type u} [LinearOrder α]
+    (s : Multiset α) :
+    essentialPart (s.map (fun b => (b, (⊤ : WithTop α)))) = s := by
   rw [essentialPart, Multiset.filterMap_map]
-  simpa only [essentialEmbed, Function.comp_def] using (Multiset.filterMap_some s)
+  simpa only [Function.comp_def] using (Multiset.filterMap_some s)
 
 /-- Recombine the finite and essential parts without losing occurrences. -/
 theorem parts_reconstruct {α : Type u} [LinearOrder α]
@@ -136,7 +139,7 @@ theorem essentialPart_orderedQ {α : Type u} [LinearOrder α] (m n : ℕ)
       Multiset.ofList (List.ofFn z.2) := by
   change essentialPart (((Multiset.ofList (List.ofFn z.1)).filter
     (fun p => p.1 ≠ p.2)).map (fun p => (p.1, (p.2 : WithTop α))) +
-    (Multiset.ofList (List.ofFn z.2)).map essentialEmbed) = _
+    (Multiset.ofList (List.ofFn z.2)).map (fun b => (b, (⊤ : WithTop α)))) = _
   rw [essentialPart_add, essentialPart_finiteEmbed, essentialPart_essentialEmbed, zero_add]
 
 private theorem finitePart_offDiagonal {α : Type u} [LinearOrder α] (D : Diagram α) :

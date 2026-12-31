@@ -19,7 +19,7 @@ variable {α : Type w} [LinearOrder α] {f : FilterFunction K α}
 variable (k : Type u) [Field k] [DecidableEq k]
 
 /-- For a birth–death pair, a chain in `persistentVolumes` with minimum support cardinality,
-as in §2.3, p. 679, Eq. 10. -/
+with correspondence locator `Obayashi23-VoR`, §2.3, p. 679, Eq. 10. -/
 def IsOptimalVolume (e : CompatibleOrder f) {p : ℕ}
     (b : Face K p) (d : Face K (p + 1)) (v : Chain K k (p + 1)) : Prop :=
   v ∈ persistentVolumes k e b d ∧

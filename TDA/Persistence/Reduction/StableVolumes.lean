@@ -19,8 +19,9 @@ variable {K : PreAbstractSimplicialComplex V} [Fintype (TotalFace K)]
 variable {f : FilterFunction K ℝ}
 variable (k : Type u) [Field k] [DecidableEq k]
 
-/-- The Definition 6 candidate set for a birth–death pair and positive real bandwidth `δ`,
-using the existing ordered faces, grades and boundary. -/
+/-- The Definition 6 candidate set for a birth–death pair and any real bandwidth `δ`,
+using the existing ordered faces, grades and boundary. Correspondence locator:
+`Obayashi23-VoR`, Definition 6, p. 691, Eqs. 49–50. -/
 def stableVolumeCandidates (e : CompatibleOrder f) {p : ℕ}
     (b : Face K p) (d : Face K (p + 1)) (δ : ℝ) : Set (Chain K k (p + 1)) :=
   {v | v d = 1 ∧
@@ -33,8 +34,9 @@ def stableVolumeCandidates (e : CompatibleOrder f) {p : ℕ}
       degreewiseFaceIndex e p s < degreewiseFaceIndex e (p + 1) d →
       (boundary K k p v) s = 0}
 
-/-- For a birth–death pair and positive real bandwidth `δ`, a minimum-support member of
-`stableVolumeCandidates` (Definition 6, p. 691, Eqs. 49–50). -/
+/-- For a birth–death pair and any real bandwidth `δ`, a minimum-support member of
+`stableVolumeCandidates`. Correspondence locator: `Obayashi23-VoR`, Definition 6, p. 691,
+Eqs. 49–50. -/
 def IsStableVolume (e : CompatibleOrder f) {p : ℕ}
     (b : Face K p) (d : Face K (p + 1)) (δ : ℝ)
     (v : Chain K k (p + 1)) : Prop :=
@@ -42,15 +44,15 @@ def IsStableVolume (e : CompatibleOrder f) {p : ℕ}
     ∀ w : Chain K k (p + 1), w ∈ stableVolumeCandidates k e b d δ →
       v.support.card ≤ w.support.card
 
-/-- For a birth–death pair and positive real bandwidth `δ`, Definition 7's candidate set,
-taking a chain `o` as data. Its source use takes `o` to be an optimal volume (p. 694). -/
+/-- For a birth–death pair, any real bandwidth `δ` and any supplied chain `o`, Definition 7's
+candidate set. Correspondence locator: `Obayashi23-VoR`, Definition 7, p. 694. -/
 def stableSubVolumes (e : CompatibleOrder f) {p : ℕ}
     (b : Face K p) (d : Face K (p + 1)) (δ : ℝ)
     (o : Chain K k (p + 1)) : Set (Chain K k (p + 1)) :=
   {v | v ∈ stableVolumeCandidates k e b d δ ∧ v.support ⊆ o.support}
 
-/-- For a birth–death pair and positive real bandwidth `δ`, a minimum-support member of
-`stableSubVolumes` for a supplied optimal volume `o`, as in Definition 7, p. 694. -/
+/-- For a birth–death pair, any real bandwidth `δ` and any supplied chain `o`, a minimum-support
+member of `stableSubVolumes`. Correspondence locator: `Obayashi23-VoR`, Definition 7, p. 694. -/
 def IsStableSubVolume (e : CompatibleOrder f) {p : ℕ}
     (b : Face K p) (d : Face K (p + 1)) (δ : ℝ)
     (o : Chain K k (p + 1)) (v : Chain K k (p + 1)) : Prop :=

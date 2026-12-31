@@ -85,6 +85,7 @@ def is_frontier_relevant(path: bytes) -> bool:
         b"lean-toolchain", b"lakefile.toml", b"lakefile.lean", b"lake-manifest.json",
         b"frontier/lean-toolchain", b"frontier/lakefile.toml", b"frontier/lake-manifest.json",
         b"scripts/lib/build-change-classifier.py", b".github/workflows/ci.yml",
+        b"comparator.json",
         # Inputs of the Comparator coverage step.
         b"frontier/README.md", b"frontier/comparator.json",
         b"frontier/scripts/comparator/exemptions.json",
