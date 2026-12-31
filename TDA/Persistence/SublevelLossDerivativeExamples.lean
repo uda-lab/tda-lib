@@ -97,6 +97,32 @@ theorem singleton_essential_face_coefficient :
     simp
   simpa [F, Finset.sum_apply, smul_apply, hface] using hs.symm
 
+example :
+    ∃ e : CompatibleOrder (Examples.singletonFilter (0 : ℝ)),
+      HasFDerivAt
+        (fun x : ℝ => essentialBirthSum (dgm (ZMod 2) (Examples.singletonFilter x) 0))
+        (∑ s : TotalFace (singletonFace (0 : Fin 2)),
+          faceLossCoefficient (ZMod 2) Examples.singletonFilter e 0 essentialBirthSum s •
+            fderiv ℝ (fun x : ℝ => (Examples.singletonFilter x).value s) 0)
+        0 := by
+  let F : ℝ → FilterFunction (singletonFace (0 : Fin 2)) ℝ := Examples.singletonFilter
+  obtain ⟨e⟩ := exists_compatibleOrder (F 0)
+  have hF : ∀ s : TotalFace (singletonFace (0 : Fin 2)),
+      ContDiffOn ℝ 1 (fun x : ℝ => (F x).value s) Set.univ := by
+    intro s
+    change ContDiffOn ℝ 1 (fun x : ℝ => x) Set.univ
+    exact contDiffOn_id
+  have horder : ∀ x ∈ (Set.univ : Set ℝ), OrderingEquivalent (F 0) (F x) := by
+    intro x _ s t
+    simp [F, Examples.singletonFilter]
+  letI : Unique (TotalFace (singletonFace (0 : Fin 2))) :=
+    Classical.choice (Fintype.card_eq_one_iff_nonempty_unique.mp (by decide))
+  refine ⟨e, ?_⟩
+  simpa [F] using
+    (sublevelDiagramScalarLoss_hasFDerivAt (ZMod 2) F e 0
+      isOpen_univ (Set.mem_univ (0 : ℝ)) hF horder essentialBirthSum
+      (essentialBirthSum_c1_all _))
+
 /-- The linear expression underlying signed finite persistence, on the full
 ordered coordinate space (including diagonal pairs). -/
 noncomputable def signedCoordinateFunctional (m n : ℕ) :

@@ -173,4 +173,42 @@ theorem singleton_confidence_zero (k : Type w) [Field k] {n : ℕ} (hn : 0 < n)
     (fun x => ⟨0, by simpa using (half_pos hr)⟩)
   simpa [singleton_finiteCoverMass_eq_one hr, Nat.ne_of_gt hn] using h
 
+private theorem unitIntervalLaw_support_compact :
+    IsCompact (unitIntervalLaw : Measure I).support := by
+  rw [unitIntervalLaw_support]
+  exact isCompact_univ
+
+private def intervalGridInSupport (i : Fin 9) : (unitIntervalLaw : Measure I).support :=
+  ⟨intervalGrid i, by rw [unitIntervalLaw_support]; trivial⟩
+
+private theorem intervalGridInSupport_net (x : (unitIntervalLaw : Measure I).support) :
+    ∃ i, dist x (intervalGridInSupport i) < (3 / 16 : ℝ) / 2 := by
+  obtain ⟨i, hi⟩ := intervalGrid_net (x : I)
+  refine ⟨i, ?_⟩
+  change dist (x : I) (intervalGrid i) < (3 / 16 : ℝ) / 2
+  exact hi
+
+/-- The support-based headline bound on the unit interval with its nine-point net. -/
+example :
+    (iidMeasure unitIntervalLaw 1 : Measure (Fin 1 → I))
+        {t | ENNReal.ofReal (2 * (3 / 16 : ℝ)) <
+          (qTameSampleDiagram (ZMod 2) t 0).bottleneck
+            (qTameCompactCarrierDiagram (ZMod 2)
+              (unitIntervalLaw : Measure I).support unitIntervalLaw_support_compact 0)} ≤
+      (Fintype.card (Fin 9) : ℝ≥0∞) *
+        (1 - finiteCoverMass unitIntervalLaw
+          (fun i => Metric.ball (intervalGrid i) ((3 / 16 : ℝ) / 2))) ^ 1 := by
+  exact measure_bottleneck_qTameSampleDiagram_support_gt_le unitIntervalLaw (ZMod 2)
+    unitIntervalLaw_support_compact (by decide) 0 intervalGridInSupport
+    (by norm_num : (0 : ℝ) < 3 / 16) intervalGridInSupport_net
+
+/-- The one-point cover gives the boundary case of the finite iid missed-cover bound. -/
+example :
+    (iidMeasure singletonLaw 1 : Measure (Fin 1 → PUnit.{1}))
+        (missedCover 1 (fun _ : Fin 1 => (Set.univ : Set PUnit.{1}))) ≤
+      (Fintype.card (Fin 1) : ℝ≥0∞) * (1 - (1 : ℝ≥0∞)) ^ 1 := by
+  exact TDA.Probability.measure_missedCover_le_card_mul singletonLaw 1
+    (fun _ : Fin 1 => (Set.univ : Set PUnit.{1}))
+    (by intro; simp) 1 (by intro; simp [singletonLaw])
+
 end TDA.Persistence.Rips.ConfidenceExamples

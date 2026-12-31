@@ -502,6 +502,28 @@ cross-version compatibility promise.
   `diagram_eq_map_of_realize_reindex_orderIso`, `rank_realize_map_orderIso`, and
   `ordinaryBarcode_regrade_orderIso`.
 
+  The v0.7.1 released-signature comparison found 22,276 advisories: 22,272 elaborated type
+  changes and four declarations no longer pinned. Entries above already name 1,274 advisories.
+  Of the changed types, 20,893 print identically; 109 other printed forms differ by display or
+  namespace changes.
+  `CategoryTheory.Limits.HasCoproducts` prints universe arguments explicitly for 92 pins:
+  `TDA.Reeb` (14), `TDA.Topology` (49), `TDA.Topology.AffineChains` (27) and
+  `TDA.Topology.DirectionalLowerStar` (2). The `Nonneg` constructor prints explicitly for
+  `TDA.Mapper.GraphPL.mergeFoldHeightMapPair`,
+  `TDA.Mapper.GraphPLReebMergeHeightExamples.mergeY_injective_needed` and
+  `TDA.Persistence.WeightedKernel.lipschitz_boundaryFeature`. Support projections print
+  `.support` instead of `.weights.support` in `TDA.Topology.Realization` (3),
+  `TDA.Topology.SubdivisionRealization` (2) and `TDA.Topology` (1). Five
+  `TDA.Persistence.CutSubspacesExamples` pins and
+  `TDA.Persistence.IntervalCompatibility.ephemeralIso` refer to the moved
+  `TDA.Persistence.ephemeralModule`, as described above. The other display changes are
+  `RingHom.ker` to `.ker` in
+  `TDA.Persistence.IncidenceQuotientBaseChange.kernel_action_annihilates`, and a generated
+  `let` in `Finsupp.mapDomain.linearEquiv.eq_1`.
+
+- Concrete examples now apply the v0.8.0 headline persistence, Morse, Mapper, Reeb, sheaf and
+  Frontier complexity results to named fixtures.
+
 - Added the `frontier/` Lake package, which builds with TDA and `cslib-frontier` v4.37.0.
   The root `lakefile.toml` declares TDA under Apache-2.0; [NOTICE](NOTICE) lists Apache-2.0 for
   the `cslib-frontier` and `cslib` dependencies.

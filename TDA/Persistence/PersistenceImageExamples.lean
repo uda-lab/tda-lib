@@ -56,11 +56,12 @@ private def eraseAll : OccurrenceMatching (Fin 2) (Fin 0) PEmpty.{1} PEmpty.{1} 
   finite_injective := by simp
   essential := Equiv.refl _
 
-private theorem duplicate_to_empty_bound {σ : ℝ} (hσ : 0 < σ) :
-    ‖image σ clippedWeight wholePixel duplicate -
-      image σ clippedWeight wholePixel (Fin.elim0 : Fin 0 → ℝ × ℝ)‖ ≤
-      stabilityConstant σ 1 1 * eraseAll.totalFiniteCost duplicate Fin.elim0 := by
-  exact norm_image_sub_le_matching hσ (by norm_num) (by norm_num) clippedWeight
+/-- The empty target is the boundary case of matching a nonzero image to zero. -/
+example :
+    ‖image (1 : ℝ) clippedWeight wholePixel duplicate -
+      image 1 clippedWeight wholePixel (Fin.elim0 : Fin 0 → ℝ × ℝ)‖ ≤
+      stabilityConstant 1 1 1 * eraseAll.totalFiniteCost duplicate Fin.elim0 := by
+  exact norm_image_sub_le_matching (by norm_num) (by norm_num) (by norm_num) clippedWeight
     wholePixel wholePixel_measurable wholePixel_disjoint eraseAll duplicate Fin.elim0
     (fun _ => by norm_num [duplicate]) (fun i => Fin.elim0 i)
 

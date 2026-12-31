@@ -364,6 +364,19 @@ theorem nonconstant_edge_convergent_reconstructions :
   · exact tendsto_geometricInterleavingDistance_mapperReeb edgeGraph h02
       (fun t => Fin (n t)) a b hcov hreslim
 
+/-- The headline convergence theorem on the concrete nonconstant edge reconstruction family. -/
+example :
+    ∃ n : ℕ → ℕ, ∃ a b : ∀ t, Fin (n t) → ℝ,
+      (∀ t x, ∃ i, plHeight edgeGraph h02 x ∈ ioo (a t i) (b t i)) ∧
+      Tendsto (fun t => RGraph.geometricInterleavingDistance
+        (graphPLMapperReconstruction edgeGraph h02 (a t) (b t))
+        (GraphPL.graphPLReebGraph edgeGraph h02)) atTop (𝓝 0) := by
+  obtain ⟨n, a, b, hcov, _hres, hreslim, _hbound, _hlim⟩ :=
+    nonconstant_edge_convergent_reconstructions
+  refine ⟨n, a, b, hcov, ?_⟩
+  exact tendsto_geometricInterleavingDistance_mapperReeb edgeGraph h02
+    (fun t => Fin (n t)) a b hcov hreslim
+
 end
 
 end TDA.Mapper.MapperReebApproximationExamples

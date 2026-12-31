@@ -215,7 +215,7 @@ private theorem half_line_excludes_negative_one :
   have hx := (Set.ext_iff.mp half_line_locus (-1)).mp h
   norm_num at hx
 
-private theorem negative_one_has_other_order :
+example :
     ∃ d : CompatibleOrder (edgeFamily (-1)), d.enum ≠ fixedOrder.enum := by
   obtain ⟨d⟩ := exists_compatibleOrder (edgeFamily (-1))
   exact ⟨d, fun h => half_line_excludes_negative_one ⟨d, h⟩⟩

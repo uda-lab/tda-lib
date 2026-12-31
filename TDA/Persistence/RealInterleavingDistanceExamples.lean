@@ -1,5 +1,6 @@
 import TDA.Persistence.RealInterleavingDistance
 import TDA.Persistence.RealIntervalInterleaving
+import TDA.Persistence.LocallyFiniteMatchingCompactness
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -53,12 +54,27 @@ private noncomputable def ephemeral : PModule.{0,0,0} ℚ ℝ where
       · simp [pointMap, hr]
     · simp [pointMap, hs]
 
+private theorem ephemeral_qTame : ephemeral.QTame := by
+  apply PModule.qTame_of_finiteDimensional
+  intro t
+  change FiniteDimensional ℚ (pointFiber t)
+  infer_instance
+
 private theorem ephemeral_not_isZero : ¬ IsZero ephemeral := by
   intro h
   have hs : Subsingleton (pointFiber 0) := ModuleCat.isZero_iff_subsingleton.mp (h.obj 0)
   let one : pointFiber 0 := ⟨1, by simp [pointFiber]⟩
   have heq := congrArg (fun x : pointFiber 0 => (x : ℚ)) (hs.elim one 0)
   exact (one_ne_zero : (1 : ℚ) ≠ 0) heq
+
+/-- The q-tame stability theorem on the named nonzero ephemeral module. -/
+example :
+    LocallyFiniteDecoratedDiagram.bottleneck
+        (LocallyFiniteDecoratedDiagram.ofQModule ephemeral_qTame)
+        (LocallyFiniteDecoratedDiagram.ofQModule ephemeral_qTame) ≤
+      ENNReal.ofReal (0 : ℝ) :=
+  qTame_bottleneck_le_of_realInterleaving (RealInterleaving.refl 0 ephemeral)
+    ephemeral_qTame ephemeral_qTame
 
 private theorem ephemeral_transition_zero (ε : ℝ≥0) (hε : 0 < ε) :
     transition (ε + ε) ephemeral = 0 := by

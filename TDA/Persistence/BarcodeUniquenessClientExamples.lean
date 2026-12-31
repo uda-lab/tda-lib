@@ -2,6 +2,7 @@ import TDA.Persistence.FiniteDecomposition
 import TDA.Persistence.RealBarcodeRankUniqueness
 import TDA.Persistence.SublevelConstructible
 import TDA.Persistence.RealIntervalDecomposition
+import TDA.Persistence.EphemeralModule
 
 /-!
 # Client statements of interval decomposition and barcode uniqueness
@@ -67,8 +68,32 @@ private theorem add_eq_of_structureMapRanks {k : Type} [Field k] {N : ℕ}
 private def longBar : FiniteInterval 3 := ⟨0, 3, by decide, le_rfl⟩
 private def shortBar : FiniteInterval 3 := ⟨1, 2, by decide, by decide⟩
 private def sampleB : Multiset (FiniteInterval 3) := longBar ::ₘ longBar ::ₘ shortBar ::ₘ 0
+private def sampleBReordered : Multiset (FiniteInterval 3) :=
+  shortBar ::ₘ longBar ::ₘ longBar ::ₘ 0
 private def sampleS : Multiset (FiniteInterval 3) := {shortBar}
 private def sampleR : Multiset (FiniteInterval 3) := shortBar ::ₘ sampleB
+
+example :
+    ∃ B : Multiset (FiniteInterval 3),
+      Nonempty (barcodeModule (k := ℚ) sampleB ≅ barcodeModule (k := ℚ) B) := by
+  exact exists_barcode_decomposition (barcodeModule (k := ℚ) sampleB)
+
+example :
+    Nonempty (barcodeModule (k := ℚ) sampleB ≅ barcodeModule (k := ℚ) sampleBReordered) ↔
+      ∀ (i j : Fin 3) (hij : i ≤ j),
+        structureMapRank (barcodeModule (k := ℚ) sampleB) i j hij =
+          structureMapRank (barcodeModule (k := ℚ) sampleBReordered) i j hij := by
+  exact nonempty_iso_iff_structureMapRank_eq
+    (barcodeModule (k := ℚ) sampleB) (barcodeModule (k := ℚ) sampleBReordered)
+
+example :
+    ∃ (J : Type) (I : J → Set ℝ) (hI : ∀ j, (I j).OrdConnected),
+      (∀ j, (I j).Nonempty) ∧
+      Nonempty (ephemeralModule ≅ AlgebraicFamily.familyModule
+        (fun j => SupportInterval.module (k := ℚ) (I j) (hI j))) ∧
+      ∀ t, Set.Finite {j | t ∈ I j} := by
+  letI : ∀ t, FiniteDimensional ℚ (ephemeralModule.obj t) := ephemeralModule_pfd
+  exact RealIntervalDecomposition.exists_interval_decomposition ephemeralModule
 
 example : sampleB + sampleS = sampleR ∧ sampleB ≠ sampleR := by
   refine ⟨add_eq_of_structureMapRanks (k := ℚ) _ _ _ ?_, ?_⟩

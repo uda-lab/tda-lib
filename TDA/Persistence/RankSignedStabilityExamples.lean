@@ -110,6 +110,24 @@ noncomputable example : HasMultisetMatching (k := ℚ) (n := 1) 0
       oneCoordinateHook_finitelyPresented).negative) :=
   oneCoordinate_signedMatching 0
 
+/-- The headline signed-distance theorem on the named nonzero one-coordinate hook. -/
+noncomputable example :
+    signedHookBottleneckDissimilarity (k := ℚ)
+        (oneCoordinateHookMinimalResolution.signedHookBarcode
+          (k := ℚ) (n := 1) RankSchanuelUnshiftedExamples.oneCoordinateHook
+          oneCoordinateHook_finitelyPresented)
+        (oneCoordinateHookMinimalResolution.signedHookBarcode
+          (k := ℚ) (n := 1) RankSchanuelUnshiftedExamples.oneCoordinateHook
+          oneCoordinateHook_finitelyPresented) ≤
+      (((2 * 1 - 1 : ℕ) : ℝ≥0∞) ^ 2) *
+        coordinateInterleavingDistance RankSchanuelUnshiftedExamples.oneCoordinateHook
+          RankSchanuelUnshiftedExamples.oneCoordinateHook :=
+  finitelyPresented_signedHookBottleneckDistance_le (by norm_num)
+    RankSchanuelUnshiftedExamples.oneCoordinateHook
+    RankSchanuelUnshiftedExamples.oneCoordinateHook
+    oneCoordinateHook_finitelyPresented oneCoordinateHook_finitelyPresented
+    oneCoordinateHookMinimalResolution oneCoordinateHookMinimalResolution
+
 private theorem twoCoordinateHook_finitelyPresented :
     GradedFree.FinitelyPresented (R := ℚ) (P := Fin 2 → ℝ)
       RankSchanuelUnshiftedExamples.twoCoordinateHook :=

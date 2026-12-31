@@ -20,6 +20,12 @@ theorem equationYes_polyTimeReducible_refl (enc : EquationWire ↪ List Bool) :
     Cslib.Complexity.PolyTimeReducible enc enc equationYes equationYes :=
   Cslib.Complexity.PolyTimeReducible.refl enc equationYes
 
+example : PromiseProblem.NPHard encEq (equationGap 2 1 (by norm_num) (by norm_num)) :=
+  residual_gap_hard 2 1 (by norm_num) (by norm_num)
+
+example : PromiseProblem.NPHard encCycle (cycleGap 2 1 (by norm_num) (by norm_num)) :=
+  cycle_gap_hard 2 1 (by norm_num) (by norm_num)
+
 /-! ### Gap promise fixtures -/
 
 open scoped Matrix

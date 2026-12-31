@@ -13,6 +13,17 @@ namespace TDA.Stability.FlowClientExamples
 
 universe u u' v v' w w' u'' w''
 
+private noncomputable def constantFlowModule :
+    TDA.Persistence.PModule.{0, 0, 0} ℚ ℝ :=
+  (Functor.const ℝ).obj (ModuleCat.of ℚ ℚ)
+
+example :
+    (realShift ℚ).interleavingDist constantFlowModule constantFlowModule ≤
+      (realShift ℚ).interleavingDist constantFlowModule constantFlowModule +
+        (realShift ℚ).interleavingDist constantFlowModule constantFlowModule :=
+  (realShift ℚ).interleavingDist_triangle
+    constantFlowModule constantFlowModule constantFlowModule
+
 example {R : Type u} [Ring R] {S : Type u'} [Ring S]
     (M N P : TDA.Persistence.PModule.{u, 0, w} R ℝ)
     (G : ModuleCat.{w} R ⥤ ModuleCat.{w'} S) :

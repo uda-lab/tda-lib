@@ -81,6 +81,23 @@ private theorem midpoint_isometry : Isometry midpoint := by
 private theorem two_isometry : Isometry TwoPoints.pts :=
   Isometry.of_dist_eq TwoPoints.metric_dist
 
+private def shiftedTwoPoints (i : Fin 2) : ℝ := TwoPoints.pts i + 3
+
+private theorem shiftedTwoPoints_isometry : Isometry shiftedTwoPoints := by
+  apply Isometry.of_dist_eq
+  intro i j
+  rw [TwoPoints.metric_dist]
+  fin_cases i <;> fin_cases j <;>
+    norm_num [shiftedTwoPoints, TwoPoints.pts, Real.dist_eq]
+
+/-- The direct ambient Hausdorff theorem compares the named two-point cloud with its translate. -/
+example :
+    bottleneck (dgm (ZMod 2) (Rips.filter TwoPoints.metric) 0)
+        (dgm (ZMod 2) (Rips.filter TwoPoints.metric) 0) ≤
+      ENNReal.ofReal (2 * hausdorffDist (range TwoPoints.pts) (range shiftedTwoPoints)) :=
+  bottleneck_dgm_le_two_mul_hausdorffDist (k := ZMod 2)
+    two_isometry shiftedTwoPoints_isometry 0
+
 private theorem midpoint_hausdorff_le_one :
     hausdorffDist (range midpoint) (range TwoPoints.pts) ≤ 1 := by
   apply hausdorffDist_le_of_mem_dist (by norm_num)
