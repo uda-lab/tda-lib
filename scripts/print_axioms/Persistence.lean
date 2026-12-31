@@ -55,7 +55,6 @@ import TDA
 #print axioms TDA.Persistence.CoordinateShift.shift_structureMap
 #print axioms TDA.Persistence.CoordinateShift.zeroIso
 #print axioms TDA.Persistence.CoordinateShift.compIso
-#print axioms TDA.Persistence.CoordinateShift.reindexIso._proof_1
 #print axioms TDA.Persistence.CoordinateShift.zeroIso_hom_app
 #print axioms TDA.Persistence.CoordinateShift.zeroIso_inv_app
 #print axioms TDA.Persistence.CoordinateShift.compIso_hom_app
@@ -80,6 +79,7 @@ import TDA
 #print axioms TDA.Persistence.CoordinateShift.transition_add
 #print axioms TDA.Persistence.CoordinateShift.shiftLE
 #print axioms TDA.Persistence.CoordinateShift.shiftLE_app
+#print axioms TDA.Persistence.CoordinateShift.reindexIso._proof_1
 #print axioms TDA.Persistence.CoordinateInterleaving.ext
 #print axioms TDA.Persistence.CoordinateInterleaving.ext_iff
 #print axioms TDA.Persistence.CoordinateInterleaving.φ_ψ_app
@@ -132,7 +132,6 @@ import TDA
 #print axioms TDA.Persistence.IsPointwiseShortExact.rankExact_of_section
 #print axioms TDA.Persistence.SupportInterval.fiber
 #print axioms TDA.Persistence.SupportInterval.module
-#print axioms TDA.Persistence.SupportInterval.map._proof_1
 #print axioms TDA.Persistence.SupportInterval.one
 #print axioms TDA.Persistence.SupportInterval.val_eq_zero
 #print axioms TDA.Persistence.SupportInterval.structureMap_val
@@ -145,6 +144,7 @@ import TDA
 #print axioms TDA.Persistence.SupportInterval.coefficient_eq_of_le
 #print axioms TDA.Persistence.SupportInterval.mem_target_of_nonzero
 #print axioms TDA.Persistence.SupportInterval.mem_source_of_nonzero
+#print axioms TDA.Persistence.SupportInterval.map._proof_1
 #print axioms TDA.Persistence.Hook.support_ordConnected
 #print axioms TDA.Persistence.Hook.hom_ext
 #print axioms TDA.Persistence.Hook.generator_dies
