@@ -328,6 +328,58 @@ theorem nonconstant_edge_arbitrary_error {r : ℝ} (hr : 0 < r) :
         (GraphPL.graphPLReebGraph edgeGraph h02) ≤ (Real.toNNReal r : ℝ≥0∞) :=
   exists_graphPLMapperReconstruction_error_le edgeGraph h02 hr
 
+private theorem edgeCoverExists (t : ℕ) :
+    ∃ n : ℕ, ∃ a b : Fin n → ℝ,
+      (∀ x, ∃ i, plHeight edgeGraph h02 x ∈ ioo (a i) (b i)) ∧
+      coverResolution a b ≤ Real.toNNReal (1 / ((t : ℝ) + 1)) :=
+  exists_graphPLMapperCover_resolution_le edgeGraph h02
+    (r := 1 / ((t : ℝ) + 1)) (by positivity)
+
+private noncomputable def edgeCoverCount (t : ℕ) : ℕ :=
+  Classical.choose (edgeCoverExists t)
+
+private theorem edgeCoverRemainder (t : ℕ) :
+    ∃ a b : Fin (edgeCoverCount t) → ℝ,
+      (∀ x, ∃ i, plHeight edgeGraph h02 x ∈ ioo (a i) (b i)) ∧
+      coverResolution a b ≤ Real.toNNReal (1 / ((t : ℝ) + 1)) :=
+  Classical.choose_spec (edgeCoverExists t)
+
+private noncomputable def edgeCoverLower (t : ℕ) : Fin (edgeCoverCount t) → ℝ :=
+  Classical.choose (edgeCoverRemainder t)
+
+private noncomputable def edgeCoverUpper (t : ℕ) : Fin (edgeCoverCount t) → ℝ :=
+  Classical.choose (Classical.choose_spec (edgeCoverRemainder t))
+
+private theorem edgeCoverFacts (t : ℕ) :
+    (∀ x, ∃ i, plHeight edgeGraph h02 x ∈ ioo (edgeCoverLower t i) (edgeCoverUpper t i)) ∧
+      coverResolution (edgeCoverLower t) (edgeCoverUpper t) ≤
+        Real.toNNReal (1 / ((t : ℝ) + 1)) :=
+  Classical.choose_spec (Classical.choose_spec (edgeCoverRemainder t))
+
+private theorem edgeCoverCovers (t : ℕ) :
+    ∀ x, ∃ i, plHeight edgeGraph h02 x ∈ ioo (edgeCoverLower t i) (edgeCoverUpper t i) :=
+  (edgeCoverFacts t).1
+
+private theorem edgeCoverResolution (t : ℕ) :
+    coverResolution (edgeCoverLower t) (edgeCoverUpper t) ≤
+      Real.toNNReal (1 / ((t : ℝ) + 1)) :=
+  (edgeCoverFacts t).2
+
+private theorem edgeCoverResolutionTendsto :
+    Tendsto (fun t => (coverResolution (edgeCoverLower t) (edgeCoverUpper t) : ℝ≥0∞))
+      atTop (𝓝 0) := by
+  have hinner : Tendsto (fun t : ℕ =>
+      Real.toNNReal (1 / ((t : ℝ) + 1))) atTop (𝓝 0) := by
+    simpa only [Function.comp_def, Real.toNNReal_zero] using
+      (continuous_real_toNNReal.tendsto 0).comp
+        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  have hlim : Tendsto (fun t : ℕ =>
+      (Real.toNNReal (1 / ((t : ℝ) + 1)) : ℝ≥0∞)) atTop (𝓝 0) := by
+    simpa only [Function.comp_def, ENNReal.coe_zero] using
+      (ENNReal.continuous_coe.tendsto 0).comp hinner
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
+    (fun _ => bot_le) (fun t => ENNReal.coe_le_coe.mpr (edgeCoverResolution t))
+
 /-- Full resolutions of finite covers of the nonconstant edge vanish, and their
 reconstructed graphs converge to its Reeb quotient with the corresponding error bound. -/
 theorem nonconstant_edge_convergent_reconstructions :
@@ -342,27 +394,23 @@ theorem nonconstant_edge_convergent_reconstructions :
       Tendsto (fun t => RGraph.geometricInterleavingDistance
         (graphPLMapperReconstruction edgeGraph h02 (a t) (b t))
         (GraphPL.graphPLReebGraph edgeGraph h02)) atTop (𝓝 0) := by
-  have hex (t : ℕ) := exists_graphPLMapperCover_resolution_le edgeGraph h02
-    (r := 1 / ((t : ℝ) + 1)) (by positivity)
-  choose n a b hcov hres using hex
-  have hinner : Tendsto (fun t : ℕ =>
-      Real.toNNReal (1 / ((t : ℝ) + 1))) atTop (𝓝 0) := by
-    simpa only [Function.comp_def, Real.toNNReal_zero] using
-      (continuous_real_toNNReal.tendsto 0).comp
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hlim : Tendsto (fun t : ℕ =>
-      (Real.toNNReal (1 / ((t : ℝ) + 1)) : ℝ≥0∞)) atTop (𝓝 0) := by
-    simpa only [Function.comp_def, ENNReal.coe_zero] using
-      (ENNReal.continuous_coe.tendsto 0).comp hinner
-  have hreslim : Tendsto (fun t => (coverResolution (a t) (b t) : ℝ≥0∞)) atTop (𝓝 0) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-      (fun _ => bot_le) (fun t => ENNReal.coe_le_coe.mpr (hres t))
-  refine ⟨n, a, b, hcov, hres, hreslim, ?_, ?_⟩
+  refine ⟨edgeCoverCount, edgeCoverLower, edgeCoverUpper, edgeCoverCovers,
+    edgeCoverResolution, edgeCoverResolutionTendsto, ?_, ?_⟩
   · intro t
     exact (geometricInterleavingDistance_mapperReeb_le edgeGraph h02
-      (a t) (b t) (hcov t)).trans (ENNReal.coe_le_coe.mpr (hres t))
+      (edgeCoverLower t) (edgeCoverUpper t) (edgeCoverCovers t)).trans
+        (ENNReal.coe_le_coe.mpr (edgeCoverResolution t))
   · exact tendsto_geometricInterleavingDistance_mapperReeb edgeGraph h02
-      (fun t => Fin (n t)) a b hcov hreslim
+      (fun t => Fin (edgeCoverCount t)) edgeCoverLower edgeCoverUpper edgeCoverCovers
+      edgeCoverResolutionTendsto
+
+/-- The headline theorem on the fixed named edge reconstruction family. -/
+example : Tendsto (fun t => RGraph.geometricInterleavingDistance
+    (graphPLMapperReconstruction edgeGraph h02 (edgeCoverLower t) (edgeCoverUpper t))
+    (GraphPL.graphPLReebGraph edgeGraph h02)) atTop (𝓝 0) :=
+  tendsto_geometricInterleavingDistance_mapperReeb edgeGraph h02
+    (fun t => Fin (edgeCoverCount t)) edgeCoverLower edgeCoverUpper edgeCoverCovers
+    edgeCoverResolutionTendsto
 
 end
 

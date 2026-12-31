@@ -239,5 +239,9 @@ example (e : PairCode → ℚ)
     Cslib.Complexity.P enc = Cslib.Complexity.NP enc :=
   estimator_implies_P_eq_NP 2 e (by norm_num) (by norm_num) he hyes hno enc
 
+example : Cslib.Complexity.NPComplete encPair problem := one_npComplete
+
+example : PromiseProblem.NPHard encPair distancePromise := distancePromise_npHard
+
 end TDA.Persistence.InterleavingComplexity
 

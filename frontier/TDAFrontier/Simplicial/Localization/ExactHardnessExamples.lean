@@ -5,6 +5,7 @@ import Batteries.Tactic.OpenPrivate
 namespace TDA.Simplicial.Localization
 
 open Cslib.Complexity
+open Turing.MultiTapeTM
 
 open private sparseColumns from TDA.Simplicial.Localization.Wire
 open private rawValidCycle rawValidCycle_eq_wireRecords emitted_valid emitted_yes
@@ -173,5 +174,9 @@ example :
   rw [emit_valid repeatedSource rfl] at h
   rw [rawValidCycle_eq_wireRecords]
   exact h
+
+example : ComputableInPolyTime emitUnit encEq encCycle := unit_poly
+
+example : NPHard encCycle cycleYes := unit_hard
 
 end TDA.Simplicial.Localization

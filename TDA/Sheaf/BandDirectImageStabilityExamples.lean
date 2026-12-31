@@ -29,6 +29,13 @@ example :
   change (⨆ _ : pt, edist (0 : ℝ) 1) = 1
   simp [edist_dist, Real.dist_eq]
 
+example :
+    distance ((pushforwardPlus ℚ (ptOf (X := realLine) 0)).obj (constantCoefficients ℚ pt))
+      ((pushforwardPlus ℚ (ptOf (X := realLine) 1)).obj (constantCoefficients ℚ pt)) ≤
+        ⨆ _ : pt, edist (0 : ℝ) 1 := by
+  exact distance_directImage_le ℚ (ptOf (X := realLine) 0) (ptOf (X := realLine) 1)
+    (constantCoefficients ℚ pt)
+
 example (K : PreAbstractSimplicialComplex (Fin 2)) (h j : Fin 2 → ℝ) :
     distance ((pushforwardPlus ℚ (realizationHeight K h)).obj (constantCoefficients ℚ _))
       ((pushforwardPlus ℚ (realizationHeight K j)).obj (constantCoefficients ℚ _)) ≤

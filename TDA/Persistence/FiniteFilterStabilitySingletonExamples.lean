@@ -166,4 +166,10 @@ theorem vertex_stability_bound_sharp (a b : ℝ) :
         ENNReal.ofReal (faceSupDifference (vertexFilter a) (vertexFilter b)) := by
   rw [vertex_bottleneck_sharp, vertex_faceSupDifference]
 
+example :
+    bottleneck (dgm (ZMod 2) (vertexFilter 0) 0)
+      (dgm (ZMod 2) (vertexFilter 1) 0) ≤
+        ENNReal.ofReal (faceSupDifference (vertexFilter 0) (vertexFilter 1)) := by
+  exact bottleneck_dgm_le_faceSupDifference (ZMod 2) (vertexFilter 0) (vertexFilter 1) 0
+
 end TDA.Persistence.StabilityExamples

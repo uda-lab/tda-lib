@@ -7579,9 +7579,9 @@ the auxiliary label order, as the two-orders case of `Cech.dgm_eq_of_range_eq`.
 and Hausdorff bounds, with premise `ENNReal.ofReal ε < bottleneck …` for real `ε`. The real
 Hausdorff threshold form requires nonempty label types. Labels and the coefficient field share one
 universe; lift the labels with `ULift` for a field in a higher universe.
-`CechClientExamples` is a downstream regression fixture. It replays the noise bound, its threshold and event forms with the measure tail
-transfer, the resampling bound, finite subsets of an unordered space, relabelling and the
-`ULift` route.
+`CechClientExamples` is a downstream regression fixture. It replays the noise bound, its threshold
+and event forms with the measure tail transfer, the resampling bound, direct Hausdorff on named
+clouds, finite subsets of an unordered space, relabelling and the `ULift` route.
 
 `TDA.Persistence.CechSamplingMeasure` applies `Cech.diagram` to labelled samples
 `Fin n → X` in a pseudometric space, with coefficients in a field of any universe.

@@ -38,6 +38,13 @@ open TDA.Persistence.Morse.IteratedCancellationExamples
 open TDA.Persistence.Morse.MatchingScheduleExamples (sqCert sqMorseD sqCert_morseDifferential
   genCert)
 
+/-- The headline Morse isomorphism on the certified square and its degree-one sublevel module. -/
+noncomputable example :
+    sublevelModule (ZMod 2) (FiniteInput.gradeFilter square square_valid) 1 ≅
+      sublevelHomologyPModule (FiniteInput.degree square ∘ Subtype.val)
+        ((fun i => (square.get i).2) ∘ Subtype.val) sqCert.morseDifferential 1 :=
+  sqCert.morseSublevelModuleIso square_valid 1
+
 /-! ## The Morse complex of `sqCert` -/
 
 /-- The critical generators of the schedule of `sqCert`. -/

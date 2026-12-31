@@ -308,6 +308,21 @@ private noncomputable def shiftedHookInterleaving :
   HookMatching.principalHookInterleavingOfBirthClose (k := ℚ) 1
     (fun _ => by norm_num) (fun _ => by norm_num)
 
+/-- The headline signed-distance bound compares the named origin and shifted hooks. -/
+noncomputable example :
+    signedHookBottleneckDissimilarity (k := ℚ)
+        (oneCoordinateHookMinimalResolution.signedHookBarcode
+          (k := ℚ) (n := 1) RankSchanuelUnshiftedExamples.oneCoordinateHook
+          oneCoordinateHook_finitelyPresented)
+        (shiftedHookMinimalResolution.signedHookBarcode
+          (k := ℚ) (n := 1) shiftedHook shiftedHook_finitelyPresented) ≤
+      (((2 * 1 - 1 : ℕ) : ℝ≥0∞) ^ 2) *
+        coordinateInterleavingDistance RankSchanuelUnshiftedExamples.oneCoordinateHook shiftedHook :=
+  finitelyPresented_signedHookBottleneckDistance_le (by norm_num)
+    RankSchanuelUnshiftedExamples.oneCoordinateHook shiftedHook
+    oneCoordinateHook_finitelyPresented shiftedHook_finitelyPresented
+    oneCoordinateHookMinimalResolution shiftedHookMinimalResolution
+
 /-- The two compared modules are distinct: the origin hook has a nonzero fiber
 at the origin, where the shifted hook vanishes. -/
 theorem shiftedHooks_distinct :

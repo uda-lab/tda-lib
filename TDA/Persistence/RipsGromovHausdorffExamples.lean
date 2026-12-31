@@ -81,6 +81,13 @@ private theorem midpoint_isometry : Isometry midpoint := by
 private theorem two_isometry : Isometry TwoPoints.pts :=
   Isometry.of_dist_eq TwoPoints.metric_dist
 
+/-- The order-free theorem compares the named midpoint sample with the two-point cloud. -/
+example :
+    bottleneck (diagram (ZMod 2) Unit 0) (diagram (ZMod 2) (Fin 2) 0) ≤
+      ENNReal.ofReal (2 * hausdorffDist (range midpoint) (range TwoPoints.pts)) :=
+  bottleneck_diagram_le_two_mul_hausdorffDist (k := ZMod 2)
+    midpoint_isometry two_isometry 0
+
 private theorem midpoint_hausdorff_le_one :
     hausdorffDist (range midpoint) (range TwoPoints.pts) ≤ 1 := by
   apply hausdorffDist_le_of_mem_dist (by norm_num)

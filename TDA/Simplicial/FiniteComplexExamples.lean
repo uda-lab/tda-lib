@@ -1,5 +1,6 @@
 import TDA.Simplicial.FiniteComplex
 import TDA.Filtration.FilterFunction
+import TDA.Simplicial.BarycentricHomology
 
 set_option autoImplicit false
 
@@ -13,7 +14,7 @@ commands select the presentation-specific instances so the executable data path 
 
 namespace TDA.Simplicial.FiniteComplexExamples
 
-open TDA.Simplicial.FiniteComplex
+open CategoryTheory TDA.Simplicial.FiniteComplex
 
 -- The exact public interface is kept visible alongside the fixtures.
 #check @FiniteComplex
@@ -119,6 +120,31 @@ private def edge3 : FiniteComplex 3 where
   faces := {{0}, {1}, {0, 1}}
   nonempty := by decide
   downClosed := by decide
+
+private theorem singleton3_le_edge3 : singleton3.toPre ≤ edge3.toPre := by
+  intro s hs
+  change s ∈ singleton3.faces at hs
+  change s ∈ edge3.faces
+  have hs0 : s = {0} := by simpa [singleton3] using hs
+  subst s
+  simp [edge3]
+
+noncomputable section BarycentricNaturality
+
+local instance barycentricFaceOrder : LinearOrder (Finset (Fin 3)) :=
+  IsWellOrder.linearOrder WellOrderingRel
+
+/-- Naturality for the concrete inclusion of a vertex into a two-vertex edge. -/
+noncomputable example :
+    TDA.Simplicial.simplicialHomologyIncl (R := ℤ)
+        (TDA.Filtration.SubdivisionRips.subdivision_mono singleton3_le_edge3 (by rfl)) 0 ≫
+        (TDA.Simplicial.barycentricHomologyIso (R := ℤ) edge3.toPre 0).hom =
+      (TDA.Simplicial.barycentricHomologyIso (R := ℤ) singleton3.toPre 0).hom ≫
+        TDA.Simplicial.simplicialHomologyIncl (R := ℤ) singleton3_le_edge3 0 :=
+  TDA.Simplicial.barycentricHomologyIso_naturality (R := ℤ)
+    singleton3_le_edge3 0
+
+end BarycentricNaturality
 
 private theorem edge3_no_two (s : Finset (Fin 3)) (h : (2 : Fin 3) ∈ s) :
     s ∉ edge3.toPre := by

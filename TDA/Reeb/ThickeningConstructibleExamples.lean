@@ -128,6 +128,11 @@ theorem isConstructibleSpace_thickening_indiscreteBool (c : ℝ) (ε : ℝ≥0) 
     IsConstructibleSpace ((GeometricThickening.functor ε).obj (constOver IndiscreteBool c)) :=
   isConstructibleSpace_thickening_constOver IndiscreteBool c ε
 
+example : IsConstructibleSpace
+    ((GeometricThickening.functor (1 : ℝ≥0)).obj (constOver IndiscreteBool 0)) := by
+  exact isConstructibleSpace_thickening_of_isConstructibleSpace
+    (isConstructibleSpace_constOver_indiscreteBool 0) 1
+
 /-- **Not Hausdorff.** The thickened space `IndiscreteBool × [-ε, ε]` is not Hausdorff. -/
 theorem not_t2Space_thickening_indiscreteBool (c : ℝ) (ε : ℝ≥0) :
     ¬ T2Space ((GeometricThickening.functor ε).obj (constOver IndiscreteBool c)).left := by

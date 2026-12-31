@@ -357,6 +357,16 @@ example : Cslib.Complexity.NPComplete encDecision reebProblem := reeb_npComplete
 
 example : Cslib.Complexity.NPComplete encDecision mergeProblem := merge_npComplete
 
+example : Cslib.Complexity.PolyTimeReducible Cslib.Complexity.encGraphIsomorphism encIso
+    Cslib.Complexity.GraphIsomorphism isoProblem := gi_to_reeb
+
+example : Cslib.Complexity.PolyTimeReducible encIso Cslib.Complexity.encGraphIsomorphism
+    isoProblem Cslib.Complexity.GraphIsomorphism := reeb_to_gi
+
+example : reebProblem ∈ Cslib.Complexity.NP encDecision := reeb_mem_NP
+
+example : mergeProblem ∈ Cslib.Complexity.NP encDecision := merge_mem_NP
+
 example : Cslib.Complexity.NPHard encDecision
     {x : DecisionCode | x ∈ reebProblem ∧ fourHeightUnitRadius x} :=
   reeb_fourHeightUnitRadius_npHard
