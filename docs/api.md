@@ -12527,13 +12527,15 @@ distance inequality used by the projection lemmas. The module checks naturality 
 zero-radius unit, applies the projected graded isometry and finite-direction convolution
 bound, and uses fresh rational point clouds for normalized real-height matching, the
 unequal-cardinality infinite case, and rejection of the zero direction.
-`projected_distance_bound_client` takes the witness section's `HasDerivedCategory` instances for
-sheaves on `space E`, `E × E`, the addition-cylinder and addition-chain spaces, `D E a`, `Z E a b`,
-`pt`, `Set.Icc a b`, `realLine`, and the indicated subsets of `ℝ × ℝ` and `ℝ × ℝ × ℝ` as
-hypotheses. `projected_witness_maps_client` takes those instances and, in addition, instances for
-sheaves on the full `ℝ × ℝ`, on
+`projected_distance_bound_client` takes `HasDerivedCategory` instances for sheaves of `k`-modules
+on `NormedBand.space E`, `TopCat.of (E × E)`, `pt` and `realLine`; on
+`NormedBand.additionCylinder E a` and `NormedBand.D E a` for every `a : ℝ`; on
+`NormedBand.AdditionChain.Space E a b`, `NormedBand.Z E a b` and `TopCat.of (Set.Icc a b)` for
+every `a b : ℝ`; and on `TopCat.of A` for every `A : Set (ℝ × ℝ)` and every
+`A : Set (ℝ × ℝ × ℝ)`. `projected_witness_maps_client` takes those instances and,
+in addition, instances for sheaves of `k`-modules on `TopCat.of (ℝ × ℝ)` and on
 `TDA.Sheaf.closedCylinder (X := TDA.Sheaf.realLine) A TDA.Sheaf.realLine` for every
-`A : Set ℝ`, and on the families `NormedBand.AdditionChain.Space ℝ a b` and
+`A : Set ℝ`, and on `NormedBand.AdditionChain.Space ℝ a b` and
 `BandConvolution.AdditionChain.Space a b` for every `a b : ℝ`. The comparison clients
 `projected_comparison_natural_client` and `projected_comparison_zero_client` take instances for
 `space E`, `realLine`, `D E r`, and `D ℝ r` for every `r : ℝ`. The separate
