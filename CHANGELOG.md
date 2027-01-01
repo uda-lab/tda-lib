@@ -171,7 +171,7 @@ cross-version compatibility promise.
 - The ordered-face chain-complex API exposes `swapDeletion`, `deletedFace_twice`, and
   `doubleTerm`, with involution, distinctness, pair cancellation, boundary expansion, and total
   cancellation theorems.
-- Twenty headline results use statement-only Comparator contracts. Coverage matches each
+- Twenty headline results use the statement-only Comparator contract. Coverage matches each
   challenge theorem to its production statement, Comparator checks the solution and permitted
   axioms, and `scripts/comparator/closure-record.tsv` hashes reachable project declaration types
   and non-theorem values.
