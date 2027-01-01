@@ -1152,8 +1152,9 @@ finite parts of `D` and `E`. Under `bottleneck D E ≤ ε` and `ε + ε < ρ`,
 
 For a finite coordinate grid, `CoordinateGrid.lan` is Mathlib's actual left
 Kan extension along the grid inclusion. At each real grade with a lower grid
-point, `floor` selects the greatest such point and `appIso` identifies the
-actual Kan fiber with the grid fiber there. `kanInclusion` is the Kan unit
+point, `floor` selects the greatest such point and `floorArrow` is the canonical
+costructured arrow from it to the grade. `appIso` identifies the actual Kan fiber
+with the grid fiber there. `kanInclusion` is the Kan unit
 followed by the real structure map; without a lower grid point, the actual
 fiber is zero. `appIso_map_apply` and `appIso_structureMap_apply` identify the
 images of actual Lan maps and transitions with the corresponding grid maps,
@@ -4226,6 +4227,10 @@ When monotone reindexings `a` and `b` of `Fin n → ℝ` agree at every point,
 `CoordinateShift.reindexIso` gives a natural isomorphism from `reindex a M` to
 `reindex b M` for each persistence module `M`.
 
+For a ring `R`, a real persistence module `M : PModule.{u,0,w} R ℝ`, and order
+homomorphisms `a b : ℝ →o ℝ` that agree pointwise, `RealShift.reindexIso`
+gives a natural isomorphism `reindex a M ≅ reindex b M`.
+
 The support and module constructors `finiteUpsetSupport` and `finiteUpsetModule` accept finite
 indexed families `f : Fin m → Fin n → ℝ`, including empty families and `n = 0`. The module is
 defined over a ring `k`. For `n > 0`, `finiteUpsetPairCost` for births `a` and `b` is
@@ -4596,6 +4601,11 @@ the interval multiset; the chosen summands and isomorphism are not canonical. Se
 
 `FiniteInterval.alive_middle` states that if `i ≤ j ≤ ℓ` and a finite interval is
 alive at `i` and `ℓ`, then it is alive at `j`.
+
+For `v : Fin N → α` with `[LinearOrder α]`, `indexPoint v I` returns an endpoint
+pair in `α × WithTop α`, mapping the birth and each finite death through `v` and
+mapping terminal death `N` to `⊤`. If `v` is strictly monotone,
+`indexPoint_positive` proves the first endpoint is strictly below the second.
 
 For `t : BarcodeOccurrence N B` alive at stage `i : Fin N`,
 `barcodeOccurrenceGenerator` has scalar coefficient one at `t` and zero at every other

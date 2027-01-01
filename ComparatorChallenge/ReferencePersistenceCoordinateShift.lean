@@ -1,5 +1,5 @@
 import ComparatorChallenge.ReferencePersistenceRealCoordinates
-import ComparatorChallenge.ReferencePersistenceReindex
+import ComparatorChallenge.ReferencePersistenceBasic
 import Mathlib.Basic.NNReal.Basic
 
 set_option autoImplicit false

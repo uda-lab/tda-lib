@@ -32,6 +32,10 @@ The bottleneck is the infimum of occurrence-matching costs. An empty infimum
 is `⊤`. The two module carriers share the coefficient field's universe u,
 as required by the existing finite decomposition and diagram APIs.
 
+See [real-interleavings.md](real-interleavings.md#library-conventions-used-by-the-statement)
+for reindexing and [real-induced-matchings.md](real-induced-matchings.md#library-conventions-used-by-the-statement)
+for occurrence matchings and their costs.
+
 ## Returning the shifted target
 
 An ε-interleaving gives a comparison `M → SεN`, where

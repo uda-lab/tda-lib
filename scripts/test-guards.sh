@@ -506,6 +506,16 @@ theorem target : True := trivial
 instance : Inhabited Nat := ⟨sorry⟩
 end TDA.Fixture
 EOF
+comparator_sorry_guard_case include_and_attribute_instance 0 TDA.Fixture.target <<'EOF'
+namespace TDA.Fixture
+variable (h : True)
+include h
+structure Holder where
+  [inh : Inhabited Nat]
+attribute [instance] Holder.inh
+theorem target : True := by sorry
+end TDA.Fixture
+EOF
 comparator_sorry_guard_case helper_lemma 1 <<'EOF'
 namespace TDA.Fixture
 theorem target : True := trivial

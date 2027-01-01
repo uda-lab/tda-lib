@@ -82,4 +82,10 @@ def intervalModule {N : ℕ} {k : Type u} [Field k]
       apply Subtype.ext
       simp [intervalMap, hi]
 
+-- finite-rank-nonnegativity.md, the sentence defining r(i,j) as the image dimension of M(i → j).
+noncomputable def structureMapRank {N : ℕ} {k : Type u} [Field k]
+    (M : PModule.{u,0,u} k (Fin N)) (i j : Fin N) (hij : i ≤ j)
+    [FiniteDimensional k (M.obj i)] : ℕ :=
+  Module.finrank k (LinearMap.range (structureMapLinear M hij))
+
 end TDA.Persistence
