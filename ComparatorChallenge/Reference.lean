@@ -14,6 +14,7 @@ import ComparatorChallenge.ReferenceReebGraphPLVertexPerturbation
 import ComparatorChallenge.ReferenceReebThickeningConstructible
 import ComparatorChallenge.ReferenceSimplicialHomologyOrderFree
 import ComparatorChallenge.ReferenceTopologyConvexNerve
+import ComparatorChallenge.ReferenceTopologyRealizationEulerPoincare
 
 /-!
 # Frozen Comparator references for bounded headline results
