@@ -121,8 +121,9 @@ private theorem apexConsTuple_mem (apex : V)
   rw [apexConsTuple, fin_cons_image_eq]
   simpa only [Finset.image_orderEmbOfFin_univ] using hinsert s.1 s.2.1
 
-/-- Prepend the chosen apex to the sorted tuple of each face; the sign of `orientedTuple`
-accounts for the apex's position in the ambient order. -/
+/-- Prepend the chosen apex to the sorted tuple of each face. A face that already contains the
+apex contributes zero; otherwise the sign of `orientedTuple` accounts for the apex's position in
+the ambient order. -/
 noncomputable def arbitraryApexConeOperator (K : PreAbstractSimplicialComplex V)
     (R : Type v) [Ring R] (apex : V)
     (_hapex : ({apex} : Finset V) ∈ K)

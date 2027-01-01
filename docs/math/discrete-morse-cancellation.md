@@ -1644,16 +1644,16 @@ the grade sublevels, `sublevelHomologyEquiv` at one grade. It filters by submodu
 `FilteredContraction` uses the sublevels of an integer grade; its data are linear maps, not
 matrices; and it is `noncomputable`, where `FilteredContraction` carries matrix data with
 `degree` and `grade` statements for the projection, inclusion and homotopy and a
-construction from a pivot schedule (`ofSchedule`). The review does not record whether the
-TauCeti file has a counterpart of `ofSchedule` or of the degree statements. The file
+construction from a pivot schedule (`ofSchedule`). Whether the TauCeti file has a counterpart
+of `ofSchedule` or of the degree statements has not been compared. The file
 `Algebra/Homology/Contraction/Perturbation/Filtered.lean` has a filtered perturbation lemma
 in the complete filtered regime. The modules under `TDA/Persistence/Morse/` have no
 perturbation lemma, and no statement of that file is compared with a declaration here.
 `LinearMap.ker_le_range_of_matching` (`Algebra/Homology/SquareZero/Contraction.lean`) gives
 exactness from a perfect matching of generators with unit coefficients and a well-founded
-weight, and its docstring calls it algebraic discrete Morse theory in its simplest form. The
-review records exactness as its conclusion and no reduced differential or contraction data
-for it, whereas `FilteredContraction` carries the projection, inclusion and homotopy and
+weight, and its docstring calls it algebraic discrete Morse theory in its simplest form. Its
+conclusion is exactness, and no reduced differential or contraction data for it were found,
+whereas `FilteredContraction` carries the projection, inclusion and homotopy and
 assumes no perfect matching.
 
 The sublevel homology modules, `sublevelHomologyPModule`, the induced maps,

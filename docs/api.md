@@ -9987,7 +9987,7 @@ target, and
 `intervalMVδ_swap` states `intervalMVδ f Q.swap k n = -intervalMVδ f Q k n` (from
 `mayerVietorisδ_flip`).
 
-`TDA.Reeb.Examples.CircleMayerVietoris` (#1190, imported by `TDA.Reeb.Examples`) is the
+`TDA.Reeb.CircleMayerVietorisExamples` (#1190, imported by `TDA.Reeb.Examples`) is the
 circle test, on Mathlib's `Circle` with `circleHeight = Im` (`circleHeight_apply`) over `ℚ`.
 `circleSquare = ofEndpoints (1/2) (1/2) 2 2` has corners `(-1/2, 1/2)`, `(-2, 1/2)`, `(-1/2, 2)`,
 `(-2, 2)` (`circleSquare_corners`), and `f ⁻¹ ne` is the whole circle (`circleHeight_mem_ne`).
@@ -10456,8 +10456,9 @@ on `orient m`.
   Ext^n(M, N) → Ext^n(Φ M, Φ N)` is bijective for every `n`; `extensionExtEquiv` is the
   additive equivalence, with `extensionExtEquiv_apply` (`Ext.mapExactFunctor`). The induction on
   `n` follows Mathlib's `Functor.mapExt_bijective_of_preservesProjectiveObjects`, with
-  `AlternatingDiagram.resolution_shortExact` as the presentation and
-  `ext_sumTensor_extension_eq_zero` in place of the projectivity of `Φ` of its middle term.
+  `AlternatingDiagram.resolution`, certified by `AlternatingDiagram.resolution_shortExact`, as
+  the presentation and `ext_sumTensor_extension_eq_zero` in place of the projectivity of `Φ` of
+  its middle term.
 - `ext_extension_eq_zero_of_two_le`: `Ext^n(Φ M, Φ N) = 0` for `n ≥ 2`
   (`AlternatingDiagram.ext_eq_zero`).
   `ext_constructible_eq_zero_of_two_le`: for `F G : Constructible k p`, `Ext^n(F, G) = 0` for
