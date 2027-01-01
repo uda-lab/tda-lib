@@ -2739,6 +2739,9 @@ principal hooks to `[b,∞)`, retaining negative births and each occurrence.
 diagram, and `finitelyPresentedOneDimensionalBarcodeRealizationIso` realizes
 the original module by it.
 
+`oneDimensionalPositiveBarcodeDiagram C` maps only `C.positive` to endpoints, so occurrences
+in a nonempty `C.negative` do not contribute points.
+
 `finiteHook_intervalIso a b hab` deliberately keeps a strict endpoint premise
 to follow the nonempty finite branch of `RealHookTag`;
 `oneDimensionalHookEndpoints_positive` records that endpoint condition. The
@@ -10185,6 +10188,13 @@ point `p_i`.
   them. `tauFunctor hp : (BasicCat (breakpoints p))ᵒᵖ ⥤ Paths (Vertex (orient m))` has
   `tauFunctor_obj` and sends inclusions with the same breakpoints to isomorphisms
   (`isIso_tauFunctor_map`).
+- For arbitrary `p`, `star p v` consists of the `x` satisfying, for every index `i`,
+  `p i < x` when `2 * i.val + 1 < v.val` and `x < p i` when `v.val < 2 * i.val + 1`;
+  for `p = (2, 0, 1)`, `star p 0 = (-∞, 0)`. The total choice `tau p U` selects a vertex
+  satisfying `U ≤ star p v` and
+  `star p v ∩ breakpoints p = U ∩ breakpoints p` when one exists, with no tie-break among
+  several choices; when none exists, no particular vertex is specified by the definition.
+  For `p = (0, 0)` and `U = ℝ`, no star contains `U`, so `tau p U` has no specified value.
 - `isSheaf_basic_of_isIso_sameStratum`: a presheaf `P : (BasicCat S)ᵒᵖ ⥤ A`, in any category
   `A`, that inverts every inclusion `U ⊆ V` with `U ∩ S = V ∩ S` satisfies
   `Presheaf.IsSheaf (basicTopology S) P`. Hence `isSheaf_tauFunctor_comp`: `tauFunctor hp ⋙ M`
@@ -13989,8 +13999,11 @@ target face, although `f(s) ∪ g(s)` need not be one; `Contiguous.prismAdmissib
 contiguity (no fixture shows the weakening is strict). `PrismAdmissible.chainHomotopy` is the
 signed prism homotopy, of the same shape as the separately constructed `Contiguous.chainHomotopy`,
 and `simplicialHomologyMap_eq_of_prismAdmissible` gives equal homology maps in every degree over
-any ring. `TDA.Simplicial.ArbitraryApexCone` inserts a
-chosen apex into each oriented tuple at its position in the ambient order; when the apex can
+any ring. `TDA.Simplicial.ArbitraryApexCone` prepends the chosen apex to each face's
+ambiently sorted tuple. For each summand, when that tuple is injective and its image is a face
+of the complex, `orientedTuple` contributes the face with the sign of the permutation sorting
+the tuple in the ambient order (over ℤ on the edge `0 < 1`, coning `[0]` by apex `1` gives
+`−[0,1]`); a repeated vertex or an image outside the complex contributes zero. When the apex can
 be inserted into every face (`ApexInsertionClosed`), `boundary_arbitraryApexConeFill_add`
 contracts positive-degree chains and `boundary_arbitraryApexConeFill_zero` subtracts the
 coefficient sum at the apex in degree zero. `TDA.Simplicial.BarycentricHomology` takes the
@@ -14000,6 +14013,19 @@ subdivision chain map and the last-vertex map form `barycentricChainHomotopyEqui
 complexes. Over a field, `simplicialHomologyClass_zeroVertexCycle_ne_zero` shows that every
 vertex has a nonzero `H₀` class. These results are stated for the ordered chain model only;
 no comparison with singular homology is made.
+
+`barycentricChainHomotopyEquiv` maps the subdivided chain complex to the original by the
+last-vertex map and uses subdivision as its inverse; subdivision followed by last-vertex is
+strictly the identity on the original chains, represented by `Homotopy.ofEq`. For
+`[Nonempty V]`, `lastVertex s` is the maximum of a nonempty face `s` in the supplied order,
+and on an empty face it returns the chosen vertex from `Nonempty V`. The chain map
+`barycentricApproximation` is subdivision after last-vertex minus the identity on subdivided
+chains. On a subdivision face, `barycentricHomotopyBasis` forms its local approximation defect,
+subtracts the previous homotopy applied to the local boundary in positive degrees, cones at the
+largest original face, and includes that local chain into the ambient subdivision. The recursive
+`subdivisionSimplex` assigns coefficient `1` to the singleton flag `{s}` in degree zero; in
+positive degrees it cones the alternating sum of recursively subdivided codimension-one faces
+at the full face `s`.
 
 ### Realizations, subdivision mesh and nerves of nested convex families
 
@@ -14758,6 +14784,8 @@ ordinary half-open box partitions by taking preimages along pairs of minus cuts,
 cellwise nonnegative integer content to a natural-valued one. `PersistenceMeasureDiagram.moduleDiagramMultiplicity`
 extracts finite-death decorated point counts, with finite local support and exact rectangle
 counts. `DecoratedCutEndpoints` supplies finite numeric endpoints.
+For every set `U`, `naturalContentOfNonnegative m hm U` is `(m U).toNat`; the hypothesis `hm`
+is only required on cells in `C`, so a negative value outside `C` is clipped to zero.
 `PersistenceMeasureEssentialContent` and `PersistenceMeasureEssentialDiagram`
 construct the essential birth-strip content and its multiplicities.
 `PersistenceMeasureExtendedDiagram.moduleExtendedDiagramMultiplicity` includes death at

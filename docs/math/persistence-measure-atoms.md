@@ -108,3 +108,17 @@ context.
 Finite diagram compatibility is established for positive finite diagrams, finite Rips spaces,
 and the stated finite-constructible modules. Compatibility for arbitrary q-tame modules with
 finite barcodes, unrestricted endpoint conventions, and births at minus infinity is not claimed.
+
+## Library conventions used by the statement
+
+- `contentMultiplicity m x` is zero when no cell in `C` contains `x`; otherwise it is the
+  least value of `m` among the cells in `C` that contain `x`.
+- `cutEndpoint c` is `sSup c.lower` for every real cut. If `c.lower` is empty or unbounded
+  above, the real supremum convention returns `0`.
+- `moduleRectangleValue M U` is zero for `U = ∅`; for nonempty `U` it evaluates
+  `persistenceBoxValue M` at `rectangleCellBox U`, including the default box when `U` has no
+  representation as `boxRectangleCell I`.
+- `persistenceBoxValue M I` is zero whenever `I.upper 0 ≥ I.lower 1`, so boxes on or below
+  the diagonal receive zero.
+- `rectangleCellBox U` returns the unique `I` with `U = boxRectangleCell I` when one exists,
+  and the default box when none exists.
