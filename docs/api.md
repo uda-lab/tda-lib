@@ -10193,9 +10193,8 @@ point `p_i`.
   for `p = (2, 0, 1)`, `star p 0 = (-∞, 0)`. The total choice `tau p U` selects a vertex
   satisfying `U ≤ star p v` and
   `star p v ∩ breakpoints p = U ∩ breakpoints p` when one exists, with no tie-break among
-  several choices; when none exists it returns the default vertex
-  `0 : Fin (2 * m + 1)`.
-  For `p = (0, 0)` and `U = ℝ`, no star contains `U`, so `tau p U = 0`.
+  several choices; when none exists, no particular vertex is specified by the definition.
+  For `p = (0, 0)` and `U = ℝ`, no star contains `U`, so `tau p U` has no specified value.
 - `isSheaf_basic_of_isIso_sameStratum`: a presheaf `P : (BasicCat S)ᵒᵖ ⥤ A`, in any category
   `A`, that inverts every inclusion `U ⊆ V` with `U ∩ S = V ∩ S` satisfies
   `Presheaf.IsSheaf (basicTopology S) P`. Hence `isSheaf_tauFunctor_comp`: `tauFunctor hp ⋙ M`
@@ -14001,9 +14000,10 @@ contiguity (no fixture shows the weakening is strict). `PrismAdmissible.chainHom
 signed prism homotopy, of the same shape as the separately constructed `Contiguous.chainHomotopy`,
 and `simplicialHomologyMap_eq_of_prismAdmissible` gives equal homology maps in every degree over
 any ring. `TDA.Simplicial.ArbitraryApexCone` prepends the chosen apex to each face's
-ambiently sorted tuple, then `orientedTuple` contributes the sign of the permutation sorting
-that tuple in the ambient order (over ℤ on the edge `0 < 1`, coning `[0]` by apex `1` gives
-`−[0,1]`); when the apex can
+ambiently sorted tuple. For each summand, when that tuple is injective and its image is a face
+of the complex, `orientedTuple` contributes the face with the sign of the permutation sorting
+the tuple in the ambient order (over ℤ on the edge `0 < 1`, coning `[0]` by apex `1` gives
+`−[0,1]`); a repeated vertex or an image outside the complex contributes zero. When the apex can
 be inserted into every face (`ApexInsertionClosed`), `boundary_arbitraryApexConeFill_add`
 contracts positive-degree chains and `boundary_arbitraryApexConeFill_zero` subtracts the
 coefficient sum at the apex in degree zero. `TDA.Simplicial.BarycentricHomology` takes the
