@@ -516,6 +516,25 @@ attribute [instance] Holder.inh
 theorem target : True := by sorry
 end TDA.Fixture
 EOF
+comparator_sorry_guard_case include_then_unowned_sorry 1 \
+  TDA.Fixture.target 'Reference.lean:4: sorry is not the whole proof of a contract target theorem' <<'EOF'
+namespace TDA.Fixture
+variable (h : True)
+include h
+  sorry
+theorem target : True := by sorry
+end TDA.Fixture
+EOF
+comparator_sorry_guard_case attribute_local_instance_then_sorry_instance 1 \
+  TDA.Fixture.target 'Reference.lean:5: sorry is not the whole proof of a contract target theorem' <<'EOF'
+namespace TDA.Fixture
+structure Holder where
+  [inh : Inhabited Nat]
+attribute [local instance] Holder.inh
+instance : Inhabited Nat := sorry
+theorem target : True := by sorry
+end TDA.Fixture
+EOF
 comparator_sorry_guard_case helper_lemma 1 <<'EOF'
 namespace TDA.Fixture
 theorem target : True := trivial
