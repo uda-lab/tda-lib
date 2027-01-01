@@ -98,8 +98,9 @@ private theorem empty_source_no (a : ℕ) (ha : 0 < a) :
   · intro σ
     norm_num [Cslib.Logic.PL.AffineSystem.countSat]
 
-/-- The typed XORSAT promise reduction uses the total H10 parity wire, which repeats each
-nonempty-system equation occurrence `8 * a` times and uses the H10 empty override. -/
+/-- The typed XORSAT promise reduction uses the total parity wire `parityWire a`, which repeats
+each nonempty-system equation occurrence `8 * a` times and uses the override of `parityWire` for
+the empty system. -/
 theorem parity_reduction (a d : ℕ) (hd : 0 < d) (ha : d ≤ a) :
     PromiseProblem.PolyTimeReducible XORSAT.encoding encEq
       (parityGap a) (equationGap a d hd ha) := by

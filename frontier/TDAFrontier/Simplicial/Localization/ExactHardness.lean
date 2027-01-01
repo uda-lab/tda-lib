@@ -1005,7 +1005,7 @@ private theorem h6Columns_eq_raw (inst : ThreeDMInstance)
       · simp [finiteTripleAt]
     · simp
 
-/-- Serialize a 3DM instance to H6's equation system, rejecting any instance with an
+/-- Serialize a 3DM instance to an equation wire `EquationWire`, rejecting any instance with an
 out-of-range candidate coordinate. Candidate occurrences retain their input order and
 multiplicity. -/
 def systemOfDM (inst : ThreeDMInstance) : EquationWire :=
@@ -2893,7 +2893,7 @@ private theorem emitCheckedUnit_poly :
     (encSum encUnit (encProd encSparse (encProd encBits encNat))) encCycle
   exact ComputableInPolyTime.sumElim hleft emitValidParams_poly
 
-/-- The exact H7 emitter runs in polynomial time under the equation and cycle encodings. -/
+/-- The exact emitter `emitUnit` runs in polynomial time under the equation and cycle encodings. -/
 theorem unit_poly : ComputableInPolyTime emitUnit encEq encCycle := by
   have h := emitCheckedUnit_poly.comp checkedUnitWire_poly
   exact h.of_enc_eq fun s => congrArg encCycle (emitUnit_eq_checked s)
