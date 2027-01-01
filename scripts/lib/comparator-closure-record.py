@@ -208,15 +208,59 @@ def pretty_dump(repo: Path, names: list[str], *, build: bool = True) -> dict[str
 
 
 def prepare_base_worktree(repo: Path, base_tree: Path) -> None:
-    """Give a temporary base worktree the pinned package sources and its own build tree."""
+    """Give a temporary base worktree isolated, locally available package checkouts."""
     source_packages = repo / ".lake/packages"
     if not source_packages.is_dir():
         raise ClosureError(
             f"cannot prepare base worktree: package sources are missing at {source_packages}"
         )
+    manifest_path = base_tree / "lake-manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ClosureError(f"cannot read base Lake manifest {manifest_path}: {error}") from None
+    packages = manifest.get("packages") if isinstance(manifest, dict) else None
+    if not isinstance(packages, list):
+        raise ClosureError(f"base Lake manifest has no package list: {manifest_path}")
     lake_dir = base_tree / ".lake"
-    lake_dir.mkdir()
-    os.symlink(source_packages, lake_dir / "packages", target_is_directory=True)
+    try:
+        packages_dir = lake_dir / "packages"
+        packages_dir.mkdir(parents=True)
+    except OSError as error:
+        raise ClosureError(f"cannot create isolated base package directory: {error}") from None
+    for package in packages:
+        if not isinstance(package, dict) or package.get("type") != "git":
+            raise ClosureError(
+                "cannot prepare base worktree: only locked git packages are supported"
+            )
+        name = package.get("name")
+        revision = package.get("rev")
+        if not isinstance(name, str) or not name or not isinstance(revision, str):
+            raise ClosureError(f"base Lake manifest has a malformed package entry: {package!r}")
+        source = source_packages / name
+        destination = packages_dir / name
+        if not source.is_dir():
+            raise ClosureError(
+                f"cannot prepare base worktree: package source is missing locally: {name}"
+            )
+        available = subprocess.run(
+            ["git", "-C", str(source), "cat-file", "-e", f"{revision}^{{commit}}"],
+            capture_output=True, text=True, check=False,
+        )
+        if available.returncode != 0:
+            raise ClosureError(
+                f"cannot prepare base worktree: package {name} revision {revision} is not "
+                "available locally; refusing to fetch an external repository"
+            )
+        clone = subprocess.run(
+            ["git", "clone", "--shared", "--no-checkout", "--", str(source), str(destination)],
+            capture_output=True, text=True, check=False,
+        )
+        if clone.returncode != 0:
+            raise ClosureError(
+                f"cannot create isolated local checkout for base package {name}: "
+                f"{clone.stderr.strip()}"
+            )
 
 
 def unescape(text: str) -> str:

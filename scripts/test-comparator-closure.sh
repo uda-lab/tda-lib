@@ -42,7 +42,9 @@ def otherDep : Nat := 2
 def binderDep : ∀ {n : Nat}, Nat := fun {n} => n
 def renamedDep : Nat → Nat := fun x => x
 def literalDep : Nat := 1
-def hashLinked := (stableDep, literalDep, renamedDep, @binderDep)
+def binderPair : (∀ {n : Nat}, Nat) × (Nat → Nat) :=
+  (fun {n : Nat} => n, fun (n : Nat) => n)
+def hashLinked := (stableDep, literalDep, renamedDep, @binderDep, binderPair)
 def linked : Nat := stableDep
 private def hidden : Nat := 7
 def privateUsesHidden : Nat := hidden
@@ -171,6 +173,24 @@ python3 - "$tmp/TDA/CoverageFixture.lean" <<'PY'
 import pathlib, sys
 path = pathlib.Path(sys.argv[1])
 text = path.read_text()
+old = '(fun {n : Nat} => n, fun (n : Nat) => n)'
+new = '(fun {n : Nat} => n, fun {n : Nat} => n)'
+assert text.count(old) == 1
+path.write_text(text.replace(old, new))
+PY
+compile_fixture
+render_and_run
+expect_check_failure binder_kind_cache_collision \
+  'TDA.CoverageFixture.binderPair (definition): value hash'
+
+write_fixture
+compile_fixture
+render_and_run
+record_update
+python3 - "$tmp/TDA/CoverageFixture.lean" <<'PY'
+import pathlib, sys
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
 old = 'def renamedDep : Nat → Nat := fun x => x'
 new = 'def renamedDep : Nat → Nat := fun renamed => renamed'
 assert text.count(old) == 1
@@ -230,5 +250,50 @@ sed -i 's/def linked : Nat := stableDep + otherDep/def linked : Nat := stableDep
 compile_fixture
 render_and_run
 expect_check_failure removed_dependency 'COMPARATOR CLOSURE STALE: TDA.CoverageFixture.otherDep'
+
+# Base worktrees get independent package directories and reject unavailable revisions offline.
+python3 - "$tmp/scripts/lib/comparator-closure-record.py" "$tmp/base-preparation" <<'PY'
+import importlib.util, json, pathlib, subprocess, sys
+module_path, scratch = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("closure_record", module_path)
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+repo = scratch / "repo"
+source = repo / ".lake/packages/fake"
+source.mkdir(parents=True)
+subprocess.run(["git", "init", "-q", str(source)], check=True)
+subprocess.run(["git", "-C", str(source), "config", "user.name", "fixture"], check=True)
+subprocess.run(["git", "-C", str(source), "config", "user.email", "fixture@example.invalid"], check=True)
+(source / "Fixture.lean").write_text("def fixtureValue : Nat := 1\n")
+subprocess.run(["git", "-C", str(source), "add", "Fixture.lean"], check=True)
+subprocess.run(["git", "-C", str(source), "commit", "-qm", "fixture"], check=True)
+revision = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"],
+                          check=True, capture_output=True, text=True).stdout.strip()
+base = scratch / "base"
+base.mkdir(parents=True)
+(base / "lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "git", "name": "fake", "rev": revision}
+]}))
+module.prepare_base_worktree(repo, base)
+destination = base / ".lake/packages/fake"
+assert not destination.is_symlink()
+subprocess.run(["git", "-C", str(destination), "checkout", "--detach", revision],
+               check=True, capture_output=True)
+(destination / "Fixture.lean").write_text("def fixtureValue : Nat := 2\n")
+assert (source / "Fixture.lean").read_text() == "def fixtureValue : Nat := 1\n"
+bad = scratch / "bad-base"
+bad.mkdir()
+(bad / "lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "git", "name": "fake", "rev": "0" * 40}
+]}))
+try:
+    module.prepare_base_worktree(repo, bad)
+except module.ClosureError as error:
+    assert "not available locally; refusing to fetch an external repository" in str(error)
+else:
+    raise AssertionError("unavailable base package revision was not rejected")
+print("PASS [base diff uses isolated local package checkouts and fails closed offline]")
+PY
 
 echo 'Comparator closure record self-test OK'
