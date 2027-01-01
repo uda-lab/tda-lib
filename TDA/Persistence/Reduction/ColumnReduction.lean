@@ -48,6 +48,8 @@ private def nextColumnOp
       else
         none
 
+/-- Cancels at most one direct pivot collision per unit of fuel; zero fuel returns `[]`, even
+when a collision remains. -/
 private def columnReductionTraceAux (j : Fin m) :
     ℕ → Matrix (Fin m) (Fin m) k → List (EarlierColumnOp m k)
   | 0, _ => []

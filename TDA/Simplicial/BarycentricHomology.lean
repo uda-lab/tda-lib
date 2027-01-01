@@ -28,7 +28,7 @@ abbrev barycentricSubdivision (K : PreAbstractSimplicialComplex V) :
     PreAbstractSimplicialComplex (Finset V) :=
   TDA.Filtration.SubdivisionRips.subdivision K 0
 
-/-- The maximum of a nonempty face, with an irrelevant default off the face locus. -/
+/-- The maximum of a nonempty face; on the empty face, a vertex is chosen from `Nonempty V`. -/
 def lastVertex [Nonempty V] (s : Finset V) : V :=
   if hs : s.Nonempty then s.max' hs else Classical.choice ‹Nonempty V›
 
@@ -183,7 +183,8 @@ private def simplexFace (s : Finset V) {n : ℕ} (hs : s.Nonempty)
     (hcard : s.card = n + 1) : Face (simplexOn s) n :=
   ⟨s, ⟨hs, Finset.Subset.rfl⟩, hcard⟩
 
-/-- The recursively subdivided oriented chain carried by one finite simplex. -/
+/-- The subdivision chain of a simplex: coefficient one on `{s}` in degree zero, then the
+alternating sum of recursively subdivided facets coned at `s` in positive degrees. -/
 private noncomputable def subdivisionSimplex (n : ℕ) :
     ∀ (s : Finset V), s.Nonempty → s.card = n + 1 →
       Chain (barycentricSubdivision (simplexOn s)) R n := by
@@ -615,6 +616,7 @@ theorem lastVertexHomologyMap_naturality [Nonempty V] (h : K ≤ L) (n : ℕ) :
   rw [← simplicialHomologyMap_comp, ← simplicialHomologyMap_comp]
   exact congrArg (fun f => simplicialHomologyMap R f n) heq
 
+/-- Subdivision after last-vertex minus the identity on subdivided chains. -/
 private noncomputable def barycentricApproximation [Nonempty V]
     (K : PreAbstractSimplicialComplex V) (n : ℕ) :
     Chain (barycentricSubdivision K) R n →ₗ[R]
@@ -760,6 +762,8 @@ private theorem flagLocalSubdivisionInclusion
   TDA.Filtration.SubdivisionRips.subdivision_mono
     (simplexOn_mem_le (flagTopFace_mem σ)) (show (0 : ℝ) ≤ 0 by rfl)
 
+/-- Cone the local approximation defect at the flag's largest face, subtracting the preceding
+homotopy on the boundary in positive degrees, then include into the ambient subdivision. -/
 private noncomputable def barycentricHomotopyBasis [Nonempty V] :
     (n : ℕ) → ∀ (K : PreAbstractSimplicialComplex V),
       Face (barycentricSubdivision K) n →
@@ -1554,7 +1558,8 @@ theorem barycentricSubdivisionChainMap_lastVertex_eq_id [Nonempty V]
   apply ModuleCat.hom_ext
   exact lastVertex_after_barycentricChainMap R n K
 
-/-- The last-vertex and subdivision chain maps form a homotopy equivalence. -/
+/-- The forward map is last-vertex and the inverse map is subdivision; subdivision followed by
+last-vertex is strictly the identity on the original chains. -/
 noncomputable def barycentricChainHomotopyEquiv [Nonempty V]
     (K : PreAbstractSimplicialComplex V) :
     HomotopyEquiv (simplicialChainComplex (barycentricSubdivision K) R)
