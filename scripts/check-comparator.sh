@@ -283,7 +283,9 @@ while IFS= read -r source; do
 done <<< "$project_sources"
 [ "$production_source_count" -gt 0 ] \
   || die "the production project has no Lean source files to boundary-check."
-[ "$challenge_source_count" -gt 0 ] \
+# Only the root reference contract needs ComparatorChallenge; with --frontier its imports are
+# checked whenever its sources are present.
+[ "$challenge_source_count" -gt 0 ] || [ "$package" = frontier ] \
   || die "the ComparatorChallenge library has no Lean source files to boundary-check."
 
 # A challenge could otherwise import a local helper that imports TDA, even though neither

@@ -41,7 +41,12 @@ find . \( -name '.git' -o -name '.lake' -o -path './ComparatorChallenge' -o -pat
      -o -type f -name '*.lean' -print0 > "$list"
 
 if [ ! -s "$list" ]; then
-  # The pruned Frontier challenge subtree may be the only Lean source; its guard still runs.
+  # The pruned challenge subtrees may be the only Lean sources; their guards still run when
+  # their inputs exist.
+  if [ -e comparator.json ] || [ -e ComparatorChallenge ] \
+      || [ -e comparator-statements.json ] || [ -e ComparatorStatements/Challenge ]; then
+    python3 -I -B scripts/lib/check-comparator-sorry.py
+  fi
   if [ -e frontier/comparator-statements.json ] || [ -e frontier/FrontierComparatorStatements/Challenge ]; then
     python3 -I -B scripts/lib/check-comparator-sorry.py --frontier-challenge "$ROOT" > /dev/null
   fi

@@ -593,13 +593,28 @@ run_frontier_case frontier_cannot_start 2 'stub Comparator cannot start' yes "$a
 run_frontier_case frontier_sandbox_bypass_rejected 2 'refusing sandbox bypass' no "$all_bin" \
   0 'must not run' '--inadvisably-no-sandbox'
 frontier_bwrap_fail_on=lakefile.toml
-run_frontier_case frontier_parent_package_hidden 2 "sudo mount --bind $repo_real /mnt/tda-lib" \
+run_frontier_case frontier_parent_package_hidden 2 "sudo mount --bind $(printf %q "$repo_real") /mnt/tda-lib" \
   no "$all_bin"
 frontier_bwrap_fail_on=""
 mv "$repo/lake-manifest.json" "$tmp/root-lake-manifest.json.saved"
-run_frontier_case frontier_probe_payload_fails 2 "sudo mount --bind $repo_real /mnt/tda-lib" \
+run_frontier_case frontier_probe_payload_fails 2 "sudo mount --bind $(printf %q "$repo_real") /mnt/tda-lib" \
   no "$all_bin"
 mv "$tmp/root-lake-manifest.json.saved" "$repo/lake-manifest.json"
+# The printed mount command quotes a checkout path with a space for the shell.
+cases=$((cases + 1))
+spaced="$tmp/with space/tda-lib"
+mkdir -p "$spaced/scripts/lib" "$spaced/frontier"
+cp "$ROOT/scripts/lib/frontier-visibility.sh" "$spaced/scripts/lib/"
+spaced_real="$(cd "$spaced" && pwd -P)"
+got=0
+out="$(PATH="$all_bin" COMPARATOR_TEST_BWRAP_FAIL_ON=lakefile.toml \
+  bash "$spaced/scripts/lib/frontier-visibility.sh" 2>&1)" || got=$?
+if [ "$got" -ne 2 ] \
+  || ! grep -Fxq "  sudo mount --bind $(printf %q "$spaced_real") /mnt/tda-lib" <<< "$out"; then
+  printf 'FAIL [frontier_probe_spaced_path]: want exit 2 and a quoted mount command, got %s: %s\n' \
+    "$got" "$out" >&2
+  failures=$((failures + 1))
+fi
 # scripts/check.sh --frontier runs the same preflight first: with a failing probe it exits 2
 # before any other script it names (every one a logging stub here) runs.
 cases=$((cases + 1))
@@ -685,6 +700,13 @@ printf '\nimport ComparatorStatements.Toolkit\n' >> "$repo/ComparatorChallenge/R
 run_frontier_case frontier_reference_dependency_import_accepted 0 \
   'COMPARATOR CONTRACT TIMING — frontier/comparator-statements.json' yes "$all_bin"
 cp "$tmp/ReferenceDependency.lean.saved" "$repo/ComparatorChallenge/Reference.lean"
+# Only the root reference contract needs ComparatorChallenge sources.
+mv "$repo/ComparatorChallenge.lean" "$tmp/ComparatorChallenge.lean.absent"
+mv "$repo/ComparatorChallenge" "$tmp/ComparatorChallenge.absent"
+run_frontier_case frontier_without_reference_sources_accepted 0 \
+  'COMPARATOR CONTRACT TIMING — frontier/comparator-statements.json' yes "$all_bin"
+mv "$tmp/ComparatorChallenge.lean.absent" "$repo/ComparatorChallenge.lean"
+mv "$tmp/ComparatorChallenge.absent" "$repo/ComparatorChallenge"
 frontier_challenge="$repo/frontier/FrontierComparatorStatements/Challenge/Basic.lean"
 cp "$frontier_challenge" "$tmp/FrontierChallenge.lean.saved"
 printf '\nimport FrontierComparatorStatements.Solution.Basic\n' >> "$frontier_challenge"

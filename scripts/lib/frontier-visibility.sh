@@ -26,8 +26,8 @@ if ! output="$(bwrap --unshare-all --ro-bind / / \
     "Lake's Comparator sandbox hides /home, /root, /run, /tmp and /var, so the checkout must lie" \
     "outside them. Place the checkout elsewhere, or bind-mount it at a visible path and run the" \
     "check from there, for example:" \
-    "  sudo mkdir -p /mnt/tda-lib" \
-    "  sudo mount --bind $root /mnt/tda-lib" >&2
+    "  sudo mkdir -p /mnt/tda-lib" >&2
+  printf '  sudo mount --bind %q /mnt/tda-lib\n' "$root" >&2
   [ -z "$output" ] || printf '%s\n' "$output" >&2
   exit 2
 fi

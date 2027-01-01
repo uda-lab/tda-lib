@@ -1171,8 +1171,8 @@ frontier_root_scan_case solution_marked_helper 0 1 \
   "OK (sorry): no disallowed 'sorry'/'admit'/'sorryAx' in Lean sources."
 frontier_root_scan_case solution_root_missing 0 0 \
   "OK (sorry): no disallowed 'sorry'/'admit'/'sorryAx' in Lean sources."
-# A tree with no Lean source and no Frontier challenge inputs prints the baseline line without
-# needing python3.
+# A tree with no Lean source and no root or Frontier challenge inputs prints the baseline line
+# without needing python3.
 d="$tmp/frontier-source-free"
 mkdir -p "$d/scripts" "$d/bin"
 cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
@@ -1190,6 +1190,31 @@ for mode in default --stable; do
     echo "FAIL [frontier-source-free:$mode]: want exit 0 and the baseline line, got $got: $out"
     csfail=1
   fi
+done
+# The same holds for the root challenge subtrees, which the textual scan also prunes.
+for library in ComparatorChallenge ComparatorStatements; do
+  d="$tmp/root-challenge-only-$library"
+  subtree="$library"
+  [ "$library" = ComparatorChallenge ] || subtree="$library/Challenge"
+  mkdir -p "$d/scripts/lib" "$d/$subtree"
+  cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
+  cp scripts/lib/check-comparator-sorry.py "$d/scripts/lib/"
+  printf '%s\n' 'theorem hole : True := by sorry' > "$d/$subtree/Hole.lean"
+  cscases=$((cscases + 1))
+  for mode in default --stable; do
+    csn=$((csn + 1))
+    got=0
+    if [ "$mode" = default ]; then
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh 2>&1)" || got=$?
+    else
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh --stable 2>&1)" || got=$?
+    fi
+    if [ "$got" -ne 2 ] || [[ "$out" != *"$library sorry guard inputs are missing"* ]] \
+      || [[ "$out" == *OK* ]]; then
+      echo "FAIL [root-challenge-only:$library:$mode]: want exit 2, got $got: $out"
+      csfail=1
+    fi
+  done
 done
 # A source-only tree whose sole Lean file is an unlisted, unmarked hole in the Frontier challenge
 # fails closed in both modes, with or without the contract (the challenge root is missing).
