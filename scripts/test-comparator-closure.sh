@@ -278,8 +278,9 @@ base.mkdir(parents=True)
 module.prepare_base_worktree(repo, base)
 destination = base / ".lake/packages/fake"
 assert not destination.is_symlink()
-subprocess.run(["git", "-C", str(destination), "checkout", "--detach", revision],
-               check=True, capture_output=True)
+checked_out = subprocess.run(["git", "-C", str(destination), "rev-parse", "HEAD"],
+                             check=True, capture_output=True, text=True).stdout.strip()
+assert checked_out == revision
 (destination / "Fixture.lean").write_text("def fixtureValue : Nat := 2\n")
 assert (source / "Fixture.lean").read_text() == "def fixtureValue : Nat := 1\n"
 bad = scratch / "bad-base"

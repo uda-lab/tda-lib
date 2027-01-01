@@ -261,6 +261,15 @@ def prepare_base_worktree(repo: Path, base_tree: Path) -> None:
                 f"cannot create isolated local checkout for base package {name}: "
                 f"{clone.stderr.strip()}"
             )
+        checkout = subprocess.run(
+            ["git", "-C", str(destination), "checkout", "--quiet", "--detach", revision],
+            capture_output=True, text=True, check=False,
+        )
+        if checkout.returncode != 0:
+            raise ClosureError(
+                f"cannot check out locally available base package {name} revision {revision}: "
+                f"{checkout.stderr.strip()}"
+            )
 
 
 def unescape(text: str) -> str:
