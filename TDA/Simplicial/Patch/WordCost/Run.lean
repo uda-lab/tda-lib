@@ -31,7 +31,7 @@ def scale (s : Sparse) : ℕ := inputWords s + s.r
 
 /-- Result of the counted list emitter, its serialization pass, and envelope construction. -/
 structure RunResult where
-  /-- The emitted record stream in B7 order. -/
+  /-- The emitted record stream, in the order of `emit`. -/
   stream : List Record
   /-- The fixed tag and vertex-word encoding of `stream`. -/
   wire : List ℕ
@@ -1628,8 +1628,8 @@ private theorem Counted.run_work (s : Sparse) :
   simp [Counted.run, Counted.bind_work, Counted.readField_work,
     Counted.tick, Counted.charge, Counted.pure]
 
-/-- Emit and serialize the B7 stream. Its work, including the result fields and word envelope,
-is obtained from counted operations under the unit table above. -/
+/-- Emit and serialize the record stream of `emit`. Its work, including the result fields and
+word envelope, is obtained from counted operations under the unit table above. -/
 def runEval (s : Sparse) : RunResult :=
   (Counted.finishRunEval (Counted.runEval s)).value
 
@@ -1894,7 +1894,7 @@ private theorem runEval_stream (s : Sparse) : (runEval s).stream = emit s := by
         hcolumnStream, hcolumnBase, Counted.emitPad_value, Counted.append_value,
         emitColumnRun, emit]
 
-/-- The counted row, column, padding and assembly evaluation emits exactly the B7 stream. -/
+/-- The counted row, column, padding and assembly evaluation emits exactly the stream `emit s`. -/
 theorem run_fst (s : Sparse) : (run s).1 = emit s := by
   change (Counted.run s).value = emit s
   rw [Counted.run_value]

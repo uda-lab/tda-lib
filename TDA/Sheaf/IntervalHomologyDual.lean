@@ -162,8 +162,8 @@ def intervalSectionsPerturbation (I : OpenInterval) (n : ℕ) :
         (Opens.map g).obj (thicken ε I).toOpens from preimage_subset_preimage_thicken h I)).app
           (constantCoefficients k X) ≫ ((derivedSectionsPushforwardIso k f I.toOpens).app _).inv)
 
-/-- Evaluation transposes the E2 perturbation map. Applying the same square to the symmetric
-bound gives the reverse map of the interleaving. -/
+/-- Evaluation transposes the perturbation map `intervalSingularHomologyPerturbation`. Applying
+the same square to the symmetric bound gives the reverse map of the interleaving. -/
 @[reassoc]
 theorem intervalHomologyEvaluation_perturbation (I : OpenInterval) (n : ℕ) :
     (intervalSingularHomologyPerturbation k n h).app I ≫

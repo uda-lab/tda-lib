@@ -17,9 +17,10 @@ them to an adjunction and constructs the base-change morphism of a commutative s
 * `pullbackPushforwardAdjunctionPlus k f`: the sheaf adjunction `f⁻¹ ⊣ f_*` applied termwise to
   bounded below cochain complexes.
 * `derivedCounit k f : Rf_* ⋙ f⁻¹ ⟶ 𝟭` and `derivedAdjunction k f : f⁻¹ ⊣ Rf_*` on `D⁺`, whose
-  unit is B1's `derivedUnit k f` (`derivedAdjunction_unit`). On `Q K`, after the derived-functor
-  comparisons, the counit is the termwise sheaf counit (`derivedCounit_fac_app`). Along a
-  homeomorphism the counit is invertible (`isIso_derivedCounit`).
+  unit is `derivedUnit k f` of `TDA.Sheaf.DerivedPlus` (`derivedAdjunction_unit`). On `Q K`,
+  after the derived-functor comparisons, the counit is the termwise sheaf counit
+  (`derivedCounit_fac_app`). Along a homeomorphism the counit is invertible
+  (`isIso_derivedCounit`).
 * For a commutative square `w : g' ≫ f = f' ≫ g` of continuous maps
 
   ```

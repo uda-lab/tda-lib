@@ -20,10 +20,11 @@ Fix strictly increasing breakpoints `p : Fin m → ℝ` (`hp : StrictMono p`) an
   `le_star_tau`.
 * `extensionAdjunction : Φ ⊣ Γ` for **every** sheaf of `k`-modules on `ℝ`: precomposition with
   `tauFunctor hp` is left adjoint to precomposition with the stars (`Adjunction.whiskerLeft`),
-  and `basisEquiv` transports this to sheaves on `ℝ`. Its unit is the inverse of D1's counit
-  `extensionSectionsIso` (`extensionAdjunction_unit`), and on constructible sheaves its counit
-  is the inverse of D1's unit `sectionsExtensionIso` (`extensionAdjunction_counit_app`). The
-  equivalence `equivalence k hp` of D1 is therefore the restriction of this adjunction
+  and `basisEquiv` transports this to sheaves on `ℝ`. Its unit is the inverse of the counit
+  `extensionSectionsIso` of `TDA.Sheaf.RealConstructible` (`extensionAdjunction_unit`), and on
+  constructible sheaves its counit is the inverse of the unit `sectionsExtensionIso` of that
+  module (`extensionAdjunction_counit_app`). The equivalence `equivalence k hp` of that module is
+  therefore the restriction of this adjunction
   (`equivalence_counitIso_inv_app_hom`, `equivalence_unitIso_inv_app_hom`).
 * `Φ` is fully faithful (`extensionFullyFaithful`), additive, and preserves finite limits and
   finite colimits.
@@ -37,8 +38,8 @@ Fix strictly increasing breakpoints `p : Fin m → ℝ` (`hp : StrictMono p`) an
 * `Ext` out of `Φ` of projectives through an injective resolution `R` of a sheaf `Y`:
   `ext_extension_eq_zero_of_lift` reduces the vanishing of `Ext^{q+1}(Φ M, Y)` to a lifting
   problem for `Hom(M, Γ R)`; `ext_extension_representable_eq_zero` (for `P_v`) and
-  `ext_extension_sumTensor_eq_zero` (for the sums `⊕_j P_(σ j) ⊗ V_j` of D2's resolution) read
-  it off exactness of the sections of `R` over the stars.
+  `ext_extension_sumTensor_eq_zero` (for the sums `⊕_j P_(σ j) ⊗ V_j` of
+  `AlternatingDiagram.resolution`) read it off exactness of the sections of `R` over the stars.
 * `extStarEquiv`: `Ext^{q+1}(Φ P_v, Y)` is the cohomology in degree `q + 1` of the complex of
   sections of `R` over `star p v`: cocycles (`starCocycles`) modulo coboundaries
   (`starCoboundaries`). The map from cocycles is `extOfStarCocycle`, built with Mathlib's
@@ -136,7 +137,7 @@ noncomputable def extensionAdjunction (hp : StrictMono p) :
   ((basisSheafAdjunction k hp).comp (basisEquiv (breakpoints p) k).toAdjunction).ofNatIsoRight
     (rightAdjointIsoSections k hp)
 
-/-- **The unit of `Φ ⊣ Γ` is the inverse of D1's counit** `extensionSectionsIso`. -/
+/-- **The unit of `Φ ⊣ Γ` is the inverse of the counit** `extensionSectionsIso`. -/
 theorem extensionAdjunction_unit (hp : StrictMono p) :
     (extensionAdjunction k hp).unit = (extensionSectionsIso k hp).inv := by
   ext M : 2
@@ -182,13 +183,13 @@ theorem extensionAdjunction_counit_app_eq (hp : StrictMono p)
   simp only [extensionAdjunction, Adjunction.ofNatIsoRight]
   rfl
 
-/-- **On constructible sheaves, the counit of `Φ ⊣ Γ` is the inverse of D1's unit**
+/-- **On constructible sheaves, the counit of `Φ ⊣ Γ` is the inverse of the unit**
 `sectionsExtensionIso`. -/
 theorem extensionAdjunction_counit_app (hp : StrictMono p) (F : Constructible k p) :
     (extensionAdjunction k hp).counit.app F.obj = (sectionsExtensionIso k hp).inv.app F := by
   exact (extensionAdjunction_counit_app_eq k hp (TopologicalSheaf.ofMathlib F.obj)).trans rfl
 
-/-- **D1's equivalence is the restriction of `Φ ⊣ Γ`: the unit.** The inverse of the counit of
+/-- **`equivalence k hp` is the restriction of `Φ ⊣ Γ`: the unit.** The inverse of the counit of
 `equivalence k hp` at a finite diagram `M` is the unit of `extensionAdjunction` at `M`. -/
 theorem equivalence_counitIso_inv_app_hom (hp : StrictMono p) (M : FinDiagram k m) :
     ((equivalence k hp).counitIso.inv.app M).hom = (extensionAdjunction k hp).unit.app M.obj := by
@@ -198,7 +199,7 @@ theorem equivalence_counitIso_inv_app_hom (hp : StrictMono p) (M : FinDiagram k 
       (X := 𝟭 _) (Y := extensionFin k hp ⋙ sectionsFin k hp)
       (Functor.isoWhiskerLeft (ObjectProperty.ι _) (extensionSectionsIso k hp)).inv)
 
-/-- **D1's equivalence is the restriction of `Φ ⊣ Γ`: the counit.** The inverse of the unit of
+/-- **`equivalence k hp` is the restriction of `Φ ⊣ Γ`: the counit.** The inverse of the unit of
 `equivalence k hp` at a constructible sheaf `F` is the counit of `extensionAdjunction` at `F`. -/
 theorem equivalence_unitIso_inv_app_hom (hp : StrictMono p) (F : Constructible k p) :
     ((equivalence k hp).unitIso.inv.app F).hom = (extensionAdjunction k hp).counit.app F.obj := by
@@ -217,7 +218,7 @@ theorem equivalence_unitIso_inv_app_hom (hp : StrictMono p) (F : Constructible k
       rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_counit]
     _ = B.counit.app Y := by rw [key, CategoryTheory.Functor.map_id, Category.id_comp]
 
-/-- **`Φ` is fully faithful**: the unit of `Φ ⊣ Γ` is invertible (D1's `extensionSectionsIso`). -/
+/-- **`Φ` is fully faithful**: the unit of `Φ ⊣ Γ` is invertible (`extensionSectionsIso`). -/
 noncomputable def extensionFullyFaithful (hp : StrictMono p) : (TopologicalSheaf.asTarget (extension k hp)).FullyFaithful :=
   (extensionAdjunction k hp).fullyFaithfulLOfCompIsoId (extensionSectionsIso k hp)
 
@@ -441,8 +442,8 @@ theorem ext_extension_representable_eq_zero (hp : StrictMono p) (v : Fin (2 * m 
   rw [key, Equiv.apply_symm_apply]
   exact ht
 
-/-- **E3: `Ext` out of `Φ` of the sums of D2's resolution.** If the sections over each star
-`star p (σ j)` of an injective resolution `R` of `Y` are exact in degree `q + 1`, then
+/-- **`Ext` out of `Φ` of the sums of `AlternatingDiagram.resolution`.** If the sections over
+each star `star p (σ j)` of an injective resolution `R` of `Y` are exact in degree `q + 1`, then
 `Ext^{q+1}(Φ (⊕_j P_(σ j) ⊗ V_j), Y) = 0`. -/
 theorem ext_extension_sumTensor_eq_zero (hp : StrictMono p) {J : Type} [Fintype J]
     (σ : J → Fin (2 * m + 1)) (V : J → ModuleCat.{0} k)
