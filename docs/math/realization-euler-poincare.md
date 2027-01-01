@@ -11,6 +11,12 @@ a face. The definition does not require every singleton of `V` to be a face. A p
 one. The declaration `TDA.Topology.Realization K` is the subtype of these weight vectors whose
 support is a face of `K`. In particular, a complex with no faces has empty realization.
 
+For arbitrary `V`, mathlib gives `StdSimplex ℝ V` the supremum of the coinduced topologies along
+`StdSimplex.map f`, for maps `f : ι → V` from finite types `ι`; `Realization K` carries the
+inherited subtype topology. Under `[Finite V]`, `TDA.Topology.Realization.isEmbedding_weights`,
+for any `K : PreAbstractSimplicialComplex V`, states that `x ↦ x.val.weights` embeds
+`Realization K` into `V → ℝ`, so its topology is the subspace topology from these coordinates.
+
 Given `k : Type u` with `[DivisionRing k]`, the coefficient object `ModuleCat.of k k` is the
 regular left `k`-module. Write
 
