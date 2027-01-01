@@ -13,7 +13,8 @@ One breakpoint at `0` (`p₁`), strata `0 ← 1 → 2` with stars `(-∞, 0)`, `
 * The universal property of `Φ P_v` holds for it all the same: `Hom(Φ P_2, skyOne)` is
   nontrivial (`nontrivial_hom_extension_skyOne`, the star `(0, ∞)` contains `1`) and
   `Hom(Φ P_0, skyOne)` is trivial (`subsingleton_hom_extension_skyOne`, the star `(-∞, 0)`
-  misses `1`). This uses `extensionAdjunction` on a sheaf outside D1's equivalence.
+  misses `1`). This uses `extensionAdjunction` on a sheaf outside the constructible equivalence
+  `equivalence`.
 -/
 
 namespace TDA.Sheaf.RealConstructibleAdjunctionExamples

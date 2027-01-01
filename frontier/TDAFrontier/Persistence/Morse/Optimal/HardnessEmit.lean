@@ -11,7 +11,7 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 /-!
 # Raw patch emission for the Morse hardness reduction
 
-Natural-number emitters for the B7 patch stream of `TDA.Simplicial.Patch.emit` and for the
+Natural-number emitters for the record stream of `TDA.Simplicial.Patch.emit` and for the
 rooted, size-bucketed face list of `toWire`. They take a row count `r` and the row values
 `cols : List (List ℕ)` of each column and return faces as ID lists.
 

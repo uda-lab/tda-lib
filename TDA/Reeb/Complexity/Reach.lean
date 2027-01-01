@@ -146,7 +146,7 @@ indexed read scans at most `t` entries in each accessed list. -/
 def reachTable (g : Grid n) (L : Layers n) (c : Cell n) (k : ℕ) : List (List Bool) :=
   (List.range (min k (tokens L).length)).foldl (fun M p => reachStep M p) (reachSeed g L c)
 
-/-- Read the final reachability entry for two tokens in the R2 token order. -/
+/-- Read the final reachability entry for two tokens in the order of `tokens L`. -/
 def linkedBit (g : Grid n) (L : Layers n) (c : Cell n) (x y : Token L) : Bool :=
   reachEntry (reachTable g L c (tokens L).length) ((tokens L).idxOf x) ((tokens L).idxOf y)
 

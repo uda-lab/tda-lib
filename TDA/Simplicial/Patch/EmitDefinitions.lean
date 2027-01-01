@@ -9,7 +9,7 @@ structure Sparse where
   r : ℕ
   cols : List (List (Fin r))
 
-/-- The B3 port data represented by a sparse input. -/
+/-- The port data `Ports` represented by a sparse input. -/
 def Sparse.ports (s : Sparse) : Ports s.r s.cols.length := ⟨s.cols.get⟩
 
 /-- One vertex, edge, or triangle record in the explicit simplex stream. -/

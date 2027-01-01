@@ -13,16 +13,17 @@ sheaves and `F[-i] = (singleFunctor _ i).obj F`. Boundedness is that of the cano
 t-structure (`K.IsGE a`, `K.IsLE b`).
 
 * `HasConstructibleCohomology k p K`: every cohomology sheaf `Hⁱ K` is constructible for the
-  breakpoints of `p` (D1's `IsConstructible`); it is invariant under isomorphism
-  (`HasConstructibleCohomology.of_iso`) and monotone in the breakpoints
+  breakpoints of `p` (`IsConstructible` of `TDA.Sheaf.RealConstructible`); it is invariant under
+  isomorphism (`HasConstructibleCohomology.of_iso`) and monotone in the breakpoints
   (`HasConstructibleCohomology.mono`). `hasConstructibleCohomology_of_isConstructible`: cohomology
   sheaves constructible for their own breakpoint sets, finitely many nonzero, give constructible
   cohomology for any `p` whose breakpoints contain all of these sets.
 * `exists_iso_biproduct_homology_of_constructible`: such a `K` with cohomology in `[a, b]` is
   `⨁_{i ∈ [a, b]} (Hⁱ K)[-i]`. This is `exists_iso_biproduct_homology_of_two_le` with the
   vanishing `Ext^{≥ 2}` between constructible sheaves (`ext_constructible_eq_zero_of_two_le`).
-* `gradedBarcode k hp K hK i`: D2's barcode of the diagram `Γ (Hⁱ K)` of the degree-`i`
-  cohomology sheaf, a multiset of intervals `FiniteInterval (2 * m + 1)` of the strata path.
+* `gradedBarcode k hp K hK i`: the barcode `AlternatingDiagram.barcode` of the diagram `Γ (Hⁱ K)`
+  of the degree-`i` cohomology sheaf, a multiset of intervals `FiniteInterval (2 * m + 1)` of the
+  strata path.
   `gradedBarcode_eq_of_iso`: isomorphic objects have equal graded barcodes in every degree;
   `gradedBarcode_eq_zero_of_isZero` and its consequences outside `[a, b]`.
 * `intervalSheafSum k hp xs`: the iterated biproduct `⊞_{J ∈ xs} Φ (interval J)` of the interval
@@ -91,7 +92,7 @@ noncomputable def extensionIntervalSumIso (hp : StrictMono p)
   | cons J xs ih => exact (TopologicalSheaf.asTarget (extension k hp)).mapBiprod _ _ ≪≫ biprod.mapIso (Iso.refl _) ih
 
 /-- The sheaf of a barcode `B`: the interval sum `⊞_{J ∈ B} Φ (interval J)` over the list
-representative of `B` used by D2's `barcodeDiagram`. -/
+representative of `B` used by `AlternatingDiagram.barcodeDiagram`. -/
 noncomputable def barcodeSheaf (hp : StrictMono p) (B : Multiset (FiniteInterval (2 * m + 1))) :
     TopologicalSheaf (ModuleCat.{0} k) realLine :=
   intervalSheafSum k hp B.toList
@@ -117,7 +118,7 @@ instance finiteDimensional_sections_barcodeSheaf (hp : StrictMono p)
   finiteDimensional_carrierSections k hp (isConstructible_barcodeSheaf k hp B) X
 
 /-- **The barcode of the sheaf of a barcode** `B` is `B`: `Γ (barcodeSheaf B) ≅ barcodeDiagram B`
-through D1's counit. -/
+through the counit `extensionSectionsIso`. -/
 theorem barcode_sections_barcodeSheaf (hp : StrictMono p)
     (B : Multiset (FiniteInterval (2 * m + 1))) :
     barcode ((TopologicalSheaf.asSource (sections k p)).obj (barcodeSheaf k hp B)) = B :=
@@ -218,8 +219,8 @@ theorem exists_iso_biproduct_homology_of_constructible (hp : StrictMono p)
 /-! ### The graded barcode -/
 
 /-- **The graded barcode.** For `K` with constructible cohomology and a degree `i`, the barcode
-(D2) of the diagram `Γ (Hⁱ K)` of sections of the cohomology sheaf `Hⁱ K` over the stars: a
-multiset of intervals of the strata path `orient m`. -/
+(`AlternatingDiagram.barcode`) of the diagram `Γ (Hⁱ K)` of sections of the cohomology sheaf
+`Hⁱ K` over the stars: a multiset of intervals of the strata path `orient m`. -/
 noncomputable def gradedBarcode (hp : StrictMono p)
     (K : DerivedCategory (TopologicalSheaf (ModuleCat.{0} k) realLine))
     (hK : HasConstructibleCohomology k p K) (i : ℤ) : Multiset (FiniteInterval (2 * m + 1)) :=

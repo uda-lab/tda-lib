@@ -111,7 +111,7 @@ private theorem tupleBoundarySum_cons {n : ℕ} (R : Type v) [Ring R]
   rw [Finset.sum_neg_distrib]
   abel
 
-/-- Prepend the apex to the face tuple in ambiently increasing order. -/
+/-- Prepend the apex to the face's vertices listed in ambiently increasing order. -/
 private def apexConsTuple (apex : V) {n : ℕ} (s : Face K n) : Fin (n + 2) → V :=
   Fin.cons apex (s.1.orderEmbOfFin s.2.2)
 
@@ -121,8 +121,9 @@ private theorem apexConsTuple_mem (apex : V)
   rw [apexConsTuple, fin_cons_image_eq]
   simpa only [Finset.image_orderEmbOfFin_univ] using hinsert s.1 s.2.1
 
-/-- Insert the chosen apex into the oriented tuple of each face.  The tuple
-orientation automatically accounts for its position in the ambient order. -/
+/-- Prepend the chosen apex to the sorted tuple of each face. A face that already contains the
+apex contributes zero; otherwise the sign of `orientedTuple` accounts for the apex's position in
+the ambient order. -/
 noncomputable def arbitraryApexConeOperator (K : PreAbstractSimplicialComplex V)
     (R : Type v) [Ring R] (apex : V)
     (_hapex : ({apex} : Finset V) ∈ K)

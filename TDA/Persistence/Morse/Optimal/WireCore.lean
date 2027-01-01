@@ -30,7 +30,8 @@ def morseYes : Set MorseWire := {w | ∃ xs,
       ∃ rank : Fin xs.length → ℕ,
         TDA.Persistence.Morse.MatchingInput.check xs ps rank = true}
 
-/-- Decoding the sorted faces of a graph wire recovers M7's ordered constant-grade input. -/
+/-- Decoding the sorted faces of a graph wire recovers the ordered constant-grade input
+`input G`. -/
 theorem decodeFaces_toWire (G : Graph) (k : ℕ) :
     decodeFaces (toWire G k).1 = some (input G) := by
   have hSorted : ∀ face ∈ (toWire G k).1, face.SortedLT := by
@@ -53,7 +54,7 @@ theorem decodeFaces_toWire (G : Graph) (k : ℕ) :
   rw [ite_eq_left hSorted, ite_eq_left hSize, ite_eq_left hvalid]
   simp [hdecoded]
 
-/-- The listed faces are the sorted faces of M7's finite input, in its original order. -/
+/-- The listed faces are the sorted faces of the finite input `input G`, in its original order. -/
 theorem toWire_faces (G : Graph) (k : ℕ) :
     (toWire G k).1 = (input G).map (fun p => p.1.sort) := rfl
 

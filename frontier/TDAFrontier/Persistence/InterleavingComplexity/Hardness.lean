@@ -95,14 +95,16 @@ def encPairGradeLists : PairGradeLists ↪ List Bool :=
 def encPairRows : PairRows ↪ List Bool :=
   encProd (encList (encList encBool)) (encList (encList encBool))
 
-/-- I11 and Frontier list the same occurring variable names in first-occurrence order. -/
+/-- The library's `denseNames` and Frontier's `distinctVars` list the same occurring variable
+names in first-occurrence order. -/
 theorem denseNames_eq_distinctVars (φ : CNFCode) :
     denseNames φ = Cslib.Logic.PL.CNF.distinctVars φ := by
   rw [Cslib.Logic.PL.CNF.distinctVars, Cslib.Logic.PL.CNF.vars]
   rw [Cslib.Complexity.selectDistinct_replicate_eq_eraseDups]
   simp [denseNames, List.flatMap_def]
 
-/-- I11's literal indices agree entrywise with Frontier's dense relabeling. -/
+/-- The literal indices of the library's `denseFormula` agree entrywise with Frontier's dense
+relabeling. -/
 theorem denseFormula_matches_denseRelabel (φ : CNF ℕ)
     (h : SyntaxOK φ) (c : Fin φ.length) (j : Fin 3) :
     ((denseFormula φ h c j).1.val, (denseFormula φ h c j).2) =
@@ -135,7 +137,8 @@ theorem denseFormula_matches_denseRelabel (φ : CNF ℕ)
   · simpa [hnames, l] using hidx
   · rfl
 
-/-- I11's valid-CNF emitter is the concrete mask emitter on the same dense formula. -/
+/-- On valid syntax, the library's emitter `emit` is the concrete mask emitter on the same dense
+formula. -/
 theorem emit_eq_emitMask_of_syntax (φ : CNFCode) (h : SyntaxOK φ) :
     emit φ = emitMask (corner (tests (denseFormula φ h))) := by
   rw [emit, maskOf_of_syntax φ h]
@@ -553,8 +556,8 @@ private theorem maskOf_encoded (φ : CNF ℕ) :
     rw [(maskOf_none_iff φ).2 h]
     simp [maskCode, hc]
 
-/-- I11's CNF-to-mask encoder `maskOf` is polynomial-time from the ordinary binary CNF encoding
-to the optional `encMask` encoding. -/
+/-- The library's CNF-to-mask encoder `maskOf` is polynomial-time from the ordinary binary CNF
+encoding to the optional `encMask` encoding. -/
 theorem cnfToMask_poly : ComputableInPolyTime maskOf encCNF (encOption encMask) :=
   ComputableInPolyTime.of_enc_eq maskCode_poly maskOf_encoded
 
@@ -1109,7 +1112,8 @@ private theorem euThreeSAT_iff_goodSat (φ : CNF ℕ) :
     intro c hc
     exact (Cslib.Logic.PL.Clause.eval_eq_true_iff σ c).2 (hclauses c hc)
 
-/-- The total ordinary reduction is I11's emitter, including its malformed-syntax branch. -/
+/-- The total ordinary reduction is the library's emitter `emit`, including its malformed-syntax
+branch. -/
 def reduceSAT (φ : CNF ℕ) : PairCode := emit φ
 
 private theorem badClause_maskOf_none : maskOf ([] :: [] : CNF ℕ) = none := by
