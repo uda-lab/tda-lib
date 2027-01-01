@@ -44,7 +44,6 @@ pairs and essential births. Its suprema use `Fintype` enumerations of `F₁`
 for matched finite and unmatched source costs, `F₂` for unmatched target
 costs, and `E₁` for essential birth costs paired through `E₁ ≃ E₂`. The cost
 is the maximum of these suprema in `ℝ≥0∞`, with zero for an empty supremum.
-`cost` takes `Fintype` instances on all four types.
 
 This section describes the library's own definitions and derived results.
 
