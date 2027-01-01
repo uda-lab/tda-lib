@@ -123,3 +123,9 @@ All conclusions concern ordinary scalar derivatives. No topology or Hessian on
 `Diagram` is installed, and no derivative at an ordering frontier is claimed.
 The examples do not depend on the simplicial reducer adapter or close
 the separate filled-triangle fixture under #45.
+
+## Library conventions used by the statement
+
+- `faceLossSlotCoefficient W j` evaluates the derivative of `W` composed with the ordered
+  face-coordinate map at the fixed lift in the unit direction for slot `j`. If this composite
+  is not Fréchet differentiable there, its `fderiv` value and the slot coefficient are zero.

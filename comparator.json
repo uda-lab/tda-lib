@@ -5,15 +5,20 @@
     "TDA.Probability.measure_missedCover_le_card_mul",
     "TDA.Persistence.nonempty_iso_iff_structureMapRank_eq",
     "TDA.Persistence.exists_barcode_decomposition",
+    "TDA.Persistence.FiniteConstructible.bottleneck_eq_distance",
     "TDA.Persistence.RealIntervalDecomposition.exists_interval_decomposition",
     "TDA.Persistence.rankErosionDistance_le_coordinateInterleavingDistance",
+    "TDA.Persistence.F2GridRep.runErosion_eq_pass_iff_rankErosionDistance_le",
     "TDA.Filtration.exists_compatibleOrder",
     "TDA.Stability.Flow.interleavingDist_triangle",
     "TDA.Persistence.PersistenceImage.norm_image_sub_le_matching",
     "TDA.Persistence.BoundaryTransport.boundaryTransportDistance_triangle",
     "TDA.Reeb.GraphTreeContraction.isTree_iff_simplyConnectedSpace_realization",
     "TDA.Simplicial.finrank_simplicialHomologyOrderFree_eq",
-    "TDA.Topology.ConvexNerve.isIso_simplicialHomologyIncl"
+    "TDA.Topology.ConvexNerve.isIso_simplicialHomologyIncl",
+    "TDA.Topology.sum_finrank_singularHomology_realization",
+    "TDA.Reeb.GraphPL.interleavingDistance_intervalComponents_plHeight_le_edist_ofFun",
+    "TDA.Reeb.isConstructibleSpace_thickening_of_isConstructibleSpace"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]

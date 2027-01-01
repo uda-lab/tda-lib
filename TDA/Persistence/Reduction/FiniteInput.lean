@@ -369,7 +369,8 @@ def pivotPairs (xs : Input) : List (Fin xs.length × Fin xs.length) :=
   (List.finRange xs.length).filterMap fun j =>
     (columnPivot (R.col j)).map fun i => (i, j)
 
-/-- Exactly the zero columns outside the image of all reduced pivots. -/
+/-- Exactly the zero columns outside the image of reduced pivots, in increasing zero-based
+index order. -/
 def essentialIndices (xs : Input) : List (Fin xs.length) :=
   let R := reduced xs
   let pairs := pivotPairs xs

@@ -9,6 +9,7 @@
     "ComparatorStatement.TDA.Persistence.finitelyPresented_signedHookBottleneckDistance_le",
     "ComparatorStatement.TDA.Persistence.sliceMatchingDistance_le_coordinateInterleavingDistance",
     "ComparatorStatement.TDA.Persistence.Rips.bottleneck_diagram_le_two_mul_hausdorffDist",
+    "ComparatorStatement.TDA.Persistence.Rips.qTame_of_totallyBounded",
     "ComparatorStatement.TDA.Persistence.Cech.bottleneck_dgm_le_hausdorffDist",
     "ComparatorStatement.TDA.Persistence.Rips.wasserstein_sampleLaw_le_gromovWasserstein_allDegrees",
     "ComparatorStatement.TDA.Persistence.Rips.measure_bottleneck_qTameSampleDiagram_support_gt_le",

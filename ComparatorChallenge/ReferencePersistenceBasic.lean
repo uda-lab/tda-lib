@@ -3,7 +3,7 @@ import Mathlib.CategoryTheory.Whiskering
 import Mathlib.Algebra.Category.ModuleCat.Basic
 import Mathlib.Data.ZMod.Basic
 
-universe u v w
+universe u v w x
 
 namespace TDA.Persistence
 
@@ -59,5 +59,13 @@ theorem structureMapLinear_comp (M : PModule.{u,v,w} R P) {p q r : P}
   change (structureMap M (hpq.trans hqr)).hom = _
   rw [← structureMap_comp M hpq hqr]
   exact ModuleCat.hom_comp _ _
+
+def reindex {Q : Type x} [Preorder Q] (u : Q →o P) (M : PModule.{u,v,w} R P) :
+    PModule.{u,x,w} R Q :=
+  u.toFunctor ⋙ M
+
+def reindexNatTrans {Q : Type x} [Preorder Q] (u : Q →o P)
+    {M N : PModule.{u,v,w} R P} (α : M ⟶ N) : reindex u M ⟶ reindex u N :=
+  Functor.whiskerLeft u.toFunctor α
 
 end TDA.Persistence

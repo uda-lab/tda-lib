@@ -27,6 +27,26 @@ and an index among its copies. Finite occurrence labels and essential birth
 labels form a disjoint sum. An `OccurrenceMatching` consists of a partial
 injection on finite labels and a total equivalence on essential labels.
 
+## Library conventions used by the statement
+
+`OccurrenceMatching F₁ F₂ E₁ E₂` is defined for four arbitrary occurrence
+types with no finiteness assumptions. It consists of a function
+`F₁ → Option F₂`, a proof that any two source occurrences assigned the same
+target agree, and a total equivalence `E₁ ≃ E₂`.
+
+For any linearly ordered type `α`, `finitePart` and `essentialPart` act on a
+raw multiset of pairs `(b, d) : α × WithTop α`. The finite part retains the
+endpoint pairs with `d` in `α`, removing the `WithTop` wrapper. The essential
+part retains the births of the pairs with `d = ⊤`. Both preserve multiplicity.
+
+Finiteness enters when evaluating `OccurrenceMatching.cost` on real endpoint
+pairs and essential births. Its suprema use `Fintype` enumerations of `F₁`
+for matched finite and unmatched source costs, `F₂` for unmatched target
+costs, and `E₁` for essential birth costs paired through `E₁ ≃ E₂`. The cost
+is the maximum of these suprema in `ℝ≥0∞`, with zero for an empty supremum.
+
+This section describes the library's own definitions and derived results.
+
 ## The induced map on real labels
 
 `RealBarcode.indexOccurrenceEquiv` identifies finite rank-barcode list labels

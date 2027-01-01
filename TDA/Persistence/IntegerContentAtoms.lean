@@ -26,8 +26,8 @@ open scoped Classical
 
 variable {X : Type v} {C : Set (Set X)}
 
-/-- Minimum content of the cells containing a point. Containment in one cell guarantees
-that this minimum is attained. -/
+/-- Minimum content of the cells containing a point, attained when one contains it. If none
+contains the point, the empty infimum is zero. -/
 noncomputable def contentMultiplicity (m : AddContent ℕ C) (x : X) : ℕ :=
   sInf {n | ∃ U ∈ C, x ∈ U ∧ m U = n}
 

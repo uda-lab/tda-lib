@@ -109,7 +109,10 @@ cross-version compatibility promise.
   `exists_positiveSlope_candidate_dominating` is the resulting domination by a candidate point.
 - `SupportInterval.map` is the linear map between supported fibers at any two indices.
 - `CoordinateShift.reindexIso` identifies pointwise-equal reindexings of a persistence module.
+- `RealShift.reindexIso` identifies pointwise-equal real reindexings of a persistence module.
 - `FiniteInterval.alive_middle` preserves interval membership between live endpoints.
+- `indexPoint` maps finite index-bar endpoints through a grid and sends terminal death `N` to
+  `⊤`; `indexPoint_positive` proves strict endpoint order when the grid is strictly monotone.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` identifies
   the finite part of an evaluated template with its finite-token endpoint multiset when every
@@ -168,7 +171,7 @@ cross-version compatibility promise.
 - The ordered-face chain-complex API exposes `swapDeletion`, `deletedFace_twice`, and
   `doubleTerm`, with involution, distinctness, pair cancellation, boundary expansion, and total
   cancellation theorems.
-- Nineteen headline results use statement-only Comparator contracts. Coverage matches each
+- Twenty headline results use statement-only Comparator contracts. Coverage matches each
   challenge theorem to its production statement, Comparator checks the solution and permitted
   axioms, and `scripts/comparator/closure-record.tsv` hashes reachable project declaration types
   and non-theorem values.
@@ -183,6 +186,8 @@ cross-version compatibility promise.
   `essentialPoint`, and `realInterleaving` gives `RealInterleaving ε M N`
   from a labeled cost below `ε`. `TDA.Persistence.LabeledOccurrenceInterleavingExamples` applies
   it to fresh interval families, with `clientInterleaving` a `1`-interleaving.
+- `CoordinateGrid.floorArrow` exposes the canonical costructured arrow from the greatest lower
+  grid point to a real grade.
 - Shared Reeb wire encodings and raw arithmetic in
   `TDAFrontier.Reeb.Complexity.Encoding` provide
   polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction

@@ -207,6 +207,18 @@ def pretty_dump(repo: Path, names: list[str], *, build: bool = True) -> dict[str
         output.unlink(missing_ok=True)
 
 
+def prepare_base_worktree(repo: Path, base_tree: Path) -> None:
+    """Give a temporary base worktree the pinned package sources and its own build tree."""
+    source_packages = repo / ".lake/packages"
+    if not source_packages.is_dir():
+        raise ClosureError(
+            f"cannot prepare base worktree: package sources are missing at {source_packages}"
+        )
+    lake_dir = base_tree / ".lake"
+    lake_dir.mkdir()
+    os.symlink(source_packages, lake_dir / "packages", target_is_directory=True)
+
+
 def unescape(text: str) -> str:
     out: list[str] = []
     index = 0
@@ -322,10 +334,11 @@ def command_diff(args: argparse.Namespace) -> int:
             ["git", "show", f"{commit}:{RECORD}"],
             cwd=repo, capture_output=True, text=True, check=False,
         )
-        if old_text.returncode == 0:
-            old = parse_record(old_text.stdout.splitlines(), Path(f"{commit}:{RECORD}"))
-        else:
-            old = {}
+        if old_text.returncode != 0:
+            raise ClosureError(
+                f"base {commit} does not contain {RECORD}; diff requires a recorded base"
+            )
+        old = parse_record(old_text.stdout.splitlines(), Path(f"{commit}:{RECORD}"))
     except (subprocess.CalledProcessError, OSError, UnicodeError, ClosureError) as error:
         return fail(f"ERROR: cannot compare closure record with {args.base}: {error}")
 
@@ -344,6 +357,7 @@ def command_diff(args: argparse.Namespace) -> int:
             )
             if add.returncode != 0:
                 raise ClosureError(f"could not create temporary base worktree: {add.stderr.strip()}")
+            prepare_base_worktree(repo, base_tree)
             base_pretty = pretty_dump(base_tree, changed_names)
             current_pretty = pretty_dump(repo, changed_names, build=False)
         except (ClosureError, OSError) as error:

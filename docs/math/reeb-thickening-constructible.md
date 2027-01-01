@@ -296,6 +296,21 @@ general theorem and, independently, through `zeroIso`; the empty space, whose th
 constructible and empty; and `S = {0, 2}` at `ε = 1`, whose four shifted values merge to three
 levels (`shiftedCount = 2`), with the theorem applied to the segment over `S`.
 
+## Library conventions used by the statement
+
+The statements in this section are the library's own definitions and derived results.
+
+Let `{Y : Type u}` be an arbitrary base with `[TopologicalSpace Y]`. For
+`(A : Over (TopCat.of Y))` in the slice of `TopCat.{u}` over `TopCat.of Y`,
+`TDA.Reeb.overBaseMap A : C(A.left, Y)` is the bundled continuous map `A.hom.hom` underlying the
+structure arrow of `A`. The generated equation `TDA.Reeb.overBaseMap.eq_1` states
+`overBaseMap A = A.hom.hom` as an equality of bundled continuous maps, with the same base, topology
+and object binders.
+
+For `{A B : Over (TopCat.of Y)}`, a slice morphism `(φ : A ⟶ B)` has underlying continuous map
+`φ.left.hom : C(A.left, B.left)`. For every `(x : A.left)`, `TDA.Reeb.overBaseMap_comm` evaluates
+the commuting slice triangle at `x`, giving `overBaseMap B (φ.left.hom x) = overBaseMap A x`.
+
 ## Source correspondence
 
 de Silva, Munch and Patel, *Categorified Reeb Graphs*, §2.2, define constructible ℝ-spaces as

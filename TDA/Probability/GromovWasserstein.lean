@@ -27,11 +27,12 @@ def distortion (a b : X × Y) : ℝ≥0∞ := ENNReal.ofReal |dist a.1 b.1 - dis
 theorem distortion_comm (a b : X × Y) : distortion a b = distortion b a := by
   simp only [distortion, dist_comm]
 
-/-- Unrooted two-draw distortion moment for a probability coupling. -/
+/-- Unrooted two-draw distortion moment; at exponent zero it is one, even at zero distortion. -/
 def Coupling.distortionMoment {μ : PMF X} {ν : PMF Y} (π : Coupling μ ν) (p : ℝ) : ℝ≥0∞ :=
   expectation π.joint (fun a => expectation π.joint (fun b => distortion a b ^ p))
 
-/-- Distortion GW with the standard factor one half and a real finite exponent. -/
+/-- Distortion GW with factor one half and real finite exponent; at exponent zero it is one half
+for every pair of probability laws. -/
 def gromovWasserstein (p : ℝ) (μ : PMF X) (ν : PMF Y) : ℝ≥0∞ :=
   (2 : ℝ≥0∞)⁻¹ * ⨅ π : Coupling μ ν, π.distortionMoment p ^ p⁻¹
 

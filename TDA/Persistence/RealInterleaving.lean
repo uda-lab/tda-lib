@@ -48,7 +48,8 @@ def shift (ε : ℝ≥0) : PModule.{u,0,w} R ℝ ⥤ PModule.{u,0,w} R ℝ where
 theorem shift_structureMap (ε : ℝ≥0) (M : PModule.{u,0,w} R ℝ) {s t : ℝ} (h : s ≤ t) :
     structureMap ((shift ε).obj M) h = structureMap M (add_le_add h le_rfl) := rfl
 
-private def reindexIso {a b : ℝ →o ℝ} (h : ∀ t, a t = b t)
+/-- Pointwise-equal real order homomorphisms induce naturally isomorphic reindexings. -/
+def reindexIso {a b : ℝ →o ℝ} (h : ∀ t, a t = b t)
     (M : PModule.{u,0,w} R ℝ) : reindex a M ≅ reindex b M :=
   Functor.isoWhiskerRight
     (NatIso.ofComponents (fun t => eqToIso (h t)) (by intros; apply Subsingleton.elim)) M

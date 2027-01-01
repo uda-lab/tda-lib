@@ -389,6 +389,7 @@ set_option linter.auxLemma false
 #print axioms TDA.Persistence.ofIndexBars._proof_1
 #print axioms TDA.Persistence.ofIndexBars.eq_1
 #print axioms TDA.Persistence.ofIndexBars.congr_simp
+#print axioms TDA.Persistence.indexPoint_positive
 
 #print axioms TDA.Persistence.dgm
 #print axioms TDA.Persistence.dgm_isPositive
