@@ -914,9 +914,9 @@ with the `Fin.val`-relabelled faces of `complex s.ports`. `emit_length` gives th
 tag and its vertex IDs, `serialize` concatenates those records, and `parseWire` reads a full
 stream; `parseWire_serialize` proves the full-stream parser roundtrip, and
 `parseRecord_encodeRecord_append` proves `parseRecord (encodeRecord q ++ rest) = some (q, rest)`.
-`runEval` returns the B7 stream, its wire, the evaluator's accumulated charge under the module's
-word-operation unit table, the retained column count and a numeric-word envelope. `run_fst`,
-`run_columnCount`, and `run_wire_roundtrip` identify the counted stream with `emit`, the retained
+`runEval` returns the record stream of `emit`, its wire, the evaluator's accumulated charge under
+the module's word-operation unit table, the retained column count and a numeric-word envelope.
+`run_fst`, `run_columnCount`, and `run_wire_roundtrip` identify the counted stream with `emit`, the retained
 count with `s.cols.length`, and the parser result with the stream; `run_wire_length` gives
 `15 * s.r + 114 * mass s.ports + 61 * s.cols.length + 19`.
 `run_work_exact` gives the exact word-operation count of `(run s).2`,
@@ -944,7 +944,7 @@ subtracts the ordinary F₂ `beta2` answer from
 the retained column count. `oracle_decode` proves that this answer recovers `mat s.ports`'s rank.
 In `run_correctness`, the face-set, parser and work facts are unconditional; when the single
 oracle answer on the wire is `beta2 s.ports`, it recovers the rank for the same duplicate-free
-emitted complex identified by B7.
+emitted complex that `decoded_faces` identifies.
 
 `TDA.Simplicial.Patch.DecodedHomology` reads homology off the decoded stream. `mem_decoded_iff`
 says that a finite set of natural numbers is decoded exactly when it is the image under `Fin.val`
@@ -2087,7 +2087,7 @@ polynomial time with respect to `enc`. Import
 
 `TDAFrontier.Simplicial.Localization.ExactHardness` adds `encEq` and `systemOfDM` for the
 three-dimensional matching source. The reduction checks every coordinate of every candidate
-before preserving its occurrence in the serialized H6 equation system; its equation threshold
+before preserving its occurrence in the serialized equation wire; its equation threshold
 is the matching instance size, encoded in binary. `dm_poly` proves polynomial-time
 computability, and `systemOfDM_iff` gives exact YES-membership correspondence.
 `TDAFrontier.Basic.ListCounts` provides general list count and finite-index certificates used
@@ -2151,13 +2151,13 @@ The private `replicatedColumn_poly` implementation lemma certifies the exact fun
 ragged rows. The private `denseToEquationWire_poly` implementation lemma certifies the exact
 `denseToEquationWire a` from `Dense.encInput` to `encEq` on every typed `Dense.Input`, including
 `a = 0`. `parityWire_poly` is the public certificate for the exact `parityWire a` from
-`XORSAT.encoding` to H8's right-nested output encoding `encEq` on every typed `XORSAT.System`,
-for each fixed `a`.
+`XORSAT.encoding` to the right-nested equation-wire encoding `encEq` on every typed
+`XORSAT.System`, for each fixed `a`.
 
 `TDAFrontier.Simplicial.Localization.GapSource` defines `parityGap a` as the GapLin promise with
 completeness `1 - 1 / (8 * a)` and soundness `3 / 4`. For natural `a d` with `hd : 0 < d` and
 `ha : d ≤ a`, `parity_reduction a d hd ha` is a promise reduction from `XORSAT.encoding` to
-`encEq`, using the exact H10 map `parityWire a` and its `parityWire_poly` certificate.
+`encEq`, using the exact map `parityWire a` and its `parityWire_poly` certificate.
 `residual_gap_hard a d hd ha` proves
 `PromiseProblem.NPHard encEq (equationGap a d hd ha)`, and `cycle_gap_hard` proves
 `PromiseProblem.NPHard encCycle (cycleGap a d hd ha)` by transferring that result. The nonempty
@@ -3928,7 +3928,8 @@ boundary fixture accepts a one-bit witness.
 encoding for dimension-tagged inverse masks and the exact carrier encodings for producer stages.
 `TDA.Persistence.InterleavingComplexity.denseFormula_index_eq_idxOf` gives the source-index
 equation. `denseNames_eq_distinctVars` and `denseFormula_matches_denseRelabel` establish
-agreement between I11's first-occurrence variable numbering and Frontier's dense relabeling, while
+agreement between the library's first-occurrence variable numbering `denseNames` and Frontier's
+dense relabeling, while
 `emit_eq_emitMask_of_syntax` identifies the valid-CNF wire with the concrete mask emitter.
 `cnfToMask_poly` proves `ComputableInPolyTime maskOf encCNF (encOption encMask)` for the total
 encoder `maskOf`: the machine checks Frontier's exact-three syntax, relabels densely in unary,
@@ -6174,8 +6175,8 @@ In the same package, `TDAFrontier.Persistence.Morse.Optimal.HardnessEmit` is the
 the Morse hardness reduction. Its functions take a row count `r` and natural row lists `cols : List (List ℕ)` and
 return faces as ID lists. `rawRows`, `rawColumn` (from `rawShellVertices`, `rawShellEdges`,
 `rawShellTriangles` and `rawPorts`, which numbers occurrences from 0) and `rawPad` mirror the
-B7 record templates. `rawColumns` places column `j` at `rawColumnBases r cols`, namely
-`3*r` plus the prefix sum (`List.partialSums`) of the earlier widths `4*rows.length + 5`; the
+record templates of `Patch.emit`. `rawColumns` places column `j` at `rawColumnBases r cols`,
+namely `3*r` plus the prefix sum (`List.partialSums`) of the earlier widths `4*rows.length + 5`; the
 final prefix, `rawPadBase r cols`, is the pad base. `rawEmit_eq` proves
 `rawEmit s.r (rawCols s) = (Patch.emit s).map Patch.Record.ids` for every `Patch.Sparse`, with
 `rawCols s` the rows mapped by `Fin.val`; `rawEdge_eq`, `rawTriangle_eq`, `rawRows_eq`,
@@ -8168,7 +8169,8 @@ predicate for a cell rounded from another grid and its thickened source view.
 
 `reachEntry` reads a row-major Boolean table. `reachSeed` records active token equality or
 incidence, and `reachStep` adds paths through one pivot. For `t = (tokens L).length`,
-`reachTable g L c k` applies the first `min k t` pivots in the duplicate-free R2 token order.
+`reachTable g L c k` applies the first `min k t` pivots in the order of the duplicate-free list
+`tokens L`.
 `reachTable_seed_entry` specifies the seed values, `reachStep_entry` the one-pivot update,
 and `reachTable_zero` and `reachTable_succ` the fold equations. `reachTable_shape` proves the
 table has `t` rows and `t` entries in each row. `reachTable_inactive_entry` keeps every entry
@@ -9918,7 +9920,7 @@ thickening, while the transition on `H₀` of the point is the identity on `k`.
 
 ### Mayer–Vietoris sequences of interval squares
 
-`TDA.Reeb.IntervalMayerVietoris` (#1190, part E3b, imported by `TDA.Reeb`) specialises the generic
+`TDA.Reeb.IntervalMayerVietoris` (#1190, imported by `TDA.Reeb`) specialises the generic
 singular Mayer–Vietoris sequence of `TDA.Topology.SmallChainsQuasiIso` and
 `TDA.Topology.MayerVietorisSequence` to interval preimages.
 
@@ -9946,7 +9948,8 @@ singular Mayer–Vietoris sequence of `TDA.Topology.SmallChainsQuasiIso` and
   `intervalMV_exact_ne`), transported from the generic exactness along the homeomorphisms.
 - Naturality: `intervalPreimageMap h : f ⁻¹ I ⟶ g ⁻¹ J` is the identity on points when
   `f x ∈ I → g x ∈ J` (`intervalPreimageMap_apply_val`); the maps of `intervalPreimageTopCat` and
-  E2's `perturbationTopHom` are instances (`intervalPreimageTopCat_map_eq`, `perturbationTopHom_eq`).
+  `perturbationTopHom` of `TDA.Reeb.IntervalSingularHomologyStability` are instances
+  (`intervalPreimageTopCat_map_eq`, `perturbationTopHom_eq`).
   If `f x ∈ Q.left → g x ∈ Q'.left` and `f x ∈ Q.right → g x ∈ Q'.right` (hence for `sw` and `ne`:
   `mapsTo_sw`, `mapsTo_ne`), the three maps commute with the induced maps
   (`intervalMVδ_comp_map`, `intervalMVInterMap_comp_map`, `intervalMVSumMap_comp_map`), the first
@@ -9968,7 +9971,7 @@ endpoint square of `(1, 1)` and `(2, 3)` with corners `(-1, 1)`, `(-2, 1)`, `(-1
 (`abs_sub_shiftHalf_le`), the thickened square (`exampleSquare_thickenEndpoints`) and compatibility
 with `φ` (`exampleSquare_intervalMVδ_comp_interleaving_φ`).
 
-Paths and functionals on `H₀` (#1190, part E3c): `TDA.Reeb.SingularHomologyZero` (imported by
+Paths and functionals on `H₀` (#1190): `TDA.Reeb.SingularHomologyZero` (imported by
 `TDA.Reeb`) complements the point classes `singularHomology₀Class X R x` of
 `TDA.Reeb.IntervalSingularHomology`, for any space `X` and coefficients `R` in a preadditive
 category with coproducts and homology. `singularHomology₀Class_eq_of_path` states that the two
@@ -9978,13 +9981,13 @@ functional `singularHomology₀Desc X R g hg : H₀(X; R) ⟶ T` (through `TopCa
 (`singularHomology₀Class_comp_singularHomology₀Desc`,
 `singularHomology₀Class_comp_singularHomology₀Desc_assoc`).
 
-Exchanging the pieces (#1190, part E3c): `IntervalMVSquare.swap` (reducible) exchanges `left` and
+Exchanging the pieces (#1190): `IntervalMVSquare.swap` (reducible) exchanges `left` and
 `right` and keeps `sw` and `ne` (`swap_corners`), so both connecting maps have the same source and
 target, and
 `intervalMVδ_swap` states `intervalMVδ f Q.swap k n = -intervalMVδ f Q k n` (from
 `mayerVietorisδ_flip`).
 
-`TDA.Reeb.Examples.CircleMayerVietoris` (#1190, part E3c, imported by `TDA.Reeb.Examples`) is the
+`TDA.Reeb.Examples.CircleMayerVietoris` (#1190, imported by `TDA.Reeb.Examples`) is the
 circle test, on Mathlib's `Circle` with `circleHeight = Im` (`circleHeight_apply`) over `ℚ`.
 `circleSquare = ofEndpoints (1/2) (1/2) 2 2` has corners `(-1/2, 1/2)`, `(-2, 1/2)`, `(-1/2, 2)`,
 `(-2, 2)` (`circleSquare_corners`), and `f ⁻¹ ne` is the whole circle (`circleHeight_mem_ne`).
@@ -10400,14 +10403,16 @@ are sheaves defined independently of `Φ`.
   `homExtensionRepresentableEquiv_zero`); `homExtensionPathTensorEquiv k hp v V F :
   (Φ (P_v ⊗ V) ⟶ F) ≃ (V ⟶ F(star p v))` (`homExtensionPathTensorEquiv_apply`,
   `homExtensionPathTensorEquiv_comp`). Here `P_v = representable k (orient m) v` and
-  `P_v ⊗ V = (pathTensor k (orient m) v).obj V` are D2's projectives.
+  `P_v ⊗ V = (pathTensor k (orient m) v).obj V` are the projectives of
+  `TDA.Sheaf.AlternatingHeredity`.
 - `hasExt_sheaf_realLine` and `hasExt_diagram`: `HasExt.{0}` for sheaves of `k`-modules on `ℝ` and
   for `Diagram k o`. Both are theorems; a client installs them for `Abelian.Ext` with
   `attribute [local instance] hasExt_sheaf_realLine hasExt_diagram` or with `haveI`.
 - For an injective resolution `R` of a sheaf `Y`: `ext_extension_eq_zero_of_lift`,
   `Ext^{q+1}(Φ M, Y) = 0` when every `M ⟶ Γ(R^{q+1})` killed by `Γ(d)` factors through
   `Γ(d) : Γ(R^q) ⟶ Γ(R^{q+1})`; `ext_extension_representable_eq_zero` (for `P_v`) and
-  `ext_extension_sumTensor_eq_zero` (for `⊕_j P_(σ j) ⊗ V_j`, the terms of D2's `resolution`)
+  `ext_extension_sumTensor_eq_zero` (for `⊕_j P_(σ j) ⊗ V_j`, the terms of
+  `AlternatingDiagram.resolution`)
   read this off exactness in degree `q + 1` of the sections of `R` over the stars.
 - `extStarEquiv k hp v R q : starCohomology k p v R q ≃+ Ext^{q+1}(Φ P_v, Y)`, where
   `starCohomology` is the cocycles `starCocycles` modulo the coboundaries `starCoboundaries` of
@@ -10450,18 +10455,19 @@ on `orient m`.
 - `mapExt_bijective_extension k hp M N n`: `(extension k hp).mapExtAddHom M N n :
   Ext^n(M, N) → Ext^n(Φ M, Φ N)` is bijective for every `n`; `extensionExtEquiv` is the
   additive equivalence, with `extensionExtEquiv_apply` (`Ext.mapExactFunctor`). The induction on
-  `n` follows Mathlib's `Functor.mapExt_bijective_of_preservesProjectiveObjects`, with D2's
-  `resolution_shortExact` as the presentation and `ext_sumTensor_extension_eq_zero` in place of
-  the projectivity of `Φ` of its middle term.
-- `ext_extension_eq_zero_of_two_le`: `Ext^n(Φ M, Φ N) = 0` for `n ≥ 2` (D2's `ext_eq_zero`).
+  `n` follows Mathlib's `Functor.mapExt_bijective_of_preservesProjectiveObjects`, with
+  `AlternatingDiagram.resolution_shortExact` as the presentation and
+  `ext_sumTensor_extension_eq_zero` in place of the projectivity of `Φ` of its middle term.
+- `ext_extension_eq_zero_of_two_le`: `Ext^n(Φ M, Φ N) = 0` for `n ≥ 2`
+  (`AlternatingDiagram.ext_eq_zero`).
   `ext_constructible_eq_zero_of_two_le`: for `F G : Constructible k p`, `Ext^n(F, G) = 0` for
   `n ≥ 2` in all sheaves of `k`-modules on `ℝ`, through `sectionsExtensionIso`.
 
 `TDA.Sheaf.RealConstructibleExtExamples` uses one breakpoint `p₁ = 0` over `ℚ`, the point
 interval `pointSegment` (`[1, 1]`) and the right cell `rightCell` (`[2, 2]`, the field on
 `(0, ∞)` as the sheaf `rightOpen`). `nontrivial_ext_one_point_rightCell`: `Ext¹` of diagrams from
-`[1, 1]` to `[2, 2]` is nontrivial, by the connecting map of D2's resolution of `[1, 1]` applied
-to the morphism that is the identity on the slot of the arrow `1 → 2`.
+`[1, 1]` to `[2, 2]` is nontrivial, by the connecting map of `AlternatingDiagram.resolution` of
+`[1, 1]` applied to the morphism that is the identity on the slot of the arrow `1 → 2`.
 `nontrivial_ext_one_pointSheaf_rightOpen`: `Ext¹(pointSheaf ℚ, rightOpen)` is nontrivial in
 sheaves on `ℝ` (the comparison). `ext_two_sky_rightClosed_eq_zero`: `Ext²` from Mathlib's
 skyscraper `sky ℚ` at `0` to `rightClosed ℚ` (the field on `[0, ∞)`) vanishes.
@@ -10538,8 +10544,8 @@ and `F[-i] = (singleFunctor _ i).obj F`.
   (finite-dimensional values of `Γ (barcodeSheaf B)`), `barcode_sections_barcodeSheaf`
   (`barcode (Γ (barcodeSheaf B)) = B`) and `barcode_sections_extension_interval`
   (`barcode (Γ (Φ (interval J))) = {J}`).
-- `gradedBarcode k hp K hK i`: D2's `barcode` of the diagram `Γ (Hⁱ K)`, a multiset of
-  `FiniteInterval (2 * m + 1)`. `gradedBarcode_eq_of_iso_barcodeDiagram` (any decomposition of
+- `gradedBarcode k hp K hK i`: `AlternatingDiagram.barcode` of the diagram `Γ (Hⁱ K)`, a multiset
+  of `FiniteInterval (2 * m + 1)`. `gradedBarcode_eq_of_iso_barcodeDiagram` (any decomposition of
   `Γ (Hⁱ K)` gives it), `gradedBarcode_eq_of_iso` (isomorphic objects have equal graded barcodes
   in every degree), `gradedBarcode_eq_zero_of_isZero`, `gradedBarcode_eq_zero_of_lt` and
   `gradedBarcode_eq_zero_of_gt` (empty outside the degrees of `K`), `gradedBarcode_singleFunctor`
@@ -10943,7 +10949,8 @@ Its evaluation formula `heightIntervalHomologyIso_apply` uses `heightIntervalDua
   by `isIso_intervalHomologyPiecesEvaluation`.
 - `intervalSectionsPerturbation` restricts sections along the inclusion of the source
   preimage in the target preimage of the thickened interval. By
-  `intervalHomologyEvaluation_perturbation`, its transpose corresponds to the E2 witness.
+  `intervalHomologyEvaluation_perturbation`, its transpose corresponds to the singular-homology
+  witness `intervalSingularHomologyPerturbation`.
   Applying the formula to `perturbationBound_symm` gives the reverse witness.
 - The postcomposition forms are `intervalHomologyEvaluation_boundary_assoc`,
   `intervalHomologyEvaluation_sum_assoc`, `intervalHomologyEvaluation_inter_assoc`, and
