@@ -204,9 +204,10 @@ theorem apply_mem_breakpoints (p : Fin m → ℝ) (i : Fin m) : p i ∈ breakpoi
 theorem mem_breakpoints {p : Fin m → ℝ} {x : ℝ} : x ∈ breakpoints p ↔ ∃ i, p i = x := by
   simp [breakpoints]
 
-/-- The points strictly above every breakpoint below `v` and below every breakpoint above it.
-When `p` is strictly increasing, a cell's star is the cell and the star of `p_i` is
-`(p_{i-1}, p_{i+1})`. -/
+/-- The points strictly above each `p i` whose breakpoint vertex is indexed below `v`, and
+strictly below each `p i` whose breakpoint vertex is indexed above `v`. An empty indexed family
+imposes no bound, with the corresponding endpoint `-∞` or `+∞`. When `p` is strictly increasing,
+a cell's star is the cell and the star of `p_i` is `(p_{i-1}, p_{i+1})`. -/
 def star (p : Fin m → ℝ) (v : Fin (2 * m + 1)) : Opens realLine where
   carrier := {x | ∀ i : Fin m,
     (2 * i.val + 1 < v.val → p i < x) ∧ (v.val < 2 * i.val + 1 → x < p i)}
