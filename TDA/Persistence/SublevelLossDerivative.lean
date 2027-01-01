@@ -274,7 +274,8 @@ noncomputable def fixedFaceC1Lift {U : Set E} (hU : IsOpen U)
   factorization := fixedFaceLift_factorization k F e p horder
   smooth := fixedFaceLift_contDiffOn k F e p hF
 
-/-- The ambient partial derivative at one full-template slot. -/
+/-- The derivative of the ordered face-coordinate loss at the fixed lift in slot `j`'s unit
+direction. If the composite is not Fréchet differentiable there, the coefficient is zero. -/
 noncomputable def faceLossSlotCoefficient (W : Diagram ℝ → ℝ)
     (j : FaceLossSlot k F e p) : ℝ :=
   fderiv ℝ (W ∘ orderedQ (faceLiftCounts k F e p).1

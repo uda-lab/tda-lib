@@ -204,9 +204,10 @@ theorem apply_mem_breakpoints (p : Fin m → ℝ) (i : Fin m) : p i ∈ breakpoi
 theorem mem_breakpoints {p : Fin m → ℝ} {x : ℝ} : x ∈ breakpoints p ↔ ∃ i, p i = x := by
   simp [breakpoints]
 
-/-- The star of the vertex `v`: the points lying strictly above every breakpoint below `v`
-and strictly below every breakpoint above `v`. For a cell this is the cell itself; for the
-point `p_i` it is `(p_{i-1}, p_{i+1})`. -/
+/-- The points strictly above each `p i` whose breakpoint vertex is indexed below `v`, and
+strictly below each `p i` whose breakpoint vertex is indexed above `v`. An empty indexed family
+imposes no bound, with the corresponding endpoint `-∞` or `+∞`. When `p` is strictly increasing,
+a cell's star is the cell and the star of `p_i` is `(p_{i-1}, p_{i+1})`. -/
 def star (p : Fin m → ℝ) (v : Fin (2 * m + 1)) : Opens realLine where
   carrier := {x | ∀ i : Fin m,
     (2 * i.val + 1 < v.val → p i < x) ∧ (v.val < 2 * i.val + 1 → x < p i)}
@@ -400,11 +401,11 @@ private theorem stratum_unique {p : Fin m → ℝ} (hp : StrictMono p) {U : Open
     · exact (star_sep (hw hx) (hv hx) ⟨w.val / 2, by omega⟩ (by simp; omega)
         (by simp; omega)).elim
 
-/-- For `StrictMono p`, selects the vertex whose star contains `U` and meets the breakpoints
-exactly as `U` does (`tau_eq_iff`). This represents the breakpoint in `U` if there is one, and
-otherwise the cell containing `U`. The choice is total, but the characterization can fail
-without `StrictMono p`. For example, with repeated breakpoints `(0, 0)` the whole line is basic
-and lies in no star. -/
+/-- A total choice of a vertex whose star contains `U` and has the same breakpoints as `U`, when
+such a vertex exists. No tie-break is specified among multiple witnesses, and no particular
+value is specified when there is no witness. For `StrictMono p`, this is the stratum of `U`
+(`tau_eq_iff`): the breakpoint in `U`, if present, or otherwise the cell containing `U`. With
+repeated breakpoints `(0, 0)`, the whole line is basic and lies in no star. -/
 noncomputable def tau (p : Fin m → ℝ) (U : Basic (breakpoints p)) : Fin (2 * m + 1) :=
   Classical.epsilon fun v => U.1 ≤ star p v ∧
     (star p v : Set ℝ) ∩ breakpoints p = (U.1 : Set ℝ) ∩ breakpoints p
