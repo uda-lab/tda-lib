@@ -624,7 +624,8 @@ and `wideRank` and `narrowRank` equal to the right and left sides of the
 selected inequality, respectively. If neither inequality holds, the function
 returns `none`.
 
-`F2GridRep.erosionFailure?` takes the `pointList` of the breakpoint grid,
+`F2GridRep.erosionFailure?` takes the `pointList` of
+`RatGrid.erosionBreakpoints R.values S.values e`,
 scanning its entries as sources $p$ in list order and, for each source,
 scanning the same list as targets $q$ in list order. It calls `erosionFailureAt`
 only for $p\le q$ and returns the first witness found, or `none` if the scan

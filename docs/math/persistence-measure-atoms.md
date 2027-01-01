@@ -118,7 +118,8 @@ finite barcodes, unrestricted endpoint conventions, and births at minus infinity
 - `moduleRectangleValue M U` is zero for `U = ∅`; for nonempty `U` it evaluates
   `persistenceBoxValue M` at `rectangleCellBox U`, including the default box when `U` has no
   representation as `boxRectangleCell I`.
-- `persistenceBoxValue M I` is zero whenever `I.upper 0 ≥ I.lower 1`, so boxes on or below
-  the diagonal receive zero.
+- `persistenceBoxValue M I` is zero whenever `I.upper 0 ≥ I.lower 1`, so a box receives zero
+  unless its birth interval ends strictly before its death interval begins
+  (`I.upper 0 < I.lower 1`).
 - `rectangleCellBox U` returns the unique `I` with `U = boxRectangleCell I` when one exists,
   and the default box when none exists.

@@ -310,6 +310,6 @@ of the source's polynomial-module classification.
 
 ## Library conventions used by the statement
 
-- `columnReductionTraceAux j 0 M` is empty even when a direct earlier-column pivot collision
-  remains. Each recursive step emits at most one cancellation and decreases fuel by one, so
-  fuel `k` bounds the trace length by `k`.
+- The private `columnReductionTraceAux j 0 M` is empty even when a direct earlier-column
+  pivot collision remains. Each recursive step emits at most one cancellation and decreases
+  fuel by one, so fuel `k` bounds the trace length by `k`.

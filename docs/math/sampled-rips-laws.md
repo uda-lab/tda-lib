@@ -284,5 +284,6 @@ one half; no TauCeti code or dependency is imported here.
 - `Coupling.distortionMoment π 0` is `1` for every coupling: the exponent-zero extended-real
   power is `1` even at zero distortion, and both probability expectations preserve `1`.
 - `gromovWasserstein 0 μ ν` is `(2 : ℝ≥0∞)⁻¹` for every pair of inputs. The moment is
-  raised to `0` because the real inverse of zero is zero.
+  raised to `0` because the real inverse of zero is zero; every coupling then contributes `1`,
+  and the infimum is `1` because the independent coupling exists.
 - `wasserstein 0 c μ ν` is `1` for every ground cost and pair of laws.
