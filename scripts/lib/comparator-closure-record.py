@@ -156,7 +156,7 @@ def pretty_script(names: list[str]) -> str:
         "import Lean",
         "import TDA",
         "import ComparatorStatements.Challenge",
-        "def comparatorClosurePrettyNames : Array Name := #[",
+        "def comparatorClosurePrettyNames : Array Lean.Name := #[",
     ]
     lines.extend(f"  `{name}," for name in names)
     lines.extend(("]", PRETTY_BODY.read_text(encoding="utf-8")))
