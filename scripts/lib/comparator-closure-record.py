@@ -163,12 +163,23 @@ def pretty_script(names: list[str]) -> str:
     return "\n".join(lines)
 
 
-def pretty_dump(repo: Path, names: list[str]) -> dict[str, tuple[str, str]]:
+def pretty_dump(repo: Path, names: list[str], *, build: bool = True) -> dict[str, tuple[str, str]]:
     scratch = repo / ".agents/scratch"
     scratch.mkdir(parents=True, exist_ok=True)
     script = scratch / f"closure-pretty-{os.getpid()}.lean"
     output = scratch / f"closure-pretty-{os.getpid()}.tsv"
     try:
+        if build:
+            build_result = subprocess.run(
+                [str(repo / "scripts/lean.sh"), "lake", "build", "TDA",
+                 "ComparatorStatements.Challenge"],
+                cwd=repo, capture_output=True, text=True, check=False,
+            )
+            if build_result.returncode != 0:
+                raise ClosureError(
+                    f"could not build production and statement challenge modules in {repo}: "
+                    f"{build_result.stderr[-2000:]} {build_result.stdout[-2000:]}"
+                )
         script.write_text(pretty_script(names), encoding="utf-8")
         env = os.environ.copy()
         env["TDA_CLOSURE_PRETTY_OUT"] = str(output)
@@ -334,7 +345,7 @@ def command_diff(args: argparse.Namespace) -> int:
             if add.returncode != 0:
                 raise ClosureError(f"could not create temporary base worktree: {add.stderr.strip()}")
             base_pretty = pretty_dump(base_tree, changed_names)
-            current_pretty = pretty_dump(repo, changed_names)
+            current_pretty = pretty_dump(repo, changed_names, build=False)
         except (ClosureError, OSError) as error:
             return fail(f"ERROR: could not compare printed closure declarations with {args.base}: {error}")
         finally:

@@ -236,6 +236,8 @@ closure for private declarations and universe names before relying on Comparator
 - **Guards.** In `ComparatorStatements/Challenge/`, `sorry` is permitted only as the proof of a
   theorem named in `comparator-statements.json`, and any other declaration fails the gate.
   `ComparatorStatements/Solution/` contains no `sorry`.
-- **Limits.** The hash is Lean's 64-bit structural hash of a term: the record detects a
-  change, not an error present when the record was made. Declarations of mathlib and of the
-  toolchain are outside the record; the pinned manifest fixes them.
+- **Limits.** The hash is a 64-bit structural hash that the recording script computes from a
+  term; it covers constants, universe levels, binder kinds and literals and ignores binder
+  names and metadata. The record detects a change, not an error present when the record was
+  made. Declarations of mathlib and of the toolchain are outside the record; the pinned
+  manifest fixes them.

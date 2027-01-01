@@ -23,6 +23,7 @@ cat > "$tmp/comparator-statements.json" <<'JSON'
   "solution_module": "ComparatorStatements.Solution",
   "theorem_names": [
     "ComparatorStatement.TDA.CoverageFixture.target",
+    "ComparatorStatement.TDA.CoverageFixture.hashTarget",
     "ComparatorStatement.TDA.CoverageFixture.proofTarget",
     "ComparatorStatement.TDA.CoverageFixture.privateTarget",
     "ComparatorStatement.TDA.CoverageFixture.generatedTarget"
@@ -38,6 +39,10 @@ namespace TDA.CoverageFixture
 
 def stableDep : Nat := 1
 def otherDep : Nat := 2
+def binderDep : ∀ {n : Nat}, Nat := fun {n} => n
+def renamedDep : Nat → Nat := fun x => x
+def literalDep : Nat := 1
+def hashLinked := (stableDep, literalDep, renamedDep, @binderDep)
 def linked : Nat := stableDep
 private def hidden : Nat := 7
 def privateUsesHidden : Nat := hidden
@@ -54,6 +59,7 @@ termination_by n
 decreasing_by omega
 
 theorem target : linked = linked := rfl
+theorem hashTarget : hashLinked = hashLinked := rfl
 theorem proofTarget : theoremUse = theoremUse := rfl
 theorem privateTarget : privateUsesHidden = privateUsesHidden := rfl
 theorem generatedTarget : generatedRec 0 = 0 := by simp [generatedRec]
@@ -66,6 +72,7 @@ import TDA.CoverageFixture
 namespace ComparatorStatement.TDA.CoverageFixture
 
 theorem target : TDA.CoverageFixture.linked = TDA.CoverageFixture.linked := by sorry
+theorem hashTarget : TDA.CoverageFixture.hashLinked = TDA.CoverageFixture.hashLinked := by sorry
 theorem proofTarget : TDA.CoverageFixture.theoremUse = TDA.CoverageFixture.theoremUse := by sorry
 theorem privateTarget : TDA.CoverageFixture.privateUsesHidden =
     TDA.CoverageFixture.privateUsesHidden := by sorry
@@ -141,6 +148,51 @@ if ! grep -Fq '_proof_' "$tmp/closure.out"; then
   exit 1
 fi
 echo 'PASS [private declaration and generated _proof_n]'
+
+# Hashes ignore source binder names but retain binder kinds and all literal value bits.
+python3 - "$tmp/TDA/CoverageFixture.lean" <<'PY'
+import pathlib, sys
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
+old = 'def binderDep : ∀ {n : Nat}, Nat := fun {n} => n'
+new = 'def binderDep : ∀ (n : Nat), Nat := fun n => n'
+assert text.count(old) == 1
+path.write_text(text.replace(old, new))
+PY
+compile_fixture
+render_and_run
+expect_check_failure binder_kind 'TDA.CoverageFixture.binderDep (definition): type hash'
+
+write_fixture
+compile_fixture
+render_and_run
+record_update
+python3 - "$tmp/TDA/CoverageFixture.lean" <<'PY'
+import pathlib, sys
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
+old = 'def renamedDep : Nat → Nat := fun x => x'
+new = 'def renamedDep : Nat → Nat := fun renamed => renamed'
+assert text.count(old) == 1
+path.write_text(text.replace(old, new))
+PY
+compile_fixture
+render_and_run
+if ! record_check >"$tmp/check.log" 2>&1; then
+  cat "$tmp/check.log" >&2
+  echo 'FAIL [bound-variable rename]: alpha-renaming changed the closure record' >&2
+  exit 1
+fi
+echo 'PASS [bound-variable rename ignored]'
+
+write_fixture
+compile_fixture
+render_and_run
+record_update
+sed -i 's/def literalDep : Nat := 1/def literalDep : Nat := 2/' "$tmp/TDA/CoverageFixture.lean"
+compile_fixture
+render_and_run
+expect_check_failure literal_change 'TDA.CoverageFixture.literalDep (definition): value hash'
 
 # A changed definition body is detected by the value hash.
 sed -i 's/def stableDep : Nat := 1/def stableDep : Nat := 3/' "$tmp/TDA/CoverageFixture.lean"

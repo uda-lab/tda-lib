@@ -111,9 +111,19 @@ make_bin() {
 #!/bin/bash
 case "${1:-}" in
   comparator)
+    call_number=1
+    if [ -f "${COMPARATOR_TEST_LOG:?}" ]; then
+      call_number=$(( $(grep -Fxc 'comparator' "$COMPARATOR_TEST_LOG" || true) + 1 ))
+    fi
     printf '%s\n' "$@" >> "${COMPARATOR_TEST_LOG:?}"
-    printf '%s\n' "${COMPARATOR_TEST_MESSAGE:-stub Comparator result}" >&2
-    exit "${COMPARATOR_TEST_STATUS:-0}"
+    case "$call_number" in
+      1) message="${COMPARATOR_TEST_MESSAGE_1:-${COMPARATOR_TEST_MESSAGE:-stub Comparator result}}"
+         status="${COMPARATOR_TEST_STATUS_1:-${COMPARATOR_TEST_STATUS:-0}}" ;;
+      *) message="${COMPARATOR_TEST_MESSAGE_2:-${COMPARATOR_TEST_MESSAGE:-stub Comparator result}}"
+         status="${COMPARATOR_TEST_STATUS_2:-${COMPARATOR_TEST_STATUS:-0}}" ;;
+    esac
+    printf '%s\n' "$message" >&2
+    exit "$status"
     ;;
   build|env) exit 0 ;;
   *) echo "unexpected lake subcommand: ${1:-<empty>}" >&2; exit 64 ;;
@@ -151,6 +161,8 @@ run_case() {
   local name="$1" want_status="$2" want_text="$3" want_call="$4" path="$5"
   local lake_status="${6:-0}" lake_message="${7:-stub Comparator result}" override="${8:-}"
   local argument="${9:-}"
+  local first_status="${10:-}" second_status="${11:-}"
+  local second_message="${12:-}"
   local output status
   local log="$tmp/lake-args"
   local args=()
@@ -160,7 +172,9 @@ run_case() {
     set +e
     output="$(env HOME="$tmp/home" PATH="$path" \
       COMPARATOR_TEST_LOG="$log" COMPARATOR_TEST_STATUS="$lake_status" \
-      COMPARATOR_TEST_MESSAGE="$lake_message" COMPARATOR_BWRAP="$override" \
+      COMPARATOR_TEST_MESSAGE="$lake_message" COMPARATOR_TEST_STATUS_1="$first_status" \
+      COMPARATOR_TEST_STATUS_2="$second_status" \
+      COMPARATOR_TEST_MESSAGE_2="$second_message" COMPARATOR_BWRAP="$override" \
       /bin/bash "$repo/scripts/check-comparator.sh" "${args[@]}" 2>&1)"
     status=$?
     set -e
@@ -168,7 +182,9 @@ run_case() {
     set +e
     output="$(env -u COMPARATOR_BWRAP HOME="$tmp/home" PATH="$path" \
       COMPARATOR_TEST_LOG="$log" COMPARATOR_TEST_STATUS="$lake_status" \
-      COMPARATOR_TEST_MESSAGE="$lake_message" \
+      COMPARATOR_TEST_MESSAGE="$lake_message" COMPARATOR_TEST_STATUS_1="$first_status" \
+      COMPARATOR_TEST_STATUS_2="$second_status" \
+      COMPARATOR_TEST_MESSAGE_2="$second_message" \
       /bin/bash "$repo/scripts/check-comparator.sh" "${args[@]}" 2>&1)"
     status=$?
     set -e
@@ -199,6 +215,8 @@ run_case() {
 }
 
 run_case accepted 0 'stub Comparator result' yes "$all_bin" 0
+run_case second_contract_rejected 1 'stub second contract rejection' yes "$all_bin" 0 \
+  'stub Comparator result' '' '' 0 1 'stub second contract rejection'
 run_case rejected 1 'stub Comparator rejection' yes "$all_bin" 1 'stub Comparator rejection'
 run_case cannot_start 2 'stub Comparator cannot start' yes "$all_bin" 2 'stub Comparator cannot start'
 run_case unexpected_status 2 'unexpected exit status 23' yes "$all_bin" 23 'stub unexpected status'

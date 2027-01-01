@@ -5,7 +5,9 @@
 # It re-runs `lake build` and then re-audits axioms/coverage/Comparator only for whatever a
 # content-hashed key shows has no recorded local pass; whenever eligibility itself cannot be
 # established, it runs the full gate instead and refreshes the records from that run. It is
-# feedback, not merge evidence: its final line never reads `CHECK OK`. See
+# feedback, not merge evidence. Statement-only Comparator aliases may be unresolved in the
+# selective coverage cache; a coverage cache miss for them falls back to the full gate.
+# Its final line never reads `CHECK OK`. See
 # scripts/lib/incremental-cache.py's module docstring for the cache key's soundness argument.
 set -uo pipefail
 
@@ -303,6 +305,9 @@ if [ "$coverage_key_status" -eq 0 ]; then
   esac
 fi
 if [ "$coverage_run" = 1 ]; then
+  # ComparatorStatement aliases live only in ComparatorStatements.Challenge, outside the
+  # selective TDA audit records. A coverage cache miss may therefore be unresolved here;
+  # that case falls back to the full gate instead of accepting an incomplete selective pass.
   located_status=0
   located="$(python3 -I -B "$CACHE_PY" coverage-modules "$coverage_snapshot" "jsonl:$reused_record_file" \
     2>"$WORK/coverage-unlocated")" || located_status=$?
@@ -311,7 +316,13 @@ if [ "$coverage_run" = 1 ]; then
     *) run_full_mode "the modules declaring the Comparator coverage names could not be determined" ;;
   esac
   if [ "$located_status" -eq 3 ] && [ "${#need_audit[@]}" -eq 0 ]; then
-    run_full_mode "a Comparator coverage name is declared in no reused module: $(head -1 "$WORK/coverage-unlocated")"
+    unresolved_name="$(head -1 "$WORK/coverage-unlocated")"
+    reason="a Comparator coverage name is declared in no reused module: $unresolved_name"
+    if [ "${TDA_INCREMENTAL_SELF_TEST:-0}" = 1 ] && [ "${TDA_INCREMENTAL_DRY_RUN:-0}" = 3 ]; then
+      echo "DRY RUN 3: Comparator coverage cache miss falls back to full mode: $reason"
+      exit 0
+    fi
+    run_full_mode "$reason"
   fi
   while IFS= read -r m; do
     [ -n "$m" ] && coverage_imports+=("$m")

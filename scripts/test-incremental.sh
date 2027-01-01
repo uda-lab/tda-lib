@@ -267,6 +267,19 @@ else
   failcase full_mode_refreshed_records "expected >900 refreshed records after the full-mode run, found $record_count"
 fi
 
+# Statement-only aliases are outside the selective TDA audit records. On a coverage cache
+# miss, the real `coverage-modules` lookup must take its unresolved path and fall back to full.
+out="$(dry_run 3)"; status=$?
+if [ "$status" -eq 0 ] && printf '%s' "$out" | \
+    grep -q 'DRY RUN 3: Comparator coverage cache miss falls back to full mode:' && \
+    printf '%s' "$out" | grep -q 'ComparatorStatement\.'; then
+  pass statement_coverage_cache_miss_falls_back_to_full
+else
+  detail="expected the unresolved statement alias to select the full-gate fallback; status=$status.
+$(diagnostic "$out")"
+  failcase statement_coverage_cache_miss_falls_back_to_full "$detail"
+fi
+
 # A leaked TDA_INCREMENTAL_DRY_RUN (set in some unrelated shell state or a misconfigured CI
 # step, without the self-test marker) must never make a real invocation print "DRY RUN ..."
 # and exit 0 without auditing anything. Dropping TDA_INCREMENTAL_SELF_TEST also disables the

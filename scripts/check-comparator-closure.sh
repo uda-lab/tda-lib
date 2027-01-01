@@ -30,6 +30,14 @@ if [ "$partial" = 1 ] && [ "$mode" != check ]; then usage; fi
 mkdir -p "$ROOT/.agents/scratch"
 work="$(mktemp -d "$ROOT/.agents/scratch/comparator-closure.XXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
+if ! "$ROOT/scripts/lean.sh" lake build TDA ComparatorStatements.Challenge \
+    >"$work/build.out" 2>"$work/build.err"; then
+  cat "$work/build.err" >&2
+  tail -n 40 "$work/build.out" >&2
+  echo "ERROR: could not build the production and statement challenge modules." >&2
+  exit 1
+fi
+cat "$work/build.err" >&2
 render_args=(render --repo "$ROOT" --out "$work/closure.lean")
 if [ "$partial" = 1 ]; then render_args+=(--partial); fi
 python3 -I -B "$ROOT/scripts/lib/comparator-closure-record.py" "${render_args[@]}"
