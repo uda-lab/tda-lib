@@ -16,6 +16,7 @@
     "TDA.Reeb.GraphTreeContraction.isTree_iff_simplyConnectedSpace_realization",
     "TDA.Simplicial.finrank_simplicialHomologyOrderFree_eq",
     "TDA.Topology.ConvexNerve.isIso_simplicialHomologyIncl",
+    "TDA.Topology.sum_finrank_singularHomology_realization",
     "TDA.Reeb.GraphPL.interleavingDistance_intervalComponents_plHeight_le_edist_ofFun",
     "TDA.Reeb.isConstructibleSpace_thickening_of_isConstructibleSpace"
   ],

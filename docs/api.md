@@ -14484,7 +14484,8 @@ coefficient ring `k : Type u` lies in the universe of `V`. Let `N : ℕ` with
   over a field `k`: the alternating sum above equals
   `∑ n ∈ Finset.range (N + 1), (-1 : ℤ) ^ n * (Module.finrank k
   (TDA.Simplicial.simplicialHomologyOrderFree K k n) : ℤ)`. Only the two alternating sums are
-  compared.
+  compared. The statement conventions for the realization formula are described in the
+  [realization Euler–Poincaré note](math/realization-euler-poincare.md).
 
 The proofs induct on a finite set of labels containing every face, using the cover of
 `TDA.Topology.VertexCover` at a vertex `v` with `{v} ∈ K`, the Mayer–Vietoris statements of

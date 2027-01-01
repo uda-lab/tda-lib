@@ -21,11 +21,6 @@ open scoped NNReal ENNReal
 
 variable {R : Type u} [Ring R]
 
-private def reindexIso {a b : ℝ →o ℝ} (h : ∀ t, a t = b t)
-    (M : PModule.{u,0,w} R ℝ) : reindex a M ≅ reindex b M :=
-  Functor.isoWhiskerRight
-    (NatIso.ofComponents (fun t => eqToIso (h t)) (by intros; apply Subsingleton.elim)) M
-
 namespace PModule
 
 /-- The order hom used to scale a real persistence module by `c > 0`. -/
