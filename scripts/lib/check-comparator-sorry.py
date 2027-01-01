@@ -279,7 +279,9 @@ def full_decl_name(namespace: str, raw: str) -> str:
 
 def check_file(path: Path, root: Path, scanner: Path,
                targets: set[str], seen_names: set[str],
-               only_target_theorems: bool = False) -> tuple[list[str], set[str], set[str]]:
+               only_target_theorems: bool = False,
+               statement_library: str = "ComparatorStatements.Challenge",
+               ) -> tuple[list[str], set[str], set[str]]:
     errors: list[str] = []
     code_rows = read_code(root, path, scanner)
     scopes: list[tuple[str, str | None]] = []
@@ -344,8 +346,7 @@ def check_file(path: Path, root: Path, scanner: Path,
                 "import", "namespace", "end", "universe", "variable", "open", "theorem"
             }:
                 errors.append(
-                    f"{path}:{line_no}: command {kind} is forbidden in "
-                    "ComparatorStatements.Challenge"
+                    f"{path}:{line_no}: command {kind} is forbidden in {statement_library}"
                 )
             command_columns[line_no] = command.start("kind") - (len(command_code) - len(code))
             modifiers = {match.group("kind") for match in modifier_matches}
@@ -558,12 +559,114 @@ def check_file(path: Path, root: Path, scanner: Path,
             if declaration.kind != "theorem" or declaration.name not in targets:
                 errors.append(
                     f"{path}:{declaration.start_line}: only target theorems may be declared "
-                    "in ComparatorStatements.Challenge"
+                    f"in {statement_library}"
                 )
     return errors, theorem_names, whole_sorry_targets
 
 
+def audit_challenge(errors: list[str], root: Path, scanner: Path, config_path: Path,
+                    challenge: Path, root_module: Path, expected_module: str, label: str,
+                    only_target_theorems: bool = False,
+                    statement_library: str = "ComparatorStatements.Challenge") -> None:
+    if not config_path.is_file() or not challenge.is_dir() or not root_module.is_file():
+        raise ValueError(f"{label} sorry guard inputs are missing")
+    try:
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot read {label} contract for sorry guard: {exc}") from None
+    if not isinstance(config, dict) or config.get("challenge_module") != expected_module:
+        raise ValueError(f"{label} sorry guard requires challenge module {expected_module}")
+    theorem_names = config.get("theorem_names")
+    if (not isinstance(theorem_names, list) or not theorem_names
+            or any(not isinstance(name, str) or not name for name in theorem_names)
+            or len(set(theorem_names)) != len(theorem_names)):
+        raise ValueError(f"{label} theorem_names are malformed for sorry guard")
+    targets = set(theorem_names)
+    files = [root_module] + sorted(challenge.rglob("*.lean"))
+    declared_targets: set[str] = set()
+    whole_sorry_targets: set[str] = set()
+    seen_names: set[str] = set()
+    for path in files:
+        if path.is_file():
+            file_errors, file_targets, file_sorry_targets = check_file(
+                path.relative_to(root), root, scanner, targets, seen_names,
+                only_target_theorems=only_target_theorems,
+                statement_library=statement_library,
+            )
+            errors.extend(file_errors)
+            declared_targets.update(file_targets)
+            whole_sorry_targets.update(file_sorry_targets)
+    for target in sorted(targets - declared_targets):
+        errors.append(
+            f"{label} contract target {target} is not declared as a public theorem "
+            f"in {expected_module}"
+        )
+    if only_target_theorems:
+        for target in sorted(targets - whole_sorry_targets):
+            errors.append(
+                f"{label} target {target} must use sorry as its whole proof"
+            )
+
+
+def audit_solution(errors: list[str], root: Path, scanner: Path, solution_root: Path,
+                   solution_dir: Path, library: str) -> None:
+    if not solution_root.is_file() or not solution_dir.is_dir():
+        raise ValueError(f"{library} solution inputs are missing")
+    for path in [solution_root] + sorted(solution_dir.rglob("*.lean")):
+        if not path.is_file():
+            continue
+        for line_no, code in read_code(root, path, scanner):
+            if FORBIDDEN.search(code) or SORRY.search(code):
+                errors.append(
+                    f"{path.relative_to(root)}:{line_no}: sorry/admit/sorryAx "
+                    f"is forbidden in {library}.Solution"
+                )
+
+
+def report(errors: list[str], ok: str) -> int:
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        print("ERROR: disallowed Comparator sorry/admit/sorryAx declaration.", file=sys.stderr)
+        return 1
+    print(ok)
+    return 0
+
+
+def main_frontier(root_argument: str, with_solution: bool = True) -> int:
+    """The Frontier package's statement-only library; the shared root scan checks only its
+    challenge subtree, and the Frontier Comparator wrapper both subtrees."""
+    root = Path(root_argument).resolve()
+    scanner = Path(__file__).resolve().parents[1] / "lean-code-scan.awk"
+    library = "FrontierComparatorStatements"
+    base = root / "frontier" / library
+    config = root / "frontier/comparator-statements.json"
+    if not config.exists() and not (base / "Challenge").exists():
+        print(f"OK: no {library} library in this checkout.")
+        return 0
+    if not scanner.is_file():
+        return fail("ERROR: Comparator sorry guard inputs are missing.", 2)
+    errors: list[str] = []
+    try:
+        audit_challenge(errors, root, scanner, config,
+                        base / "Challenge", base / "Challenge.lean", f"{library}.Challenge",
+                        library, only_target_theorems=True,
+                        statement_library=f"{library}.Challenge")
+        if with_solution:
+            audit_solution(errors, root, scanner, base / "Solution.lean", base / "Solution",
+                           library)
+    except (OSError, RuntimeError, ValueError) as exc:
+        return fail(f"ERROR: Comparator sorry guard failed closed: {exc}", 2)
+    return report(errors, f"OK: {library} sorry guard passed.")
+
+
 def main(argv: list[str]) -> int:
+    # `--frontier <repository-root>` and `--frontier-challenge <repository-root>` (two arguments)
+    # select the Frontier library, or its challenge subtree alone; every argument list accepted
+    # before they existed, including a single path with either name, keeps its meaning.
+    if len(argv) == 2 and argv[0] == "--frontier":
+        return main_frontier(argv[1])
+    if len(argv) == 2 and argv[0] == "--frontier-challenge":
+        return main_frontier(argv[1], with_solution=False)
     if len(argv) > 1:
         return fail("usage: check-comparator-sorry.py [repository-root]", 64)
     root = Path(argv[0]).resolve() if argv else Path.cwd().resolve()
@@ -579,79 +682,21 @@ def main(argv: list[str]) -> int:
     if not scanner.is_file():
         return fail("ERROR: Comparator sorry guard inputs are missing.", 2)
     errors: list[str] = []
-
-    def audit_challenge(config_path: Path, challenge: Path, root_module: Path,
-                        expected_module: str, label: str,
-                        only_target_theorems: bool = False) -> None:
-        if not config_path.is_file() or not challenge.is_dir() or not root_module.is_file():
-            raise ValueError(f"{label} sorry guard inputs are missing")
-        try:
-            config = json.loads(config_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            raise ValueError(f"cannot read {label} contract for sorry guard: {exc}") from None
-        if not isinstance(config, dict) or config.get("challenge_module") != expected_module:
-            raise ValueError(f"{label} sorry guard requires challenge module {expected_module}")
-        theorem_names = config.get("theorem_names")
-        if (not isinstance(theorem_names, list) or not theorem_names
-                or any(not isinstance(name, str) or not name for name in theorem_names)
-                or len(set(theorem_names)) != len(theorem_names)):
-            raise ValueError(f"{label} theorem_names are malformed for sorry guard")
-        targets = set(theorem_names)
-        files = [root_module] + sorted(challenge.rglob("*.lean"))
-        declared_targets: set[str] = set()
-        whole_sorry_targets: set[str] = set()
-        seen_names: set[str] = set()
-        for path in files:
-            if path.is_file():
-                file_errors, file_targets, file_sorry_targets = check_file(
-                    path.relative_to(root), root, scanner, targets, seen_names,
-                    only_target_theorems=only_target_theorems,
-                )
-                errors.extend(file_errors)
-                declared_targets.update(file_targets)
-                whole_sorry_targets.update(file_sorry_targets)
-        for target in sorted(targets - declared_targets):
-            errors.append(
-                f"{label} contract target {target} is not declared as a public theorem "
-                f"in {expected_module}"
-            )
-        if only_target_theorems:
-            for target in sorted(targets - whole_sorry_targets):
-                errors.append(
-                    f"{label} target {target} must use sorry as its whole proof"
-                )
-
     try:
         if comparator_config.exists() or comparator_challenge.exists():
-            audit_challenge(comparator_config, comparator_challenge,
+            audit_challenge(errors, root, scanner, comparator_config, comparator_challenge,
                             root / "ComparatorChallenge.lean",
                             "ComparatorChallenge.Reference", "ComparatorChallenge")
         if statement_config.exists() or statement_challenge.exists():
-            audit_challenge(statement_config, statement_challenge,
+            audit_challenge(errors, root, scanner, statement_config, statement_challenge,
                             root / "ComparatorStatements/Challenge.lean",
                             "ComparatorStatements.Challenge", "ComparatorStatements",
                             only_target_theorems=True)
-            solution_root = root / "ComparatorStatements/Solution.lean"
-            solution_dir = root / "ComparatorStatements/Solution"
-            if not solution_root.is_file() or not solution_dir.is_dir():
-                raise ValueError("ComparatorStatements solution inputs are missing")
-            for path in [solution_root] + sorted(solution_dir.rglob("*.lean")):
-                if not path.is_file():
-                    continue
-                for line_no, code in read_code(root, path, scanner):
-                    if FORBIDDEN.search(code) or SORRY.search(code):
-                        errors.append(
-                            f"{path.relative_to(root)}:{line_no}: sorry/admit/sorryAx "
-                            "is forbidden in ComparatorStatements.Solution"
-                        )
+            audit_solution(errors, root, scanner, root / "ComparatorStatements/Solution.lean",
+                           root / "ComparatorStatements/Solution", "ComparatorStatements")
     except (OSError, RuntimeError, ValueError) as exc:
         return fail(f"ERROR: Comparator sorry guard failed closed: {exc}", 2)
-    if errors:
-        print("\n".join(errors), file=sys.stderr)
-        print("ERROR: disallowed Comparator sorry/admit/sorryAx declaration.", file=sys.stderr)
-        return 1
-    print("OK: ComparatorChallenge and ComparatorStatements sorry guards passed.")
-    return 0
+    return report(errors, "OK: ComparatorChallenge and ComparatorStatements sorry guards passed.")
 
 
 if __name__ == "__main__":

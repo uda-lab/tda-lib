@@ -8,10 +8,12 @@
 #   headline result of docs/api.md is a Comparator contract target or validly exempt) →
 #   agreement of the reference and statement-only Comparator contracts → the statement closure
 #   record check (docs/adr/0003-comparator-pilot-contract.md).
-# `--frontier` checks the frontier/ package instead: the same textual guards, its imports-only
+# `--frontier` checks the frontier/ package instead: first that Lake's Comparator sandbox shows
+# the repository root frontier/ needs, then the same textual guards, its imports-only
 # aggregators, a mathlib cache preflight, its lake build, then the live axiom audit and the
 # coverage guard over frontier/scripts/print_axioms/*.lean and the headline results of
-# frontier/README.md (no Comparator run).
+# frontier/README.md, agreement of the Frontier statement-only Comparator contract and its
+# closure record check.
 # The whole gate holds canonical build/dependency path locks across its nested wrappers.
 # Independent workspaces may proceed when resources permit; shared mutable paths exclude.
 set -euo pipefail
@@ -20,7 +22,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
 
-# scripts/check-comparator.sh honours TDA_COMPARATOR_SKIP_SANDBOXED_RUN unconditionally; it
+# scripts/check-comparator.sh honours TDA_COMPARATOR_SKIP_SANDBOXED_RUN for the root package
+# whoever calls it (never with --frontier); it
 # is Issue #951's incremental gate's own opt-in hit-path signal, set inline only on that
 # gate's own hit-path call site. An ambiently leaked value here — the plain/--stable full
 # gate this script runs below — would silently skip the sandboxed Comparator run this gate
@@ -29,9 +32,16 @@ export PATH="$HOME/.elan/bin:$PATH"
 # incremental gate would then also trust.
 unset TDA_COMPARATOR_SKIP_SANDBOXED_RUN
 
-. "$ROOT/scripts/lib/build-lock.sh"
-
 step() { echo "==> $*"; }
+
+# With --frontier, Lake's Comparator sandbox must show the repository root that frontier/ needs;
+# this runs before every other guard and any lock, scratch, cache or build work.
+if [ "$#" -eq 1 ] && [ "$1" = --frontier ]; then
+  step "Comparator sandbox shows the TDA package (Frontier)"
+  bash "$ROOT/scripts/lib/frontier-visibility.sh"
+fi
+
+. "$ROOT/scripts/lib/build-lock.sh"
 
 if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--stable" ] && [ "$1" != "--incremental" ] && [ "$1" != "--frontier" ]; }; then
   echo "usage: scripts/check.sh [--stable|--incremental|--frontier]" >&2; exit 64
@@ -60,6 +70,8 @@ step "no transient artefacts tracked"; bash scripts/check-transient-artifacts.sh
 step "no merge-conflict markers tracked"; bash scripts/check-conflict-markers.sh
 step "no bare 'import Mathlib'"; bash scripts/check-no-bare-mathlib-import.sh
 if [ "$frontier" = 1 ]; then
+  step "no compile-time include_str reads in the Frontier statement library"
+  bash scripts/check-no-include-str.sh --frontier
   step "Frontier root/area aggregators imports-only"
   bash scripts/check-root-aggregator.sh --frontier
 else
@@ -86,6 +98,9 @@ if [ "$frontier" = 1 ]; then
   step "axiom coverage (Frontier)"
   bash "$ROOT/scripts/check-axiom-coverage.sh" --frontier \
     --snapshot-out "$coverage_dir/snapshot.json"
+  step "Comparator agreement (Frontier)"; bash "$ROOT/scripts/check-comparator.sh" --frontier
+  step "Comparator statement closure record (Frontier)"
+  bash "$ROOT/scripts/check-comparator-closure.sh" --frontier check
   step "Comparator coverage inputs unchanged (Frontier)"
   python3 -I -B "$ROOT/scripts/lib/comparator-coverage.py" same --package frontier --repo "$ROOT" \
     --snapshot "$coverage_dir/snapshot.json"

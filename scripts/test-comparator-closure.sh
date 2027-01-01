@@ -231,4 +231,118 @@ compile_fixture
 render_and_run
 expect_check_failure removed_dependency 'COMPARATOR CLOSURE STALE: TDA.CoverageFixture.otherDep'
 
+# The Frontier package: its record contains the TDA and TDAFrontier declarations its targets
+# reach, and a changed TDAFrontier definition fails the check.
+write_fixture
+mkdir -p "$tmp/frontier/scripts/comparator" "$tmp/frontier/TDAFrontier" \
+  "$tmp/frontier/FrontierComparatorStatements/Challenge"
+cat > "$tmp/frontier/comparator-statements.json" <<'JSON'
+{
+  "challenge_module": "FrontierComparatorStatements.Challenge",
+  "solution_module": "FrontierComparatorStatements.Solution",
+  "theorem_names": ["ComparatorStatement.TDA.FrontierFixture.frontierTarget"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}
+JSON
+write_frontier_fixture() {
+  cat > "$tmp/frontier/TDAFrontier/FrontierFixture.lean" <<'LEAN'
+import TDA.CoverageFixture
+
+namespace TDA.FrontierFixture
+
+def frontierDep : Nat := TDA.CoverageFixture.stableDep + 1
+
+theorem frontierTarget : frontierDep = frontierDep := rfl
+
+end TDA.FrontierFixture
+LEAN
+  cat > "$tmp/frontier/TDAFrontier.lean" <<'LEAN'
+import TDAFrontier.FrontierFixture
+LEAN
+  cat > "$tmp/frontier/FrontierComparatorStatements/Challenge/Fixture.lean" <<'LEAN'
+import TDAFrontier.FrontierFixture
+
+namespace ComparatorStatement.TDA.FrontierFixture
+
+theorem frontierTarget :
+    TDA.FrontierFixture.frontierDep = TDA.FrontierFixture.frontierDep := by sorry
+
+end ComparatorStatement.TDA.FrontierFixture
+LEAN
+  cat > "$tmp/frontier/FrontierComparatorStatements/Challenge.lean" <<'LEAN'
+import FrontierComparatorStatements.Challenge.Fixture
+LEAN
+}
+frontier_lean() {
+  LEAN_PATH="$tmp/frontier:$tmp${base_lean_path:+:$base_lean_path}" \
+    "$ROOT/scripts/lean.sh" lean "$@"
+}
+compile_frontier_fixture() {
+  local module
+  for module in TDAFrontier/FrontierFixture TDAFrontier \
+      FrontierComparatorStatements/Challenge/Fixture FrontierComparatorStatements/Challenge; do
+    if ! frontier_lean -o "$tmp/frontier/$module.olean" "$tmp/frontier/$module.lean" \
+        >>"$tmp/compile.log" 2>&1; then
+      cat "$tmp/compile.log" >&2
+      echo 'FAIL: Frontier closure fixture did not compile' >&2
+      exit 1
+    fi
+  done
+}
+frontier_record() {
+  local command="$1"
+  shift
+  python3 -I -B "$tmp/scripts/lib/comparator-closure-record.py" "$command" --lake-package frontier \
+    --repo "$tmp" "$@"
+}
+frontier_render_and_run() {
+  frontier_record render --out "$tmp/frontier-closure.lean"
+  if ! frontier_lean "$tmp/frontier-closure.lean" >"$tmp/frontier-closure.out" \
+      2>"$tmp/frontier-closure.err"; then
+    cat "$tmp/frontier-closure.err" >&2
+    tail -n 40 "$tmp/frontier-closure.out" >&2
+    echo 'FAIL: Frontier closure fixture Lean pass failed' >&2
+    exit 1
+  fi
+}
+compile_fixture
+write_frontier_fixture
+compile_frontier_fixture
+frontier_render_and_run
+frontier_record update --output "$tmp/frontier-closure.out" >/dev/null
+frontier_closure_record="$tmp/frontier/scripts/comparator/closure-record.tsv"
+for name in TDA.FrontierFixture.frontierDep TDA.CoverageFixture.stableDep; do
+  if ! grep -q "^$name"$'\t' "$frontier_closure_record"; then
+    cat "$frontier_closure_record" >&2
+    echo "FAIL [frontier record]: $name is missing from the Frontier closure record" >&2
+    exit 1
+  fi
+done
+if [ -e "$tmp/scripts/comparator/closure-record.tsv" ] \
+    && grep -q '^TDA.FrontierFixture' "$tmp/scripts/comparator/closure-record.tsv"; then
+  echo 'FAIL [frontier record]: the Frontier walk wrote to the root closure record' >&2
+  exit 1
+fi
+if ! frontier_record check --output "$tmp/frontier-closure.out" >"$tmp/check.log" 2>&1; then
+  cat "$tmp/check.log" >&2
+  echo 'FAIL [frontier record]: an unchanged Frontier closure failed its check' >&2
+  exit 1
+fi
+echo 'PASS [frontier record holds TDA and TDAFrontier declarations]'
+sed -i 's/def frontierDep : Nat := TDA.CoverageFixture.stableDep + 1/def frontierDep : Nat := TDA.CoverageFixture.stableDep + 2/' \
+  "$tmp/frontier/TDAFrontier/FrontierFixture.lean"
+compile_frontier_fixture
+frontier_render_and_run
+status=0
+frontier_record check --output "$tmp/frontier-closure.out" >"$tmp/check.log" 2>&1 || status=$?
+if [ "$status" -eq 0 ] \
+    || ! grep -Fq 'TDA.FrontierFixture.frontierDep (definition): value hash' "$tmp/check.log" \
+    || ! grep -Fq 'scripts/check-comparator-closure.sh --frontier update' "$tmp/check.log"; then
+  cat "$tmp/check.log" >&2
+  echo 'FAIL [frontier value change]: expected the Frontier closure check to fail with a value hash' >&2
+  exit 1
+fi
+echo 'PASS [frontier value change]'
+
 echo 'Comparator closure record self-test OK'

@@ -1,17 +1,25 @@
 #!/usr/bin/env bash
 # Recompute the statement-only Comparator closure record. The record contains project
 # declarations reached from each production theorem's type; theorem proof values are omitted.
+# `--frontier` does the same for the Frontier package (frontier/comparator-statements.json and
+# frontier/scripts/comparator/closure-record.tsv), run from frontier/; its project declarations
+# are those of TDA and TDAFrontier modules.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
 
+package=root
+if [ "${1:-}" = --frontier ]; then package=frontier; shift; fi
 usage() {
-  echo "usage: scripts/check-comparator-closure.sh [check [--partial] | update | diff <base>]" >&2
+  if [ "$package" = frontier ]; then
+    echo "usage: scripts/check-comparator-closure.sh --frontier [check | update | diff <base>]" >&2
+  else
+    echo "usage: scripts/check-comparator-closure.sh [check [--partial] | update | diff <base>]" >&2
+  fi
   exit 64
 }
-
 mode="${1:-check}"
 if [ "$#" -gt 0 ]; then shift; fi
 partial=0
@@ -25,12 +33,18 @@ case "$mode" in
   diff) [ "$#" -eq 1 ] || usage; base="$1" ;;
   *) usage ;;
 esac
-if [ "$partial" = 1 ] && [ "$mode" != check ]; then usage; fi
+if [ "$partial" = 1 ] && { [ "$mode" != check ] || [ "$package" = frontier ]; }; then usage; fi
+build_targets=(TDA ComparatorStatements.Challenge)
+if [ "$package" = frontier ]; then
+  build_targets=(TDAFrontier FrontierComparatorStatements.Challenge)
+fi
 
 mkdir -p "$ROOT/.agents/scratch"
 work="$(mktemp -d "$ROOT/.agents/scratch/comparator-closure.XXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
-if ! "$ROOT/scripts/lean.sh" lake build TDA ComparatorStatements.Challenge \
+# Lake runs from the package directory: the checkout root, or frontier/ with `--frontier`.
+if [ "$package" = frontier ]; then cd "$ROOT/frontier"; fi
+if ! "$ROOT/scripts/lean.sh" lake build "${build_targets[@]}" \
     >"$work/build.out" 2>"$work/build.err"; then
   cat "$work/build.err" >&2
   tail -n 40 "$work/build.out" >&2
@@ -38,7 +52,7 @@ if ! "$ROOT/scripts/lean.sh" lake build TDA ComparatorStatements.Challenge \
   exit 1
 fi
 cat "$work/build.err" >&2
-render_args=(render --repo "$ROOT" --out "$work/closure.lean")
+render_args=(render --lake-package "$package" --repo "$ROOT" --out "$work/closure.lean")
 if [ "$partial" = 1 ]; then render_args+=(--partial); fi
 python3 -I -B "$ROOT/scripts/lib/comparator-closure-record.py" "${render_args[@]}"
 
@@ -59,13 +73,13 @@ fi
 
 case "$mode" in
   check)
-    args=(check --repo "$ROOT" --output "$work/lean.out")
+    args=(check --lake-package "$package" --repo "$ROOT" --output "$work/lean.out")
     if [ "$partial" = 1 ]; then args+=(--partial); fi
     python3 -I -B "$ROOT/scripts/lib/comparator-closure-record.py" "${args[@]}" ;;
   update)
     python3 -I -B "$ROOT/scripts/lib/comparator-closure-record.py" \
-      update --repo "$ROOT" --output "$work/lean.out" ;;
+      update --lake-package "$package" --repo "$ROOT" --output "$work/lean.out" ;;
   diff)
     python3 -I -B "$ROOT/scripts/lib/comparator-closure-record.py" \
-      diff --repo "$ROOT" --base "$base" --output "$work/lean.out" ;;
+      diff --lake-package "$package" --repo "$ROOT" --base "$base" --output "$work/lean.out" ;;
 esac

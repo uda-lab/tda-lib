@@ -15,15 +15,40 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RECORD = "scripts/comparator/closure-record.tsv"
 BODY = ROOT / "scripts/lib/comparator-closure-record-body.lean"
+ROOT_MODULE_BRANCH = "  | some moduleName => (`TDA).isPrefixOf moduleName"
+ROOT_TEXT_BRANCH = '    text == "TDA" || text.startsWith "TDA." || text.startsWith "_private.TDA."'
 PRETTY_BODY = ROOT / "scripts/lib/comparator-closure-pretty-body.lean"
 ALIAS_PREFIX = "ComparatorStatement."
-FIXED = {
-    "challenge_module": "ComparatorStatements.Challenge",
-    "solution_module": "ComparatorStatements.Solution",
-    "definition_names": [],
-    "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+
+
+class Package:
+    """The files and modules of one package's statement-only contract; paths are relative to
+    the repository root, and `project` is the Lake project directory Lean runs in."""
+
+    def __init__(self, project: str, library: str, production: str,
+                 project_modules: tuple[str, ...]):
+        prefix = f"{project}/" if project else ""
+        self.project = project
+        self.contract = f"{prefix}comparator-statements.json"
+        self.record = f"{prefix}scripts/comparator/closure-record.tsv"
+        self.challenge = f"{library}.Challenge"
+        self.production = production
+        # Declarations of modules below these names are project declarations; the pinned
+        # dependencies (mathlib, cslib and the toolchain) are not expanded and not recorded.
+        self.project_modules = project_modules
+        self.fixed = {
+            "challenge_module": f"{library}.Challenge",
+            "solution_module": f"{library}.Solution",
+            "definition_names": [],
+            "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+        }
+
+
+PACKAGES = {
+    "root": Package("", "ComparatorStatements", "TDA", ("TDA",)),
+    "frontier": Package("frontier", "FrontierComparatorStatements", "TDAFrontier",
+                        ("TDA", "TDAFrontier")),
 }
 DECL_PREFIX = "COMPARATOR_CLOSURE_DECL\t"
 UNRESOLVED_PREFIX = "COMPARATOR_CLOSURE_UNRESOLVED\t"
@@ -40,22 +65,23 @@ def fail(message: str, status: int = 1) -> int:
     return status
 
 
-def read_targets(repo: Path) -> list[str]:
-    path = repo / "comparator-statements.json"
+def read_targets(repo: Path, package: Package) -> list[str]:
+    name = package.contract
+    path = repo / name
     try:
         contract = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
-        raise ClosureError(f"cannot read comparator-statements.json: {error}") from None
-    if not isinstance(contract, dict) or set(contract) != set(FIXED) | {"theorem_names"}:
-        raise ClosureError("comparator-statements.json has the wrong key set")
-    for key, expected in FIXED.items():
+        raise ClosureError(f"cannot read {name}: {error}") from None
+    if not isinstance(contract, dict) or set(contract) != set(package.fixed) | {"theorem_names"}:
+        raise ClosureError(f"{name} has the wrong key set")
+    for key, expected in package.fixed.items():
         if contract[key] != expected:
-            raise ClosureError(f"comparator-statements.json: {key} must be {expected!r}")
+            raise ClosureError(f"{name}: {key} must be {expected!r}")
     names = contract["theorem_names"]
     if not isinstance(names, list) or not names or any(not isinstance(name, str) for name in names):
-        raise ClosureError("comparator-statements.json: theorem_names must be a non-empty string array")
+        raise ClosureError(f"{name}: theorem_names must be a non-empty string array")
     if len(names) != len(set(names)):
-        raise ClosureError("comparator-statements.json: theorem_names repeats a target")
+        raise ClosureError(f"{name}: theorem_names repeats a target")
     targets = []
     for alias in names:
         if not alias.startswith(ALIAS_PREFIX):
@@ -67,19 +93,33 @@ def read_targets(repo: Path) -> list[str]:
     return targets
 
 
-def render(repo: Path, partial: bool) -> str:
-    targets = read_targets(repo)
-    imports = ["import Lean", "import ComparatorStatements.Challenge"] if partial else [
-        "import Lean", "import TDA", "import ComparatorStatements.Challenge"
+def render(repo: Path, package: Package, partial: bool) -> str:
+    targets = read_targets(repo, package)
+    imports = ["import Lean", f"import {package.challenge}"] if partial else [
+        "import Lean", f"import {package.production}", f"import {package.challenge}"
     ]
     coverage_walk = (repo / "scripts/lib/comparator-coverage-body.lean").read_text(encoding="utf-8")
     marker = "\nopen ComparatorCoverage ComparatorCoverage.Snapshot in\n"
     if coverage_walk.count(marker) != 1:
         raise ClosureError("coverage body no longer has one separable coverage walk")
     reusable_walk = coverage_walk.split(marker, 1)[0]
+    body = BODY.read_text(encoding="utf-8")
+    extra_modules = [name for name in package.project_modules if name != "TDA"]
+    if extra_modules:
+        # The body's project-name predicate selects TDA; extend both of its branches in place,
+        # naming the other libraries by string literals so that no new identifier is introduced.
+        for literal, extension in (
+            (ROOT_MODULE_BRANCH, "".join(f' || (Name.mkSimple "{name}").isPrefixOf moduleName'
+                                         for name in extra_modules)),
+            (ROOT_TEXT_BRANCH, "".join(f' || text.startsWith "_private.{name}."'
+                                       for name in extra_modules)),
+        ):
+            if body.count(literal) != 1:
+                raise ClosureError("closure body no longer has one TDA project-name predicate")
+            body = body.replace(literal, literal + extension)
     lines = [*imports, "def comparatorClosureTargets : Array Lean.Name := #["]
     lines.extend(f"  `{name}," for name in targets)
-    lines.extend(("]", reusable_walk, BODY.read_text(encoding="utf-8")))
+    lines.extend(("]", reusable_walk, body))
     return "\n".join(lines)
 
 
@@ -126,36 +166,36 @@ class PartialClosure(ClosureError):
         self.unresolved = unresolved
 
 
-def load_record(path: Path) -> dict[str, tuple[str, ...]]:
+def load_record(path: Path, record: str) -> dict[str, tuple[str, ...]]:
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except (OSError, UnicodeError) as error:
-        raise ClosureError(f"cannot read {RECORD}: {error}") from None
-    return parse_record(lines, path)
+        raise ClosureError(f"cannot read {record}: {error}") from None
+    return parse_record(lines, record)
 
 
-def parse_record(lines: list[str], path: Path) -> dict[str, tuple[str, ...]]:
+def parse_record(lines: list[str], record: str) -> dict[str, tuple[str, ...]]:
     records: dict[str, tuple[str, ...]] = {}
     previous = ""
     for line in lines:
         fields = tuple(line.split("\t"))
         if len(fields) != 5 or not fields[0]:
-            raise ClosureError(f"malformed {RECORD} row: {line!r}")
+            raise ClosureError(f"malformed {record} row: {line!r}")
         name = fields[0]
         if name in records or (previous and name <= previous):
-            raise ClosureError(f"{RECORD} is not uniquely sorted by declaration name at {name}")
+            raise ClosureError(f"{record} is not uniquely sorted by declaration name at {name}")
         previous = name
         records[name] = fields[1:]
     if not records:
-        raise ClosureError(f"{RECORD} has no declarations")
+        raise ClosureError(f"{record} has no declarations")
     return records
 
 
-def pretty_script(names: list[str]) -> str:
+def pretty_script(package: Package, names: list[str]) -> str:
     lines = [
         "import Lean",
-        "import TDA",
-        "import ComparatorStatements.Challenge",
+        f"import {package.production}",
+        f"import {package.challenge}",
         "def comparatorClosurePrettyNames : Array Lean.Name := #[",
     ]
     lines.extend(f"  `{name}," for name in names)
@@ -163,29 +203,31 @@ def pretty_script(names: list[str]) -> str:
     return "\n".join(lines)
 
 
-def pretty_dump(repo: Path, names: list[str], *, build: bool = True) -> dict[str, tuple[str, str]]:
+def pretty_dump(repo: Path, package: Package, names: list[str], *,
+                build: bool = True) -> dict[str, tuple[str, str]]:
     scratch = repo / ".agents/scratch"
     scratch.mkdir(parents=True, exist_ok=True)
     script = scratch / f"closure-pretty-{os.getpid()}.lean"
     output = scratch / f"closure-pretty-{os.getpid()}.tsv"
+    project = repo / package.project
     try:
         if build:
             build_result = subprocess.run(
-                [str(repo / "scripts/lean.sh"), "lake", "build", "TDA",
-                 "ComparatorStatements.Challenge"],
-                cwd=repo, capture_output=True, text=True, check=False,
+                [str(repo / "scripts/lean.sh"), "lake", "build", package.production,
+                 package.challenge],
+                cwd=project, capture_output=True, text=True, check=False,
             )
             if build_result.returncode != 0:
                 raise ClosureError(
                     f"could not build production and statement challenge modules in {repo}: "
                     f"{build_result.stderr[-2000:]} {build_result.stdout[-2000:]}"
                 )
-        script.write_text(pretty_script(names), encoding="utf-8")
+        script.write_text(pretty_script(package, names), encoding="utf-8")
         env = os.environ.copy()
         env["TDA_CLOSURE_PRETTY_OUT"] = str(output)
         result = subprocess.run(
             [str(repo / "scripts/lean.sh"), "lake", "env", "lean", str(script)],
-            cwd=repo, env=env, capture_output=True, text=True, check=False,
+            cwd=project, env=env, capture_output=True, text=True, check=False,
         )
         if result.returncode != 0:
             raise ClosureError(
@@ -229,18 +271,33 @@ def record_text(rows: dict[str, tuple[str, ...]]) -> str:
 
 def command_render(args: argparse.Namespace) -> int:
     try:
-        text = render(Path(args.repo), args.partial)
+        text = render(Path(args.repo), PACKAGES[args.package], args.partial)
         Path(args.out).write_text(text, encoding="utf-8")
     except (ClosureError, OSError) as error:
         return fail(f"ERROR: {error}")
     return 0
 
 
+def check_frontier_output(repo: Path, package: Package, summary: tuple[int, int]) -> None:
+    """The Frontier walk reports one target per contract theorem."""
+    expected = len(read_targets(repo, package))
+    if summary[0] != expected:
+        raise ClosureError(f"the Lean closure walk reports {summary[0]} targets, but "
+                           f"{package.contract} names {expected}")
+
+
 def command_check(args: argparse.Namespace) -> int:
     repo = Path(args.repo)
+    package = PACKAGES[args.package]
     try:
         rows, reach, summary = parse_output(Path(args.output))
-        old = load_record(repo / RECORD)
+        if args.package == "frontier":
+            check_frontier_output(repo, package, summary)
+            if not (repo / package.record).exists():
+                raise ClosureError(
+                    f"{package.record} is missing; run scripts/check-comparator-closure.sh "
+                    "--frontier update, have every declaration it lists reviewed, and commit it")
+        old = load_record(repo / package.record, package.record)
     except PartialClosure as error:
         if args.partial:
             for name in sorted(error.unresolved):
@@ -284,8 +341,9 @@ def command_check(args: argparse.Namespace) -> int:
     for line in (*changed, *added, *stale):
         print(line)
     if changed or added or stale:
+        option = "" if args.package == "root" else f"--{args.package} "
         print(
-            "COMPARATOR CLOSURE CHANGED — run scripts/check-comparator-closure.sh update "
+            f"COMPARATOR CLOSURE CHANGED — run scripts/check-comparator-closure.sh {option}update "
             "and have each changed declaration reviewed."
         )
         return 1
@@ -295,10 +353,13 @@ def command_check(args: argparse.Namespace) -> int:
 
 def command_update(args: argparse.Namespace) -> int:
     repo = Path(args.repo)
+    package = PACKAGES[args.package]
     try:
         rows, _reach, summary = parse_output(Path(args.output))
+        if args.package == "frontier":
+            check_frontier_output(repo, package, summary)
         text = record_text(rows)
-        path = repo / RECORD
+        path = repo / package.record
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
     except PartialClosure as error:
@@ -311,6 +372,7 @@ def command_update(args: argparse.Namespace) -> int:
 
 def command_diff(args: argparse.Namespace) -> int:
     repo = Path(args.repo)
+    package = PACKAGES[args.package]
     (repo / ".agents/scratch").mkdir(parents=True, exist_ok=True)
     try:
         rows, _reach, _summary = parse_output(Path(args.output))
@@ -319,11 +381,11 @@ def command_diff(args: argparse.Namespace) -> int:
             cwd=repo, capture_output=True, text=True, check=True,
         ).stdout.strip()
         old_text = subprocess.run(
-            ["git", "show", f"{commit}:{RECORD}"],
+            ["git", "show", f"{commit}:{package.record}"],
             cwd=repo, capture_output=True, text=True, check=False,
         )
         if old_text.returncode == 0:
-            old = parse_record(old_text.stdout.splitlines(), Path(f"{commit}:{RECORD}"))
+            old = parse_record(old_text.stdout.splitlines(), package.record)
         else:
             old = {}
     except (subprocess.CalledProcessError, OSError, UnicodeError, ClosureError) as error:
@@ -344,8 +406,8 @@ def command_diff(args: argparse.Namespace) -> int:
             )
             if add.returncode != 0:
                 raise ClosureError(f"could not create temporary base worktree: {add.stderr.strip()}")
-            base_pretty = pretty_dump(base_tree, changed_names)
-            current_pretty = pretty_dump(repo, changed_names, build=False)
+            base_pretty = pretty_dump(base_tree, package, changed_names)
+            current_pretty = pretty_dump(repo, package, changed_names, build=False)
         except (ClosureError, OSError) as error:
             return fail(f"ERROR: could not compare printed closure declarations with {args.base}: {error}")
         finally:
@@ -386,12 +448,16 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser()
     subparsers = parser.add_subparsers(dest="command", required=True)
     render_parser = subparsers.add_parser("render")
+    render_parser.add_argument("--lake-package", dest="package", choices=sorted(PACKAGES),
+                               default="root")
     render_parser.add_argument("--repo", default=str(ROOT))
     render_parser.add_argument("--out", required=True)
     render_parser.add_argument("--partial", action="store_true")
     render_parser.set_defaults(run=command_render)
     for command in ("check", "update", "diff"):
         child = subparsers.add_parser(command)
+        child.add_argument("--lake-package", dest="package", choices=sorted(PACKAGES),
+                           default="root")
         child.add_argument("--repo", default=str(ROOT))
         child.add_argument("--output", required=True)
         child.add_argument("--partial", action="store_true")

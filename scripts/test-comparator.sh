@@ -17,7 +17,7 @@ cp scripts/check-comparator.sh scripts/lean.sh "$repo/scripts/"
 cp scripts/lib/build-lock.sh scripts/lib/build-resources.py scripts/lib/resources.sh \
   scripts/lib/lake-artifact-cache.sh scripts/lib/write-sorry-markers.sh \
   scripts/lib/all-declarations-sorry-audit.lean scripts/lib/check-comparator-sorry.py \
-  "$repo/scripts/lib/"
+  scripts/lib/frontier-visibility.sh "$repo/scripts/lib/"
 cp scripts/lean-code-scan.awk "$repo/scripts/"
 cp comparator.json lake-manifest.json lakefile.toml lean-toolchain "$repo/"
 python3 -I -B - "$repo" <<'PY'
@@ -94,28 +94,88 @@ LEAN
 printf '\n#print axioms TDA.placeholder_add_zero\n' >> \
   "$repo/scripts/print_axioms/Probability.lean"
 
+# The Frontier package: one production theorem, its pin, and its statement-only contract.
+mkdir -p "$repo/frontier/scripts/print_axioms" "$repo/frontier/TDAFrontier" \
+  "$repo/frontier/FrontierComparatorStatements/Challenge" \
+  "$repo/frontier/FrontierComparatorStatements/Solution"
+cp frontier/lakefile.toml frontier/lake-manifest.json frontier/lean-toolchain "$repo/frontier/"
+printf 'import TDAFrontier.Basic\n' > "$repo/frontier/TDAFrontier.lean"
+cat > "$repo/frontier/TDAFrontier/Basic.lean" <<'LEAN'
+import TDA.Probability.SamplingCoverage
+
+namespace TDA.Frontier
+
+theorem frontier_true : True := by trivial
+
+end TDA.Frontier
+LEAN
+printf '#print axioms TDA.Frontier.frontier_true\n' \
+  > "$repo/frontier/scripts/print_axioms/Basic.lean"
+printf '%s\n' '{"challenge_module":"FrontierComparatorStatements.Challenge",' \
+  '"solution_module":"FrontierComparatorStatements.Solution",' \
+  '"theorem_names":["ComparatorStatement.TDA.Frontier.frontier_true"],' \
+  '"definition_names":[],"permitted_axioms":["propext","Classical.choice","Quot.sound"]}' \
+  > "$repo/frontier/comparator-statements.json"
+printf 'import FrontierComparatorStatements.Challenge.Basic\n' \
+  > "$repo/frontier/FrontierComparatorStatements/Challenge.lean"
+printf 'import FrontierComparatorStatements.Solution.Basic\n' \
+  > "$repo/frontier/FrontierComparatorStatements/Solution.lean"
+cat > "$repo/frontier/FrontierComparatorStatements/Challenge/Basic.lean" <<'LEAN'
+import TDAFrontier.Basic
+
+namespace ComparatorStatement.TDA.Frontier
+
+theorem frontier_true : True := by sorry
+
+end ComparatorStatement.TDA.Frontier
+LEAN
+cat > "$repo/frontier/FrontierComparatorStatements/Solution/Basic.lean" <<'LEAN'
+import TDAFrontier.Basic
+
+namespace ComparatorStatement.TDA.Frontier
+
+theorem frontier_true : True := by exact _root_.TDA.Frontier.frontier_true
+
+end ComparatorStatement.TDA.Frontier
+LEAN
+
 make_bin() {
   local dir="$1" have_lake="$2" have_bwrap="$3" tool source
   mkdir -p "$dir"
-  for tool in jq awk find xargs sed dirname readlink flock python3 mktemp cat rm grep perl bash sort comm mkdir; do
+  for tool in jq awk find xargs sed dirname readlink flock python3 mktemp cat rm grep perl bash sort comm mkdir tr wc date; do
     source="$(command -v "$tool" 2>/dev/null || true)"
     [ -n "$source" ] || { echo "ERROR: test prerequisite '$tool' is unavailable." >&2; exit 1; }
     ln -s "$source" "$dir/$tool"
   done
   if [ "$have_bwrap" = yes ]; then
-    printf '#!/bin/bash\nexit 0\n' > "$dir/bwrap"
+    # Logs its arguments when asked, fails when they contain COMPARATOR_TEST_BWRAP_FAIL_ON, and
+    # runs the command after `--` in place.
+    cat > "$dir/bwrap" <<'EOF'
+#!/bin/bash
+[ -z "${COMPARATOR_TEST_BWRAP_LOG:-}" ] || printf '%s\n' "$*" >> "$COMPARATOR_TEST_BWRAP_LOG"
+[ -z "${COMPARATOR_TEST_EVENT_LOG:-}" ] || printf 'bwrap %s\n' "$*" >> "$COMPARATOR_TEST_EVENT_LOG"
+if [ -n "${COMPARATOR_TEST_BWRAP_FAIL_ON:-}" ]; then
+  case "$*" in *"$COMPARATOR_TEST_BWRAP_FAIL_ON"*) echo 'stub sandbox: path hidden' >&2; exit 1 ;; esac
+fi
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = -- ]; then shift; exec "$@"; fi
+  shift
+done
+exit 0
+EOF
     chmod +x "$dir/bwrap"
   fi
   if [ "$have_lake" = yes ]; then
     cat > "$dir/lake" <<'EOF'
 #!/bin/bash
+[ -z "${COMPARATOR_TEST_EVENT_LOG:-}" ] || printf 'lake %s\n' "$*" >> "$COMPARATOR_TEST_EVENT_LOG"
 case "${1:-}" in
   comparator)
     call_number=1
     if [ -f "${COMPARATOR_TEST_LOG:?}" ]; then
       call_number=$(( $(grep -Fxc 'comparator' "$COMPARATOR_TEST_LOG" || true) + 1 ))
     fi
-    printf '%s\n' "$@" >> "${COMPARATOR_TEST_LOG:?}"
+    printf '%s\n' "$@" "cwd=$PWD" >> "${COMPARATOR_TEST_LOG:?}"
     case "$call_number" in
       1) message="${COMPARATOR_TEST_MESSAGE_1:-${COMPARATOR_TEST_MESSAGE:-stub Comparator result}}"
          status="${COMPARATOR_TEST_STATUS_1:-${COMPARATOR_TEST_STATUS:-0}}" ;;
@@ -125,7 +185,21 @@ case "${1:-}" in
     printf '%s\n' "$message" >&2
     exit "$status"
     ;;
-  build|env) exit 0 ;;
+  build|env)
+    if [ -n "${COMPARATOR_TEST_BUILD_LOG:-}" ]; then
+      {
+        printf '%s ' "$@"
+        printf 'cwd=%s' "$PWD"
+        if [ "$1" = env ]; then
+          printf ' library=%s targets=%s modules=%s markers=%s' "${TDA_SORRY_AUDIT_LIBRARY:-}" \
+            "$(tr '\n' , < "${TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE:-/dev/null}")" \
+            "$(tr '\n' , < "${TDA_SORRY_AUDIT_EXPECTED_MODULES_FILE:-/dev/null}")" \
+            "$(wc -c < "${TDA_SORRY_AUDIT_MARKERS_FILE:-/dev/null}" | tr -d ' ')"
+        fi
+        echo
+      } >> "$COMPARATOR_TEST_BUILD_LOG"
+    fi
+    exit 0 ;;
   *) echo "unexpected lake subcommand: ${1:-<empty>}" >&2; exit 64 ;;
 esac
 EOF
@@ -449,6 +523,194 @@ jq '.theorem_names += .theorem_names' "$repo/comparator-statements.json" \
 mv "$tmp/statement-config.json" "$repo/comparator-statements.json"
 run_case statement_duplicate_target_rejected 2 'comparator-statements.json' no "$all_bin"
 cp "$tmp/comparator-statements.json.saved" "$repo/comparator-statements.json"
+
+# `--frontier` runs only the Frontier statement-only contract, from frontier/, after probing that
+# Lake's sandbox shows the TDA package at `..`.
+repo_real="$(cd "$repo" && pwd -P)"
+frontier_bwrap_fail_on=""
+frontier_skip=""
+run_frontier_case() {
+  # run_frontier_case <name> <status> <text> <yes|no: Comparator called> <PATH> [lake status]
+  #   [lake message] [further argument]
+  local name="$1" want_status="$2" want_text="$3" want_call="$4" path="$5"
+  local lake_status="${6:-0}" lake_message="${7:-stub Comparator result}" extra="${8:-}"
+  local output status log="$tmp/lake-args" build_log="$tmp/lake-build-args"
+  local bwrap_log="$tmp/bwrap-args" event_log="$tmp/events"
+  local args=(--frontier)
+  [ -z "$extra" ] || args+=("$extra")
+  rm -f "$log" "$build_log" "$bwrap_log" "$event_log"
+  set +e
+  output="$(env -u COMPARATOR_BWRAP HOME="$tmp/home" PATH="$path" \
+    COMPARATOR_TEST_LOG="$log" COMPARATOR_TEST_STATUS="$lake_status" \
+    COMPARATOR_TEST_MESSAGE="$lake_message" COMPARATOR_TEST_BUILD_LOG="$build_log" \
+    COMPARATOR_TEST_BWRAP_LOG="$bwrap_log" COMPARATOR_TEST_BWRAP_FAIL_ON="$frontier_bwrap_fail_on" \
+    COMPARATOR_TEST_EVENT_LOG="$event_log" TDA_COMPARATOR_SKIP_SANDBOXED_RUN="$frontier_skip" \
+    /bin/bash "$repo/scripts/check-comparator.sh" "${args[@]}" 2>&1)"
+  status=$?
+  set -e
+  cases=$((cases + 1))
+  if [ "$status" -ne "$want_status" ] || [[ "$output" != *"$want_text"* ]]; then
+    printf 'FAIL [%s]: expected exit %s and text %q; got exit %s: %s\n' \
+      "$name" "$want_status" "$want_text" "$status" "$output" >&2
+    failures=$((failures + 1))
+  fi
+  if [ "$want_call" = yes ]; then
+    if [ ! -s "$log" ] || [ "$(grep -Fxc 'comparator' "$log")" -ne 1 ] \
+      || [ "$(grep -Fxc "$repo/frontier/comparator-statements.json" "$log")" -ne 1 ] \
+      || [ "$(grep -Fxc "cwd=$repo/frontier" "$log")" -ne 1 ] \
+      || grep -Fxq "$repo/comparator.json" "$log" \
+      || grep -Fq -- '--inadvisably-no-sandbox' "$log"; then
+      printf 'FAIL [%s]: expected one sandboxed lake comparator run of the Frontier contract from frontier/; args: ' "$name" >&2
+      cat "$log" >&2 2>/dev/null || true
+      failures=$((failures + 1))
+    fi
+    # The visibility probe, then the build and both audits.
+    if [ "$(grep -c . "$build_log" 2>/dev/null)" -ne 3 ] \
+      || [ "$(sed -n 1p "$build_log")" != "build FrontierComparatorStatements.Challenge FrontierComparatorStatements.Solution cwd=$repo/frontier" ] \
+      || ! sed -n 2p "$build_log" | grep -Eq "^env lean [^ ]*/frontier-Challenge-audit[.]lean cwd=$repo/frontier library=FrontierComparatorStatements[.]Challenge targets=ComparatorStatement[.]TDA[.]Frontier[.]frontier_true, modules=FrontierComparatorStatements[.]Challenge,FrontierComparatorStatements[.]Challenge[.]Basic, markers=0$" \
+      || ! sed -n 3p "$build_log" | grep -Eq "^env lean [^ ]*/frontier-Solution-audit[.]lean cwd=$repo/frontier library=FrontierComparatorStatements[.]Solution targets= modules=FrontierComparatorStatements[.]Solution,FrontierComparatorStatements[.]Solution[.]Basic, markers=0$" \
+      || [ "$(sed -n 1p "$bwrap_log")" != "--unshare-all --ro-bind / / --tmpfs /home --tmpfs /root --tmpfs /run/user --tmpfs /tmp --proc /proc --dev /dev --tmpfs /run --tmpfs /var --ro-bind $repo_real/frontier $repo_real/frontier --die-with-parent --new-session -- /bin/sh -c test -r \"\$1/lakefile.toml\" && test -r \"\$1/lake-manifest.json\" sh $repo_real" ] \
+      || [ "$(sed -n 1p "$event_log" | cut -c1-20)" != "bwrap --unshare-all " ] \
+      || [ "$(grep -n '^lake ' "$event_log" | sed -n 1p)" != "2:lake build FrontierComparatorStatements.Challenge FrontierComparatorStatements.Solution" ]; then
+      printf 'FAIL [%s]: expected the visibility probe, then the build and both audits; lake: ' "$name" >&2
+      cat "$build_log" >&2 2>/dev/null || true
+      printf 'bwrap:\n' >&2
+      cat "$bwrap_log" >&2 2>/dev/null || true
+      failures=$((failures + 1))
+    fi
+  elif [ -e "$log" ] || [ -e "$build_log" ]; then
+    printf 'FAIL [%s]: lake was invoked before the prerequisite/config check failed.\n' "$name" >&2
+    failures=$((failures + 1))
+  fi
+}
+
+run_frontier_case frontier_accepted 0 \
+  'COMPARATOR CONTRACT TIMING — frontier/comparator-statements.json' yes "$all_bin"
+run_frontier_case frontier_rejected 1 'stub Comparator rejection' yes "$all_bin" 1 \
+  'stub Comparator rejection'
+run_frontier_case frontier_cannot_start 2 'stub Comparator cannot start' yes "$all_bin" 2 \
+  'stub Comparator cannot start'
+run_frontier_case frontier_sandbox_bypass_rejected 2 'refusing sandbox bypass' no "$all_bin" \
+  0 'must not run' '--inadvisably-no-sandbox'
+frontier_bwrap_fail_on=lakefile.toml
+run_frontier_case frontier_parent_package_hidden 2 "sudo mount --bind $repo_real /mnt/tda-lib" \
+  no "$all_bin"
+frontier_bwrap_fail_on=""
+mv "$repo/lake-manifest.json" "$tmp/root-lake-manifest.json.saved"
+run_frontier_case frontier_probe_payload_fails 2 "sudo mount --bind $repo_real /mnt/tda-lib" \
+  no "$all_bin"
+mv "$tmp/root-lake-manifest.json.saved" "$repo/lake-manifest.json"
+# scripts/check.sh --frontier runs the same preflight first: with a failing probe it exits 2
+# before any other script it names (every one a logging stub here) runs.
+cases=$((cases + 1))
+dispatch="$tmp/dispatch"
+mkdir -p "$dispatch/scripts/lib"
+for named in $(grep -oE 'scripts/[A-Za-z0-9_./-]+[.]sh' "$ROOT/scripts/check.sh" | sort -u); do
+  mkdir -p "$dispatch/$(dirname "$named")"
+  printf '#!/bin/bash\nprintf "%%s\\n" "%s" >> "$DISPATCH_EVENT_LOG"\n' "$named" > "$dispatch/$named"
+done
+printf '%s\n' '#!/bin/bash' 'printf "%s\n" probe >> "$DISPATCH_EVENT_LOG"' 'exit 2' \
+  > "$dispatch/scripts/lib/frontier-visibility.sh"
+cp "$ROOT/scripts/check.sh" "$dispatch/scripts/check.sh"
+got=0
+out="$(DISPATCH_EVENT_LOG="$tmp/dispatch-events" bash "$dispatch/scripts/check.sh" --frontier 2>&1)" \
+  || got=$?
+if [ "$got" -ne 2 ] || [ "$(cat "$tmp/dispatch-events" 2>/dev/null)" != probe ] \
+  || [ "$(grep -c '^==> ' <<< "$out")" -ne 1 ]; then
+  printf 'FAIL [check_frontier_preflight_first]: want exit 2 after the probe alone, got %s; events: %s; output: %s\n' \
+    "$got" "$(cat "$tmp/dispatch-events" 2>/dev/null)" "$out" >&2
+  failures=$((failures + 1))
+fi
+# The incremental gate's skip applies to the root contracts only.
+frontier_skip=1
+run_frontier_case frontier_skip_variable_ignored 0 \
+  'COMPARATOR CONTRACT TIMING — frontier/comparator-statements.json' yes "$all_bin"
+frontier_skip=""
+
+cp "$repo/frontier/comparator-statements.json" "$tmp/frontier-statements.json.saved"
+rm "$repo/frontier/comparator-statements.json"
+run_frontier_case frontier_missing_contract 2 \
+  'frontier/comparator-statements.json is missing or empty' no "$all_bin"
+jq '.challenge_module = "ComparatorStatements.Challenge"' "$tmp/frontier-statements.json.saved" \
+  > "$repo/frontier/comparator-statements.json"
+run_frontier_case frontier_root_library_rejected 2 \
+  'frontier/comparator-statements.json is malformed' no "$all_bin"
+jq '.theorem_names = ["ComparatorStatement.TDA.Probability.measure_missedCover_le_card_mul"]' \
+  "$tmp/frontier-statements.json.saved" > "$repo/frontier/comparator-statements.json"
+run_frontier_case frontier_root_pin_rejected 2 \
+  'frontier/comparator-statements.json is malformed, has a target that is not pinned' no "$all_bin"
+cp "$tmp/frontier-statements.json.saved" "$repo/frontier/comparator-statements.json"
+
+cp "$repo/frontier/TDAFrontier/Basic.lean" "$tmp/FrontierBasic.lean.saved"
+printf '\nimport FrontierComparatorStatements.Challenge.Basic\n' \
+  >> "$repo/frontier/TDAFrontier/Basic.lean"
+run_frontier_case frontier_production_statement_import_rejected 2 \
+  'must not import FrontierComparatorStatements' no "$all_bin"
+cp "$tmp/FrontierBasic.lean.saved" "$repo/frontier/TDAFrontier/Basic.lean"
+cp "$repo/TDA/Probability/SamplingCoverage.lean" "$tmp/SamplingCoverage.lean.saved"
+printf '\nimport FrontierComparatorStatements.Solution\n' \
+  >> "$repo/TDA/Probability/SamplingCoverage.lean"
+run_frontier_case frontier_root_production_statement_import_rejected 2 \
+  'must not import FrontierComparatorStatements' no "$all_bin"
+cp "$tmp/SamplingCoverage.lean.saved" "$repo/TDA/Probability/SamplingCoverage.lean"
+# Root mode's import boundaries hold unchanged with --frontier: every edge root mode rejects is
+# rejected and every edge it permits is permitted.
+printf '\nimport ComparatorStatements.Solution\n' >> "$repo/frontier/TDAFrontier/Basic.lean"
+run_frontier_case frontier_production_root_statement_import_rejected 2 \
+  'production, Frontier and auxiliary modules must not import ComparatorStatements' no "$all_bin"
+cp "$tmp/FrontierBasic.lean.saved" "$repo/frontier/TDAFrontier/Basic.lean"
+printf '\nimport ComparatorChallenge\n' >> "$repo/TDA/Probability/SamplingCoverage.lean"
+run_frontier_case frontier_root_production_challenge_import_rejected 2 \
+  'project production and auxiliary modules must not import ComparatorChallenge' no "$all_bin"
+cp "$tmp/SamplingCoverage.lean.saved" "$repo/TDA/Probability/SamplingCoverage.lean"
+# Frontier Challenge -> TDAFrontier.Basic (its fixture import) -> auxiliary module ->
+# ComparatorStatements.Solution.
+printf '\nimport AuxBridge\n' >> "$repo/frontier/TDAFrontier/Basic.lean"
+printf 'import ComparatorStatements.Solution\n' > "$repo/AuxBridge.lean"
+run_frontier_case frontier_auxiliary_bridge_rejected 2 \
+  "production, Frontier and auxiliary modules must not import ComparatorStatements: $repo/AuxBridge.lean imports ComparatorStatements.Solution" \
+  no "$all_bin"
+rm "$repo/AuxBridge.lean"
+cp "$tmp/FrontierBasic.lean.saved" "$repo/frontier/TDAFrontier/Basic.lean"
+# A helper inside the ComparatorStatements directory but outside both subtrees is outside the
+# library's statement sides, as in root mode.
+printf 'import ComparatorStatements.Solution\n' > "$repo/ComparatorStatements/AuxBridge.lean"
+run_frontier_case frontier_statement_directory_helper_rejected 2 \
+  "production, Frontier and auxiliary modules must not import ComparatorStatements: $repo/ComparatorStatements/AuxBridge.lean imports ComparatorStatements.Solution" \
+  no "$all_bin"
+rm "$repo/ComparatorStatements/AuxBridge.lean"
+# ComparatorChallenge may import a dependency module that has no project source, as in root mode.
+cp "$repo/ComparatorChallenge/Reference.lean" "$tmp/ReferenceDependency.lean.saved"
+printf '\nimport ComparatorStatements.Toolkit\n' >> "$repo/ComparatorChallenge/Reference.lean"
+run_frontier_case frontier_reference_dependency_import_accepted 0 \
+  'COMPARATOR CONTRACT TIMING — frontier/comparator-statements.json' yes "$all_bin"
+cp "$tmp/ReferenceDependency.lean.saved" "$repo/ComparatorChallenge/Reference.lean"
+frontier_challenge="$repo/frontier/FrontierComparatorStatements/Challenge/Basic.lean"
+cp "$frontier_challenge" "$tmp/FrontierChallenge.lean.saved"
+printf '\nimport FrontierComparatorStatements.Solution.Basic\n' >> "$frontier_challenge"
+run_frontier_case frontier_statement_subtrees_import_rejected 2 \
+  'FrontierComparatorStatements subtrees must not import each other' no "$all_bin"
+cp "$tmp/FrontierChallenge.lean.saved" "$frontier_challenge"
+printf '\nimport ComparatorStatements.Challenge.Reference\n' >> "$frontier_challenge"
+run_frontier_case frontier_statement_root_statement_import_rejected 2 \
+  'production, Frontier and auxiliary modules must not import ComparatorStatements' no "$all_bin"
+cp "$tmp/FrontierChallenge.lean.saved" "$frontier_challenge"
+# The Frontier statement library may import, among project sources, only its own subtree and the
+# production TDA and TDAFrontier sources.
+mkdir -p "$repo/frontier/Helper"
+printf 'theorem helper_true : True := trivial\n' > "$repo/frontier/Helper/Basic.lean"
+printf '\nimport Helper.Basic\n' >> "$frontier_challenge"
+run_frontier_case frontier_statement_local_helper_rejected 2 \
+  'may import only its own subtree and production TDA and TDAFrontier modules' no "$all_bin"
+rm -r "$repo/frontier/Helper"
+cp "$tmp/FrontierChallenge.lean.saved" "$frontier_challenge"
+
+cp "$repo/frontier/lakefile.toml" "$tmp/frontier-lakefile.toml.saved"
+sed -i '1i srcDir = "src"' "$repo/frontier/lakefile.toml"
+run_frontier_case frontier_srcdir_rejected 2 'frontier/lakefile.toml configures a srcDir' no \
+  "$all_bin"
+cp "$tmp/frontier-lakefile.toml.saved" "$repo/frontier/lakefile.toml"
+run_frontier_case frontier_restored_accepted 0 'stub Comparator result' yes "$all_bin"
 
 if [ "$failures" -eq 0 ]; then
   printf 'Comparator wrapper stub self-test OK (%s cases; semantic Comparator checks not run).\n' "$cases"

@@ -11,11 +11,13 @@ and renders them as Lean definitions that are placed in front of that body.
     comparator-coverage.py same --package root|frontier [--repo DIR] --snapshot FILE
     comparator-coverage.py verify-ok FILE --snapshot FILE
 
-Inputs, relative to the repository root DIR (default: this checkout):
+Inputs, relative to the repository root DIR (default: this checkout), in the order headline
+list, exemptions, contracts:
 
-  package   headline list          exemptions                                   contract
-  root      docs/api.md            scripts/comparator/exemptions.json           comparator.json
-  frontier  frontier/README.md     frontier/scripts/comparator/exemptions.json  (none)
+  root      docs/api.md, scripts/comparator/exemptions.json,
+            comparator.json and comparator-statements.json
+  frontier  frontier/README.md, frontier/scripts/comparator/exemptions.json,
+            frontier/comparator-statements.json
 
 The headline list is the lines between the marker lines BEGIN and END of the list document.
 Each marker occurs exactly once in the file, as a whole line, BEGIN first. Every line between
@@ -26,13 +28,16 @@ input error. Whether the block renders is not checked: the gate checks exactly t
 
 The exemption file is a JSON array of objects with exactly the keys `name`, `reason` (one of
 REASONS), `detail` (non-empty) and `issue` (a positive integer), one per name. `no-runner` is
-a reason only in the Frontier package. `not-yet-authored` is the backlog.
+a reason only in a package that has no Comparator run; every package has one. `not-yet-authored`
+is the backlog.
 
 The root contract is valid only if `scripts/check-comparator.sh` would accept its shape: the
 same five keys, the same fixed modules and axiom list, no definition holes, and non-empty,
 duplicate-free theorem names that are all pinned in `scripts/print_axioms/*.lean`. Its theorem
-names are the targets. The Frontier package has no Comparator run, so a `frontier/comparator.json`
-is an input error and nothing is covered there.
+names are the targets. A statement-only contract has the same keys, the package's own fixed
+modules, and theorem names `ComparatorStatement.<name>` whose `<name>` is pinned in the package's
+`scripts/print_axioms/*.lean`. The Frontier package has only a statement-only contract, so a
+`frontier/comparator.json` is an input error.
 
 Every problem is reported in the rendered `inputErrors`; the Lean step prints each as
 `COMPARATOR COVERAGE INPUT ERROR: <message>` and fails. `--out-json` writes the same data as
@@ -65,6 +70,7 @@ PACKAGES = {
         "exemptions": "scripts/comparator/exemptions.json",
         "contract": "comparator.json",
         "statement_contract": "comparator-statements.json",
+        "statement_library": "ComparatorStatements",
         "pins": "scripts/print_axioms",
         "module_prefix": "TDA",
     },
@@ -72,8 +78,10 @@ PACKAGES = {
         "list": "frontier/README.md",
         "exemptions": "frontier/scripts/comparator/exemptions.json",
         "no_contract": "frontier/comparator.json",
+        "statement_contract": "frontier/comparator-statements.json",
+        "statement_library": "FrontierComparatorStatements",
+        "pins": "frontier/scripts/print_axioms",
         "module_prefix": "TDAFrontier",
-        "no_runner": True,
     },
 }
 # The fields scripts/check-comparator.sh requires of comparator.json, apart from theorem_names.
@@ -85,12 +93,18 @@ CONTRACT_FIXED = {
     "definition_names": [],
     "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
 }
-STATEMENT_CONTRACT_FIXED = {
-    "challenge_module": "ComparatorStatements.Challenge",
-    "solution_module": "ComparatorStatements.Solution",
-    "definition_names": [],
-    "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
-}
+
+
+def statement_contract_fixed(library: str) -> dict:
+    """The fields scripts/check-comparator.sh requires of a statement-only contract."""
+    return {
+        "challenge_module": f"{library}.Challenge",
+        "solution_module": f"{library}.Solution",
+        "definition_names": [],
+        "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    }
+
+
 STATEMENT_PREFIX = "ComparatorStatement."
 # The pin extraction of scripts/check-comparator.sh (its `sed -nE` over the pin files, where
 # [[:space:]] is the C-locale whitespace class).
@@ -263,12 +277,13 @@ def parse_contract(path: str, data: bytes, pins: set[bytes]) -> list[str]:
     return names
 
 
-def parse_statement_contract(path: str, data: bytes, pins: set[bytes]) -> list[tuple[str, str]]:
+def parse_statement_contract(path: str, data: bytes, pins: set[bytes],
+                             library: str) -> list[tuple[str, str]]:
     """Return (alias, production-name) pairs accepted by the statement-only contract."""
     contract = strict_json(path, data)
     if not isinstance(contract, dict) or sorted(contract) != CONTRACT_KEYS:
         raise InputError(f"{path}: the keys must be exactly {', '.join(CONTRACT_KEYS)}")
-    for key, value in STATEMENT_CONTRACT_FIXED.items():
+    for key, value in statement_contract_fixed(library).items():
         if contract[key] != value:
             raise InputError(f"{path}: {key} must be {json.dumps(value)}")
     aliases = contract["theorem_names"]
@@ -326,25 +341,24 @@ def snapshot(package: str, repo: Path, partial: bool) -> dict:
             targets = parse_contract(spec["contract"], read(repo, spec["contract"]),
                                      pinned_names(repo / spec["pins"]))
         elif (repo / spec["no_contract"]).exists() or (repo / spec["no_contract"]).is_symlink():
-            raise InputError(f"{spec['no_contract']}: this package has no Comparator run, so it "
-                             "has no contract")
+            raise InputError(f"{spec['no_contract']}: this package has only a statement-only "
+                             "Comparator contract")
     except Exception as error:
         failed(spec.get("contract", spec.get("no_contract")), error)
-    if package == "root":
-        try:
-            statement_targets = parse_statement_contract(
-                spec["statement_contract"], read(repo, spec["statement_contract"]),
-                pinned_names(repo / spec["pins"]),
-            )
-            production_names = [production for _, production in statement_targets]
-            if len(set(production_names)) != len(production_names):
-                raise InputError(f"{spec['statement_contract']}: a production result is targeted twice")
-            overlap = set(targets) & set(production_names)
-            if overlap:
-                name = sorted(overlap)[0]
-                raise InputError(f"{name} is targeted in both Comparator forms")
-        except Exception as error:
-            failed(spec["statement_contract"], error)
+    try:
+        statement_targets = parse_statement_contract(
+            spec["statement_contract"], read(repo, spec["statement_contract"]),
+            pinned_names(repo / spec["pins"]), spec["statement_library"],
+        )
+        production_names = [production for _, production in statement_targets]
+        if len(set(production_names)) != len(production_names):
+            raise InputError(f"{spec['statement_contract']}: a production result is targeted twice")
+        overlap = set(targets) & set(production_names)
+        if overlap:
+            name = sorted(overlap)[0]
+            raise InputError(f"{name} is targeted in both Comparator forms")
+    except Exception as error:
+        failed(spec["statement_contract"], error)
     return {
         "package": package,
         "list": spec["list"],

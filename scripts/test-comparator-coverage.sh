@@ -243,5 +243,124 @@ no_names='s/^def headlines : Array String := .*/def headlines : Array String := 
 run_case empty_snapshot fail --edit "$no_names" \
   'COMPARATOR COVERAGE INPUT ERROR: docs/api.md: the headline list is empty'
 
+# The Frontier package: a fixture TDAFrontier module under frontier/, whose statement-only
+# contract covers one headline, as `scripts/check-axiom-coverage.sh --frontier` runs it.
+fr="$tmp/frontier"
+mkdir -p "$fr/TDAFrontier" "$fr/scripts/print_axioms" "$fr/scripts/comparator" \
+  "$fr/FrontierComparatorStatements/Challenge"
+printf '%s\n' 'import TDAFrontier.CoverageFixture' > "$fr/TDAFrontier.lean"
+cat > "$fr/TDAFrontier/CoverageFixture.lean" <<'LEAN'
+import TDA.CoverageFixture
+namespace TDA.FrontierFixture
+theorem reached : TDA.CoverageFixture.notTheorem = 2 := rfl
+theorem pending : (2 : Nat) = 2 := rfl
+end TDA.FrontierFixture
+LEAN
+cat > "$fr/FrontierComparatorStatements/Challenge/Fixture.lean" <<'LEAN'
+import TDAFrontier.CoverageFixture
+namespace ComparatorStatement.TDA.FrontierFixture
+theorem reached : TDA.CoverageFixture.notTheorem = 2 := by sorry
+end ComparatorStatement.TDA.FrontierFixture
+LEAN
+printf 'import FrontierComparatorStatements.Challenge.Fixture\n' \
+  > "$fr/FrontierComparatorStatements/Challenge.lean"
+printf '%s\n' 'import TDAFrontier' '#print axioms TDA.FrontierFixture.reached' \
+  '#print axioms TDA.FrontierFixture.pending' > "$fr/scripts/print_axioms/Fixture.lean"
+printf '%s\n' '{"challenge_module": "FrontierComparatorStatements.Challenge",' \
+  '"solution_module": "FrontierComparatorStatements.Solution",' \
+  '"definition_names": [], "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],' \
+  '"theorem_names": ["ComparatorStatement.TDA.FrontierFixture.reached"]}' \
+  > "$fr/comparator-statements.json"
+frontier_lean() {
+  (cd "$fr" && LEAN_PATH="$fr:$tmp${base_lean_path:+:$base_lean_path}" \
+    "$ROOT/scripts/lean.sh" lean "$@")
+}
+if ! frontier_lean -o TDAFrontier/CoverageFixture.olean TDAFrontier/CoverageFixture.lean \
+     > "$tmp/compile.log" 2>&1 || \
+   ! frontier_lean -o TDAFrontier.olean TDAFrontier.lean >> "$tmp/compile.log" 2>&1 || \
+   ! frontier_lean -o FrontierComparatorStatements/Challenge/Fixture.olean \
+     FrontierComparatorStatements/Challenge/Fixture.lean >> "$tmp/compile.log" 2>&1 || \
+   ! frontier_lean -o FrontierComparatorStatements/Challenge.olean \
+     FrontierComparatorStatements/Challenge.lean >> "$tmp/compile.log" 2>&1; then
+  cat "$tmp/compile.log" >&2
+  echo 'FAIL: Frontier fixture did not compile' >&2
+  exit 1
+fi
+frontier_list() {  # frontier_list <name>...: frontier/README.md naming the arguments
+  { printf '%s\n' '# Fixture' '' '<!-- headline-results:begin -->'
+    for n in "$@"; do printf -- '- `TDA.FrontierFixture.%s`\n' "$n"; done
+    printf '%s\n' '<!-- headline-results:end -->'
+  } > "$fr/README.md"
+}
+frontier_exemptions() {  # frontier_exemptions <name>...: not-yet-authored exemptions
+  local first=1 n
+  { printf '['
+    for n in "$@"; do
+      [ "$first" = 1 ] || printf ','
+      first=0
+      printf '{"name": "TDA.FrontierFixture.%s", "reason": "not-yet-authored", ' "$n"
+      printf '"detail": "fixture", "issue": 1}'
+    done
+    printf ']\n'; } > "$fr/scripts/comparator/exemptions.json"
+}
+# run_frontier_case <name> <pass|fail> <line>...: as run_case, for the Frontier package.
+run_frontier_case() {
+  local name="$1" expected="$2" status=0
+  shift 2
+  python3 -I -B "$ROOT/scripts/lib/comparator-coverage.py" step --package frontier \
+    --repo "$tmp" --out-lean "$tmp/step.lean"
+  awk '{ if ($0 == "import TDA") print "import TDAFrontier\nimport FrontierComparatorStatements.Challenge"; else print }' \
+    "$ROOT/scripts/check_axiom_coverage.lean" > "$fr/scripts/check.lean"
+  cat "$tmp/step.lean" >> "$fr/scripts/check.lean"
+  TDA_COVERAGE_LIBRARY=TDAFrontier frontier_lean -DwarningAsError=true scripts/check.lean \
+    > "$tmp/check.log" 2>&1 || status=$?
+  rm "$fr/scripts/check.lean"
+  grep -E "^($coverage_lines)|^  [a-z]" "$tmp/check.log" > "$tmp/got" || true
+  if [ "$#" -gt 0 ]; then printf '%s\n' "$@"; fi > "$tmp/want"
+  if { [ "$expected" = pass ] && [ "$status" -ne 0 ]; } || \
+     { [ "$expected" = fail ] && [ "$status" -eq 0 ]; } || ! cmp -s "$tmp/want" "$tmp/got"; then
+    cat "$tmp/check.log"
+    echo "FAIL [frontier_$name]: expected $expected, got exit $status; coverage lines differ:"
+    diff "$tmp/want" "$tmp/got" || true
+    fail=1
+    return
+  fi
+  echo "PASS [frontier_$name]"
+}
+frontier_list reached pending
+frontier_exemptions pending
+run_frontier_case accepted pass 'COMPARATOR COVERAGE BACKLOG — 1 not-yet-authored' \
+  'COMPARATOR COVERAGE OK — 2 headline: 0 reference, 1 statement-only, 1 exempt'
+# Seeded: a Frontier headline that is neither a target nor exempt.
+frontier_exemptions
+run_frontier_case uncovered fail 'UNCOVERED: TDA.FrontierFixture.pending'
+# Seeded: a statement-only target that is not a listed Frontier headline.
+frontier_list pending
+frontier_exemptions pending
+run_frontier_case statement_unlisted fail \
+  'UNLISTED STATEMENT-ONLY TARGET: ComparatorStatement.TDA.FrontierFixture.reached'
+# Seeded: a Frontier alias whose statement is not the production statement.
+frontier_list reached pending
+frontier_exemptions pending
+frontier_alias="$fr/FrontierComparatorStatements/Challenge/Fixture.lean"
+sed -i 's/theorem reached : TDA.CoverageFixture.notTheorem = 2 := by sorry/theorem reached : True := by sorry/' \
+  "$frontier_alias"
+frontier_compile_alias() {
+  frontier_lean -o FrontierComparatorStatements/Challenge/Fixture.olean \
+    FrontierComparatorStatements/Challenge/Fixture.lean > "$tmp/compile.log" 2>&1 &&
+  frontier_lean -o FrontierComparatorStatements/Challenge.olean \
+    FrontierComparatorStatements/Challenge.lean >> "$tmp/compile.log" 2>&1 || {
+    cat "$tmp/compile.log" >&2
+    echo 'FAIL: Frontier alias fixture did not compile' >&2
+    exit 1
+  }
+}
+frontier_compile_alias
+run_frontier_case statement_type_mismatch fail \
+  'STATEMENT TYPE MISMATCH: ComparatorStatement.TDA.FrontierFixture.reached does not have the type of TDA.FrontierFixture.reached'
+sed -i 's/theorem reached : True := by sorry/theorem reached : TDA.CoverageFixture.notTheorem = 2 := by sorry/' \
+  "$frontier_alias"
+frontier_compile_alias
+
 if [ "$fail" -ne 0 ]; then exit 1; fi
 echo 'Comparator coverage self-test OK'

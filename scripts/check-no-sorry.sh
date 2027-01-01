@@ -37,10 +37,14 @@ cd "$ROOT"
 # proof experiments and is never a source.
 list="$(mktemp)"
 trap 'rm -f "$list"' EXIT
-find . \( -name '.git' -o -name '.lake' -o -path './ComparatorChallenge' -o -path './ComparatorStatements/Challenge' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
+find . \( -name '.git' -o -name '.lake' -o -path './ComparatorChallenge' -o -path './ComparatorStatements/Challenge' -o -path './frontier/FrontierComparatorStatements/Challenge' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
      -o -type f -name '*.lean' -print0 > "$list"
 
 if [ ! -s "$list" ]; then
+  # The pruned Frontier challenge subtree may be the only Lean source; its guard still runs.
+  if [ -e frontier/comparator-statements.json ] || [ -e frontier/FrontierComparatorStatements/Challenge ]; then
+    python3 -I -B scripts/lib/check-comparator-sorry.py --frontier-challenge "$ROOT" > /dev/null
+  fi
   echo "OK: no Lean sources to scan."
   exit 0
 fi
@@ -61,4 +65,5 @@ if [ -n "$violations" ]; then
   exit 1
 fi
 python3 -I -B scripts/lib/check-comparator-sorry.py
+python3 -I -B scripts/lib/check-comparator-sorry.py --frontier-challenge "$ROOT" > /dev/null
 echo "OK ($mode): no disallowed 'sorry'/'admit'/'sorryAx' in Lean sources."

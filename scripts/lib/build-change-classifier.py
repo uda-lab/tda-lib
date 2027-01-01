@@ -40,7 +40,16 @@ PROJECT_SOURCE_ROOTS = (
     b"ComparatorStatements/Solution.lean",
     b"frontier/TDAFrontier.lean",
 )
-FRONTIER_SOURCE_DIRS = (b"frontier/TDAFrontier/",)
+# The Frontier statement-only library is checked by the Frontier job only.
+FRONTIER_STATEMENT_DIRS = (
+    b"frontier/FrontierComparatorStatements/Challenge/",
+    b"frontier/FrontierComparatorStatements/Solution/",
+)
+FRONTIER_STATEMENT_ROOTS = (
+    b"frontier/FrontierComparatorStatements/Challenge.lean",
+    b"frontier/FrontierComparatorStatements/Solution.lean",
+)
+FRONTIER_SOURCE_DIRS = (b"frontier/TDAFrontier/", *FRONTIER_STATEMENT_DIRS)
 
 
 def is_build_relevant(path: bytes) -> bool:
@@ -68,6 +77,7 @@ FRONTIER_GATE_SCRIPTS = (
     b"scripts/check-transient-artifacts.sh", b"scripts/check-conflict-markers.sh",
     b"scripts/check-no-bare-mathlib-import.sh", b"scripts/check-root-aggregator.sh",
     b"scripts/check-mathlib-cache.sh",
+    b"scripts/check-comparator.sh", b"scripts/check-comparator-closure.sh",
     b"scripts/check_axiom_coverage.lean",
     b"scripts/lean-code-scan.awk", b"scripts/check-axioms.sh", b"scripts/check-axiom-coverage.sh",
     b"scripts/lean.sh", b"scripts/lib/build-lock.sh", b"scripts/lib/build-resources.py",
@@ -76,7 +86,10 @@ FRONTIER_GATE_SCRIPTS = (
     b"scripts/lib/build-change-classifier.py",
     b"scripts/lib/comparator-coverage.py",
     b"scripts/lib/comparator-coverage-body.lean",
+    b"scripts/lib/comparator-closure-record.py",
+    b"scripts/lib/comparator-closure-record-body.lean",
     b"scripts/lib/check-comparator-sorry.py",
+    b"scripts/lib/frontier-visibility.sh",
     b"scripts/lib/write-sorry-markers.sh",
 )
 
@@ -91,9 +104,11 @@ def is_frontier_relevant(path: bytes) -> bool:
         b"frontier/lean-toolchain", b"frontier/lakefile.toml", b"frontier/lake-manifest.json",
         b"scripts/lib/build-change-classifier.py", b".github/workflows/ci.yml",
         b"comparator.json",
-        # Inputs of the Comparator coverage step.
+        # Inputs of the Comparator coverage, agreement and closure steps.
         b"frontier/README.md", b"frontier/comparator.json",
+        b"frontier/comparator-statements.json",
         b"frontier/scripts/comparator/exemptions.json",
+        b"frontier/scripts/comparator/closure-record.tsv",
     )
 
 
@@ -110,10 +125,16 @@ def main() -> int:
     if mode == ["--source-roots"]:
         write_nul_records(PROJECT_SOURCE_ROOTS)
         return 0
+    if mode == ["--frontier-source-dirs"]:
+        write_nul_records(FRONTIER_STATEMENT_DIRS)
+        return 0
+    if mode == ["--frontier-source-roots"]:
+        write_nul_records(FRONTIER_STATEMENT_ROOTS)
+        return 0
     if mode not in ([], ["--untracked"], ["--frontier"]):
         print(
             "usage: build-change-classifier.py [--untracked|--frontier|--source-dirs|"
-            "--source-roots]",
+            "--source-roots|--frontier-source-dirs|--frontier-source-roots]",
             file=sys.stderr,
         )
         return 2

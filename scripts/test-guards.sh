@@ -1014,6 +1014,215 @@ namespace ComparatorStatement.TDA.Fixture
 theorem target : True := by sorry
 end ComparatorStatement.TDA.Fixture
 EOF
+# The Frontier package's statement-only library obeys the same rules under frontier/
+# (`check-comparator-sorry.py --frontier <root>`); like `ComparatorStatements/Challenge`, its
+# challenge subtree is pruned from the textual scan and checked by that guard in both modes.
+frontier_statement_sorry_guard_case() {
+  # frontier_statement_sorry_guard_case <name> <want> <required output> [solution source]
+  local name="$1" want="$2" expected="$3" solution_source="${4:-}" \
+    d="$tmp/frontier-statement-sorry-$1" got mode out textual_want textual_expected
+  local lib="$d/frontier/FrontierComparatorStatements"
+  cscases=$((cscases + 1))
+  mkdir -p "$d/scripts/lib" "$lib/Challenge" "$lib/Solution"
+  cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
+  cp scripts/lib/check-comparator-sorry.py "$d/scripts/lib/"
+  printf '%s\n' '{"challenge_module":"FrontierComparatorStatements.Challenge",' \
+    '"solution_module":"FrontierComparatorStatements.Solution",' \
+    '"theorem_names":["ComparatorStatement.TDA.Fixture.target"],' \
+    '"definition_names":[],"permitted_axioms":["propext","Classical.choice","Quot.sound"]}' \
+    > "$d/frontier/comparator-statements.json"
+  printf 'import FrontierComparatorStatements.Challenge.Target\n' > "$lib/Challenge.lean"
+  printf 'import FrontierComparatorStatements.Solution.Target\n' > "$lib/Solution.lean"
+  cat > "$lib/Challenge/Target.lean"
+  printf '%s\n' 'namespace ComparatorStatement.TDA.Fixture' \
+    'theorem target : True := by trivial' 'end ComparatorStatement.TDA.Fixture' \
+    > "$lib/Solution/Target.lean"
+  if [ -n "$solution_source" ]; then
+    printf '%s\n' "$solution_source" > "$lib/Solution/Other.lean"
+  fi
+  csn=$((csn + 1))
+  got=0
+  out="$(cd "$d" && python3 -I -B scripts/lib/check-comparator-sorry.py --frontier . 2>&1)" || got=$?
+  if [ "$got" -ne "$want" ] || [[ "$out" != *"$expected"* ]]; then
+    echo "FAIL [frontier-statement-sorry:$name]: want exit $want and '$expected', got $got: $out"
+    csfail=1
+  fi
+  # The textual scan reports the Frontier solution itself and the challenge through the guard,
+  # whose success line it does not print.
+  if [ -n "$solution_source" ]; then
+    textual_want=1
+    textual_expected="./frontier/FrontierComparatorStatements/Solution/Other.lean:1:"
+  elif [ "$want" -eq 0 ]; then
+    textual_want=0
+    textual_expected="no disallowed 'sorry'/'admit'/'sorryAx' in Lean sources."
+  else
+    textual_want="$want"
+    textual_expected="$expected"
+  fi
+  for mode in default --stable; do
+    csn=$((csn + 1))
+    got=0
+    if [ "$mode" = default ]; then
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh 2>&1)" || got=$?
+    else
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh --stable 2>&1)" || got=$?
+    fi
+    if [ "$got" -ne "$textual_want" ] || [[ "$out" != *"$textual_expected"* ]] \
+      || [[ "$out" == *"FrontierComparatorStatements sorry guard passed"* ]]; then
+      echo "FAIL [frontier-statement-sorry:$name:textual:$mode]: want exit $textual_want and '$textual_expected', got $got: $out"
+      csfail=1
+    fi
+  done
+}
+frontier_statement_sorry_guard_case whole_proof 0 \
+  'OK: FrontierComparatorStatements sorry guard passed.' <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := by sorry
+end ComparatorStatement.TDA.Fixture
+EOF
+frontier_statement_sorry_guard_case target_without_sorry 1 \
+  'FrontierComparatorStatements target ComparatorStatement.TDA.Fixture.target must use sorry as its whole proof' <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := by trivial
+end ComparatorStatement.TDA.Fixture
+EOF
+frontier_statement_sorry_guard_case non_target_declaration 1 \
+  'only target theorems may be declared in FrontierComparatorStatements.Challenge' <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := by sorry
+theorem helper : True := by trivial
+end ComparatorStatement.TDA.Fixture
+EOF
+frontier_statement_sorry_guard_case set_option_command 1 \
+  'command set_option is forbidden in FrontierComparatorStatements.Challenge' <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+set_option debug.proofAsSorry true
+theorem target : True := by sorry
+end ComparatorStatement.TDA.Fixture
+EOF
+frontier_statement_sorry_guard_case non_target_sorry 1 \
+  'sorry is not the whole proof of a contract target theorem' <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := by sorry
+theorem other : True := by sorry
+end ComparatorStatement.TDA.Fixture
+EOF
+frontier_statement_sorry_guard_case marked_non_target_sorry 1 \
+  'sorry is not the whole proof of a contract target theorem' <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := by sorry
+theorem other : True := by sorry -- ALLOW_SORRY: #1931 fixture
+end ComparatorStatement.TDA.Fixture
+EOF
+frontier_statement_sorry_guard_case solution_sorry 1 \
+  'frontier/FrontierComparatorStatements/Solution/Other.lean:1: sorry/admit/sorryAx is forbidden in FrontierComparatorStatements.Solution' \
+  'namespace Other; theorem helper : True := by sorry; end Other' <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := by sorry
+end ComparatorStatement.TDA.Fixture
+EOF
+# The shared textual scan checks only the Frontier challenge; the Frontier Solution policy belongs
+# to scripts/check-comparator.sh --frontier. A marked staging hole in a Frontier Solution helper,
+# or a missing Solution root, leaves the default scan's outcome as it was without the library.
+frontier_root_scan_case() {
+  # frontier_root_scan_case <name> <want default> <want stable> <required default output>
+  local name="$1" want_default="$2" want_stable="$3" expected="$4" \
+    d="$tmp/frontier-root-scan-$1" got mode out want
+  local lib="$d/frontier/FrontierComparatorStatements"
+  cscases=$((cscases + 1))
+  mkdir -p "$d/scripts/lib" "$lib/Challenge" "$lib/Solution"
+  cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
+  cp scripts/lib/check-comparator-sorry.py "$d/scripts/lib/"
+  printf '%s\n' '{"challenge_module":"FrontierComparatorStatements.Challenge",' \
+    '"solution_module":"FrontierComparatorStatements.Solution",' \
+    '"theorem_names":["ComparatorStatement.TDA.Fixture.target"],' \
+    '"definition_names":[],"permitted_axioms":["propext","Classical.choice","Quot.sound"]}' \
+    > "$d/frontier/comparator-statements.json"
+  printf 'import FrontierComparatorStatements.Challenge.Target\n' > "$lib/Challenge.lean"
+  printf '%s\n' 'namespace ComparatorStatement.TDA.Fixture' 'theorem target : True := by sorry' \
+    'end ComparatorStatement.TDA.Fixture' > "$lib/Challenge/Target.lean"
+  case "$name" in
+    solution_marked_helper)
+      printf 'import FrontierComparatorStatements.Solution.Target\n' > "$lib/Solution.lean"
+      printf '%s\n' 'namespace Other' \
+        'theorem helper : True := by sorry -- ALLOW_SORRY: #1931 staging fixture' 'end Other' \
+        > "$lib/Solution/Target.lean" ;;
+    solution_root_missing)
+      printf '%s\n' 'namespace Other' 'theorem helper : True := trivial' 'end Other' \
+        > "$lib/Solution/Target.lean" ;;
+  esac
+  for mode in default --stable; do
+    csn=$((csn + 1))
+    got=0
+    if [ "$mode" = default ]; then
+      want="$want_default"
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh 2>&1)" || got=$?
+    else
+      want="$want_stable"
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh --stable 2>&1)" || got=$?
+    fi
+    if [ "$got" -ne "$want" ] || { [ "$mode" = default ] && [[ "$out" != *"$expected"* ]]; }; then
+      echo "FAIL [frontier-root-scan:$name:$mode]: want exit $want, got $got: $out"
+      csfail=1
+    fi
+  done
+}
+frontier_root_scan_case solution_marked_helper 0 1 \
+  "OK (sorry): no disallowed 'sorry'/'admit'/'sorryAx' in Lean sources."
+frontier_root_scan_case solution_root_missing 0 0 \
+  "OK (sorry): no disallowed 'sorry'/'admit'/'sorryAx' in Lean sources."
+# A tree with no Lean source and no Frontier challenge inputs prints the baseline line without
+# needing python3.
+d="$tmp/frontier-source-free"
+mkdir -p "$d/scripts" "$d/bin"
+cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
+for tool in bash dirname find mktemp rm; do ln -s "$(command -v "$tool")" "$d/bin/$tool"; done
+cscases=$((cscases + 1))
+for mode in default --stable; do
+  csn=$((csn + 1))
+  got=0
+  if [ "$mode" = default ]; then
+    out="$(cd "$d" && PATH="$d/bin" bash scripts/check-no-sorry.sh 2>&1)" || got=$?
+  else
+    out="$(cd "$d" && PATH="$d/bin" bash scripts/check-no-sorry.sh --stable 2>&1)" || got=$?
+  fi
+  if [ "$got" -ne 0 ] || [ "$out" != "OK: no Lean sources to scan." ]; then
+    echo "FAIL [frontier-source-free:$mode]: want exit 0 and the baseline line, got $got: $out"
+    csfail=1
+  fi
+done
+# A source-only tree whose sole Lean file is an unlisted, unmarked hole in the Frontier challenge
+# fails closed in both modes, with or without the contract (the challenge root is missing).
+for contract in absent present; do
+  d="$tmp/frontier-challenge-only-$contract"
+  mkdir -p "$d/scripts/lib" "$d/frontier/FrontierComparatorStatements/Challenge"
+  cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
+  cp scripts/lib/check-comparator-sorry.py "$d/scripts/lib/"
+  printf '%s\n' 'theorem hole : True := by sorry' \
+    > "$d/frontier/FrontierComparatorStatements/Challenge/Hole.lean"
+  if [ "$contract" = present ]; then
+    printf '%s\n' '{"challenge_module":"FrontierComparatorStatements.Challenge",' \
+      '"solution_module":"FrontierComparatorStatements.Solution",' \
+      '"theorem_names":["ComparatorStatement.TDA.Fixture.target"],' \
+      '"definition_names":[],"permitted_axioms":["propext","Classical.choice","Quot.sound"]}' \
+      > "$d/frontier/comparator-statements.json"
+  fi
+  want=2 expected='FrontierComparatorStatements sorry guard inputs are missing'
+  cscases=$((cscases + 1))
+  for mode in default --stable; do
+    csn=$((csn + 1))
+    got=0
+    if [ "$mode" = default ]; then
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh 2>&1)" || got=$?
+    else
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh --stable 2>&1)" || got=$?
+    fi
+    if [ "$got" -ne "$want" ] || [[ "$out" != *"$expected"* ]] || [[ "$out" == *OK* ]]; then
+      echo "FAIL [frontier-challenge-only:$contract:$mode]: want exit $want, got $got: $out"
+      csfail=1
+    fi
+  done
+done
 if [ "$csfail" -eq 0 ]; then
   echo "Comparator sorry guard self-test OK ($csn mode checks across $cscases fixtures)"
 else
@@ -2302,7 +2511,8 @@ echo "Python bytecode cache guard OK"
 
 # #1905/#1973: comments are ignored; balanced-brace regions in ordinary strings are scanned.
 include_str_case() {
-  local name="$1" want="$2" source_path="${3:-TDA/Fixture.lean}" \
+  # include_str_case <name> <want> [source path] [--frontier]
+  local name="$1" want="$2" source_path="${3:-TDA/Fixture.lean}" mode="${4:-}" \
     fixture="$tmp/include-str-$1" got output expected
   mkdir -p "$fixture/TDA" "$fixture/Bench" "$fixture/ComparatorChallenge" \
     "$fixture/ComparatorStatements/Challenge" "$fixture/ComparatorStatements/Solution" \
@@ -2315,10 +2525,17 @@ include_str_case() {
   : > "$fixture/ComparatorStatements/Challenge.lean"
   : > "$fixture/ComparatorStatements/Solution.lean"
   : > "$fixture/frontier/TDAFrontier.lean"
+  # Only the Frontier mode requires the Frontier statement library.
+  if [ "$mode" = --frontier ]; then
+    mkdir -p "$fixture/frontier/FrontierComparatorStatements/Challenge" \
+      "$fixture/frontier/FrontierComparatorStatements/Solution"
+    : >> "$fixture/frontier/FrontierComparatorStatements/Challenge.lean"
+    : >> "$fixture/frontier/FrontierComparatorStatements/Solution.lean"
+  fi
   cp scripts/check-no-include-str.sh scripts/lean-code-scan.awk "$fixture/scripts/"
   cp scripts/lib/build-change-classifier.py "$fixture/scripts/lib/"
   cat > "$fixture/$source_path"
-  if output="$(cd "$fixture" && bash scripts/check-no-include-str.sh 2>&1)"; then
+  if output="$(cd "$fixture" && bash scripts/check-no-include-str.sh ${mode:+"$mode"} 2>&1)"; then
     got=0
   else
     got=$?
@@ -2381,6 +2598,22 @@ def source : String := include_str "fixture.txt"
 EOF
 include_str_case frontier_root_module 1 frontier/TDAFrontier.lean <<'EOF'
 def source : String := include_str "fixture.txt"
+EOF
+include_str_case root_ignores_frontier_statement_library 0 \
+  frontier/FrontierComparatorStatements/Solution/Fixture.lean <<'EOF'
+def x : String := include_str "x"
+EOF
+include_str_case frontier_statement_solution 1 \
+  frontier/FrontierComparatorStatements/Solution/Fixture.lean --frontier <<'EOF'
+def x : String := include_str "x"
+EOF
+include_str_case frontier_statement_challenge_root 1 \
+  frontier/FrontierComparatorStatements/Challenge.lean --frontier <<'EOF'
+def x : String := include_str "x"
+EOF
+include_str_case frontier_statement_clean 0 \
+  frontier/FrontierComparatorStatements/Challenge/Fixture.lean --frontier <<'EOF'
+theorem x : True := trivial
 EOF
 include_str_case longer_escaped_identifier 0 <<'EOF'
 def source : Nat := include_str'

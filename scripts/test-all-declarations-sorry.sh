@@ -226,6 +226,71 @@ if [ "$status" -eq 0 ] || ! grep -Fq 'the Comparator theorem target list is empt
 fi
 echo 'PASS [malformed Comparator input]: empty target list fails closed'
 
+# The Frontier statement-only solution has no exception: an unused helper whose proof was compiled
+# as sorryAx fails, and every solution source must be loaded by the solution root.
+sol="$tmp/frontier-solution"
+mkdir -p "$sol/FrontierComparatorStatements/Solution"
+printf '%s\n' 'import FrontierComparatorStatements.Solution.Target' \
+  > "$sol/FrontierComparatorStatements/Solution.lean"
+cat > "$sol/FrontierComparatorStatements/Solution/Target.lean" <<'LEAN'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := trivial
+set_option debug.proofAsSorry true in
+theorem unusedHelper : 1 + 1 = 2 := rfl
+end ComparatorStatement.TDA.Fixture
+LEAN
+cat > "$sol/FrontierComparatorStatements/Solution/Unloaded.lean" <<'LEAN'
+namespace ComparatorStatement.TDA.Fixture
+theorem unloaded : True := trivial
+end ComparatorStatement.TDA.Fixture
+LEAN
+: > "$sol/markers.tsv"
+{
+  printf '%s\n' 'import FrontierComparatorStatements.Solution' 'import Lean.Util.CollectAxioms'
+  cat scripts/lib/all-declarations-sorry-audit.lean
+} > "$sol/AllDeclarationAudit.lean"
+sol_lean() {
+  (cd "$sol" && unset TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE &&
+    LEAN_PATH="$sol:$base_lean_path" \
+    TDA_SORRY_AUDIT_LIBRARY=FrontierComparatorStatements.Solution \
+    TDA_SORRY_AUDIT_MARKERS_FILE="$sol/markers.tsv" \
+    TDA_SORRY_AUDIT_EXPECTED_MODULES_FILE="$sol/expected-modules.txt" \
+    "$ROOT/scripts/lean.sh" lean "$@")
+}
+printf '%s\n' FrontierComparatorStatements.Solution FrontierComparatorStatements.Solution.Target \
+  > "$sol/expected-modules.txt"
+if ! sol_lean -o FrontierComparatorStatements/Solution/Target.olean \
+     FrontierComparatorStatements/Solution/Target.lean > "$tmp/solution-compile.log" 2>&1 || \
+   ! sol_lean -o FrontierComparatorStatements/Solution/Unloaded.olean \
+     FrontierComparatorStatements/Solution/Unloaded.lean >> "$tmp/solution-compile.log" 2>&1 || \
+   ! sol_lean -o FrontierComparatorStatements/Solution.olean \
+     FrontierComparatorStatements/Solution.lean >> "$tmp/solution-compile.log" 2>&1; then
+  cat "$tmp/solution-compile.log" >&2
+  echo 'FAIL [Frontier solution]: fixture did not compile' >&2
+  exit 1
+fi
+status=0
+sol_lean AllDeclarationAudit.lean > "$tmp/solution-fail.log" 2>&1 || status=$?
+if [ "$status" -eq 0 ] || ! grep -Fq \
+    'ComparatorStatement.TDA.Fixture.unusedHelper contains direct sorryAx without an exact ALLOW_SORRY marker' \
+    "$tmp/solution-fail.log"; then
+  cat "$tmp/solution-fail.log" >&2
+  echo 'FAIL [Frontier solution]: a helper compiled as sorryAx escaped the solution audit' >&2
+  exit 1
+fi
+printf '%s\n' FrontierComparatorStatements.Solution FrontierComparatorStatements.Solution.Target \
+  FrontierComparatorStatements.Solution.Unloaded > "$sol/expected-modules.txt"
+status=0
+sol_lean AllDeclarationAudit.lean > "$tmp/solution-unloaded.log" 2>&1 || status=$?
+if [ "$status" -eq 0 ] || ! grep -Fq \
+    'FrontierComparatorStatements/Solution/Unloaded.lean was not loaded' \
+    "$tmp/solution-unloaded.log"; then
+  cat "$tmp/solution-unloaded.log" >&2
+  echo 'FAIL [Frontier solution]: an unloaded solution source escaped the audit' >&2
+  exit 1
+fi
+echo 'PASS [Frontier solution]: a sorryAx helper and an unloaded source fail the solution audit'
+
 # A malformed marker map is input failure, never an empty/clean authorization map.
 printf '%s\n' 'malformed marker row' > "$tmp/bad-markers.tsv"
 status=0

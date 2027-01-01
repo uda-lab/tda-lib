@@ -15,8 +15,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
 
-# scripts/check-comparator.sh honours TDA_COMPARATOR_SKIP_SANDBOXED_RUN unconditionally,
-# for every caller — that is deliberate (it is this gate's own opt-in hit-path signal, set
+# scripts/check-comparator.sh honours TDA_COMPARATOR_SKIP_SANDBOXED_RUN for the root package
+# (never with --frontier), for every caller — that is deliberate (it is this gate's own opt-in hit-path signal, set
 # inline on the one call site below that legitimately uses it), but it also means an
 # AMBIENTLY leaked value (exported by some unrelated shell state, a misconfigured CI step,
 # or a previous test run) would silently skip the sandboxed Comparator run here too, in the
