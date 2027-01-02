@@ -545,6 +545,9 @@ roots = ["AliasRoot"]
 
 [[lean_lib]]
 name = "Fake"
+
+[[lean_lib]]
+name = "FakeAlias"
 ''')
 (repo / "frontier/lakefile.toml").write_text('''[[lean_lib]]
 name = "TDAFrontier"
@@ -558,6 +561,11 @@ roots = ["FrontierComparatorStatements.Challenge", "FrontierComparatorStatements
 (repo / "TDA/Sub.lean").write_text("import Fake.Deep\n")
 (repo / ".examples/Fake").mkdir(parents=True)
 (repo / ".examples/Fake/Deep.lean").write_text("def unrelated : Nat := 0\n")
+(repo / "Fake").mkdir()
+(repo / "Fake/Deep.lean").symlink_to(
+    "../.lake/packages/fake/vendor/.lake/src/Fake/Deep.lean")
+(repo / "FakeAlias").symlink_to(
+    ".lake/packages/fake/vendor/.lake/src/Fake", target_is_directory=True)
 (repo / "AliasRoot").mkdir()
 (repo / "AliasRoot/Child.lean").write_text("def rootedValue : Nat := 0\n")
 (repo / "ComparatorStatements").mkdir()
@@ -633,6 +641,32 @@ def run_diff(no_build_status, no_build_output="", package="root", lock_base=""):
     if list((repo / ".agents/scratch").glob("comparator-closure-diff-*")):
         raise AssertionError("temporary base worktree directory was not removed")
     return status, out.getvalue(), err.getvalue(), log.read_text().splitlines()
+
+status, out, err, calls = run_diff(
+    3, lake_output(("Building", "Fake.Deep"), ("Building", "FakeAlias.Deep")))
+assert (
+    status == 1
+    and "Fake.Deep (not a declared module of the base worktree)" in err
+    and "FakeAlias.Deep (not a declared module of the base worktree)" in err
+), err
+assert calls == [ROOT_PROBE], calls
+print("PASS [base diff rejects tracked file and directory symlinks into dependency sources before any build]")
+(repo / "Fake/Deep.lean").unlink()
+(repo / "Fake/Deep.lean").write_text("def localDeepValue : Nat := 0\n")
+nested_src_lakefile = (repo / "lakefile.toml").read_text().replace(
+    'name = "Fake"\n', 'name = "Fake"\nsrcDir = "FakeAlias/.."\n')
+(repo / "lakefile.toml").write_text(nested_src_lakefile)
+commit_all(repo)
+status, out, err, calls = run_diff(3, lake_output(("Building", "Fake.Deep")))
+assert status == 1 and "Fake.Deep (not a declared module of the base worktree)" in err, err
+assert calls == [ROOT_PROBE], calls
+print("PASS [base diff rejects a module source with a symlinked srcDir parent before any build]")
+(repo / "lakefile.toml").write_text(nested_src_lakefile.replace(
+    'srcDir = "FakeAlias/.."\n', ""))
+(repo / "Fake/Deep.lean").unlink()
+(repo / "Fake").rmdir()
+(repo / "FakeAlias").unlink()
+commit_all(repo)
 
 status, out, err, calls = run_diff(
     3, lake_output(("Building", "Fake"), ("Building", "Fake.Deep"), ("Building", "TDA")))
@@ -758,7 +792,7 @@ assert status == 1 and "base Lake config is not TOML" in err, (status, err)
 assert calls == [FRONTIER_PROBE], calls
 frontier_manifest.write_text(valid_frontier_manifest)
 commit_all(repo)
-print("PASS [Frontier diff blocks a path package with a non-TOML lakefile]")
+print("PASS [Frontier diff blocks a path package whose configFile is not .toml]")
 
 manifest_data = json.loads(valid_frontier_manifest)
 path_package = next(entry for entry in manifest_data["packages"] if entry["type"] == "path")

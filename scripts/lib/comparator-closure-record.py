@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -323,13 +324,14 @@ def declared_module_roots(base_tree: Path, package: Package) -> list[tuple[str, 
         if (not isinstance(directory, str) or "\x00" in directory
                 or not isinstance(config_file, str) or not config_file or "\x00" in config_file):
             raise ClosureError(f"base Lake manifest has a malformed path package: {entry!r}")
+        package_dir = project / directory
         try:
-            package_dir = (project / directory).resolve()
+            resolved_package_dir = package_dir.resolve()
         except (OSError, RuntimeError) as error:
             raise ClosureError(
                 f"base Lake path package {name} has an invalid directory: {error}"
             ) from None
-        if not within(package_dir, base_root):
+        if not within(resolved_package_dir, base_root):
             raise ClosureError(
                 f"base Lake path package {name} resolves outside the base worktree: {directory!r}"
             )
@@ -339,7 +341,7 @@ def declared_module_roots(base_tree: Path, package: Package) -> list[tuple[str, 
             raise ClosureError(
                 f"base Lake path package {name} has an invalid lakefile path: {error}"
             ) from None
-        if not within(config_path, package_dir):
+        if not within(config_path, resolved_package_dir):
             raise ClosureError(
                 f"base Lake path package {name} has a lakefile outside its directory: "
                 f"{config_file!r}"
@@ -379,18 +381,51 @@ def declared_module_roots(base_tree: Path, package: Package) -> list[tuple[str, 
                     or not isinstance(source_dir, str) or "\x00" in source_dir):
                 raise ClosureError(f"base Lake config has a malformed lean_lib: {library!r}")
             try:
-                source_path = (package_dir / source_dir).resolve()
+                source_path = package_dir / source_dir
+                resolved_source_path = source_path.resolve()
             except (OSError, RuntimeError) as error:
                 raise ClosureError(
                     f"base Lake library has an invalid source directory: {error}"
                 ) from None
-            if not within(source_path, base_root):
+            if not within(resolved_source_path, base_root):
                 raise ClosureError(
                     f"base Lake library source directory is outside the base worktree: "
-                    f"{source_path}"
+                    f"{resolved_source_path}"
                 )
             roots.extend((root, source_path) for root in module_roots)
     return roots
+
+
+def is_regular_base_source(source: Path, base_root: Path) -> bool:
+    lexical_source = source if source.is_absolute() else base_root / source
+    try:
+        lexical_parts = lexical_source.relative_to(base_root).parts
+        resolved_parts = lexical_source.resolve().relative_to(base_root).parts
+    except ValueError:
+        return False
+    except (OSError, RuntimeError) as error:
+        raise ClosureError(f"cannot resolve base Lake module source {source}: {error}") from None
+    if any(part in {".lake", ".git"} for part in (*lexical_parts, *resolved_parts)):
+        return False
+
+    directory = base_root
+    for part in lexical_parts[:-1]:
+        directory /= part
+        try:
+            if stat.S_ISLNK(directory.lstat().st_mode):
+                return False
+        except FileNotFoundError:
+            return False
+        except OSError as error:
+            raise ClosureError(
+                f"cannot inspect base Lake module source directory {directory}: {error}"
+            ) from None
+    try:
+        return stat.S_ISREG(lexical_source.lstat().st_mode)
+    except FileNotFoundError:
+        return False
+    except OSError as error:
+        raise ClosureError(f"cannot inspect base Lake module source {source}: {error}") from None
 
 
 def is_declared_module(module: str, roots: list[tuple[str, Path]], base_tree: Path) -> bool:
@@ -402,16 +437,8 @@ def is_declared_module(module: str, roots: list[tuple[str, Path]], base_tree: Pa
         if module != root and not module.startswith(root + "."):
             continue
         source = source_dir / module_path
-        try:
-            resolved = source.resolve()
-            if not within(resolved, base_root):
-                raise ClosureError(
-                    f"base Lake module source resolves outside the base worktree: {source}"
-                )
-            if source.is_file():
-                return True
-        except (OSError, RuntimeError) as error:
-            raise ClosureError(f"cannot inspect base Lake module source {source}: {error}") from None
+        if is_regular_base_source(source, base_root):
+            return True
     return False
 
 
@@ -419,10 +446,11 @@ def require_prebuilt_dependencies(base_tree: Path, package: Package) -> None:
     """Fail unless every listed job is positively declared by an in-tree Lake library.
 
     A job is declared when its module name belongs to a `[[lean_lib]]` root (the library name
-    when `roots` is absent) and its source exists at that library's exact `srcDir` path. Only the
-    base project's TOML lakefile and in-tree TOML lakefiles of path packages declare modules.
-    Any configuration this check cannot interpret blocks the base build; dependency checkouts do
-    not take part in the attribution decision.
+    when `roots` is absent) and a regular, non-symlink source exists at its exact `srcDir` path.
+    The source and its directory components must be in the base worktree outside `.lake/` and
+    `.git/`. Only the base project's TOML lakefile and in-tree TOML lakefiles of path packages
+    declare modules. Any configuration this check cannot interpret blocks the base build;
+    dependency checkouts do not take part in the attribution decision.
     """
     project = base_tree / package.project
     targets = build_targets(package)
