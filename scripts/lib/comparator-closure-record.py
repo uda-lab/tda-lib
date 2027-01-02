@@ -285,11 +285,10 @@ def package_directory(name: str) -> str:
 
 
 def lean_files(directory: Path) -> set[str]:
-    """Relative paths of the Lean files below `directory`, outside hidden directories such as
-    `.lake` and `.git`."""
+    """Relative Lean paths below `directory`, excluding Lake and Git metadata directories."""
     found: set[str] = set()
     for current, directories, files in os.walk(directory):
-        directories[:] = [name for name in directories if not name.startswith(".")]
+        directories[:] = [name for name in directories if name not in {".lake", ".git"}]
         relative = Path(current).relative_to(directory)
         found.update((relative / name).as_posix() for name in files if name.endswith(".lean"))
     return found
@@ -318,7 +317,9 @@ def require_prebuilt_dependencies(base_tree: Path, package: Package) -> None:
             cwd=project, capture_output=True, check=False,
         )
     except OSError as error:
-        raise ClosureError(f"could not run lake build --no-build in the base worktree: {error}") from None
+        raise ClosureError(
+            f"could not run lake build --no-build in the base worktree: {error}"
+        ) from None
     if probe.returncode == 0:
         return
     output = ANSI_ESCAPE.sub("", (probe.stdout + b"\n" + probe.stderr).decode("utf-8", "replace"))
@@ -350,7 +351,8 @@ def require_prebuilt_dependencies(base_tree: Path, package: Package) -> None:
     for entry in manifest.get("packages", []) if isinstance(manifest, dict) else []:
         if isinstance(entry, dict) and entry.get("type") == "git":
             name, revision = entry.get("name"), entry.get("rev")
-            if not isinstance(name, str) or not name or not isinstance(revision, str):
+            if (not isinstance(name, str) or not name or not isinstance(revision, str)
+                    or "\x00" in revision):
                 raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
             dependencies.append((name, revision,
                                  lean_files(project / ".lake/packages" / package_directory(name))))
@@ -365,6 +367,7 @@ def require_prebuilt_dependencies(base_tree: Path, package: Package) -> None:
             blocking.append(f"{job} (not a module of the base worktree)")
     if blocking:
         directory = f"{package.project}/" if package.project else "the checkout root"
+        launcher = "../scripts/lean.sh" if package.project == "frontier" else "scripts/lean.sh"
         raise ClosureError(
             "the base build would build these jobs that are not modules of the base worktree, "
             "and no dependency is built from source: " + "; ".join(blocking[:10])
@@ -372,9 +375,10 @@ def require_prebuilt_dependencies(base_tree: Path, package: Package) -> None:
             + ". The base worktree restores dependency artifacts only from the Lake artifact "
             "cache (LAKE_CACHE_DIR). To store them there, run in a checkout of the base commit "
             "whose dependency builds are present (after scripts/bootstrap.sh), from "
-            f"{directory} and with the same LAKE_CACHE_DIR: scripts/lean.sh lake build "
+            f"{directory} and with the same LAKE_CACHE_DIR: {launcher} lake build "
             f"--no-build {' '.join(targets)}. It lists that checkout's own unbuilt modules and "
-            "exits 3; the dependency artifacts it finds are stored all the same. Then retry."
+            "exits 3 if any are listed, or 0 when all required artifacts are present; dependency "
+            "artifacts it finds are stored all the same. Then retry."
         )
 
 
@@ -419,7 +423,8 @@ def prepare_base_worktree(repo: Path, base_tree: Path, package: Package) -> None
             )
         name = entry.get("name")
         revision = entry.get("rev")
-        if not isinstance(name, str) or not name or not isinstance(revision, str):
+        if (not isinstance(name, str) or not name or not isinstance(revision, str)
+                or "\x00" in revision):
             raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
         source = source_packages / package_directory(name)
         destination = packages_dir / package_directory(name)
@@ -550,7 +555,8 @@ def command_check(args: argparse.Namespace) -> int:
     if changed or added or stale:
         option = "" if args.package == "root" else f"--{args.package} "
         print(
-            f"COMPARATOR CLOSURE CHANGED — run scripts/check-comparator-closure.sh {option}update "
+            "COMPARATOR CLOSURE CHANGED — run scripts/check-comparator-closure.sh "
+            f"{option}update "
             "and have each changed declaration reviewed."
         )
         return 1
@@ -570,7 +576,8 @@ def command_update(args: argparse.Namespace) -> int:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
     except PartialClosure as error:
-        return fail(f"ERROR: cannot update from a partial closure: {', '.join(sorted(error.unresolved))}")
+        unresolved = ", ".join(sorted(error.unresolved))
+        return fail(f"ERROR: cannot update from a partial closure: {unresolved}")
     except (ClosureError, OSError) as error:
         return fail(f"ERROR: {error}")
     print(f"COMPARATOR CLOSURE UPDATED — {summary[0]} targets, {summary[1]} declarations")
@@ -609,7 +616,11 @@ def remove_base_worktree(repo: Path, parent: Path, base_tree: Path) -> list[str]
 def command_diff(args: argparse.Namespace) -> int:
     repo = Path(args.repo)
     package = PACKAGES[args.package]
-    (repo / ".agents/scratch").mkdir(parents=True, exist_ok=True)
+    scratch = repo / ".agents/scratch"
+    try:
+        scratch.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        return fail(f"ERROR: cannot create comparator closure scratch directory {scratch}: {error}")
     try:
         rows, _reach, _summary = parse_output(Path(args.output))
         commit = subprocess.run(
@@ -634,7 +645,10 @@ def command_diff(args: argparse.Namespace) -> int:
     base_pretty: dict[str, tuple[str, str]] = {}
     current_pretty: dict[str, tuple[str, str]] = {}
     if changed_names:
-        parent = Path(tempfile.mkdtemp(prefix="comparator-closure-diff-", dir=repo / ".agents/scratch"))
+        try:
+            parent = Path(tempfile.mkdtemp(prefix="comparator-closure-diff-", dir=scratch))
+        except OSError as error:
+            return fail(f"ERROR: could not create temporary base worktree directory: {error}")
         base_tree = parent / "base"
         status = 0
         try:
@@ -643,13 +657,17 @@ def command_diff(args: argparse.Namespace) -> int:
                 cwd=repo, capture_output=True, text=True, check=False,
             )
             if add.returncode != 0:
-                raise ClosureError(f"could not create temporary base worktree: {add.stderr.strip()}")
+                raise ClosureError(
+                    f"could not create temporary base worktree: {add.stderr.strip()}"
+                )
             prepare_base_worktree(repo, base_tree, package)
             require_prebuilt_dependencies(base_tree, package)
             base_pretty = pretty_dump(base_tree, package, changed_names)
             current_pretty = pretty_dump(repo, package, changed_names, build=False)
         except (ClosureError, OSError, UnicodeError) as error:
-            status = fail(f"ERROR: could not compare printed closure declarations with {args.base}: {error}")
+            status = fail(
+                f"ERROR: could not compare printed closure declarations with {args.base}: {error}"
+            )
         finally:
             for problem in remove_base_worktree(repo, parent, base_tree):
                 status = fail(f"ERROR: {problem}")

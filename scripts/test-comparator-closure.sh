@@ -523,10 +523,11 @@ repo = scratch / "repo"
 package = repo / ".lake/packages/fake"
 package.mkdir(parents=True)
 git(package, "init", "-q")
-(package / "Fake.lean").write_text("def fakeValue : Nat := 1\n")
-# A dependency module below a source directory of its package.
-(package / "src/Fake").mkdir(parents=True)
-(package / "src/Fake/Deep.lean").write_text("def deepValue : Nat := 1\n")
+(package / "lakefile.lean").write_text('package fake where\n  srcDir := ".src"\n')
+# A dependency module below a hidden source directory of its package.
+(package / ".src/Fake").mkdir(parents=True)
+(package / ".src/Fake.lean").write_text("def fakeValue : Nat := 1\n")
+(package / ".src/Fake/Deep.lean").write_text("def deepValue : Nat := 1\n")
 revision = commit_all(package)
 git(scratch, "clone", "-q", "--", str(package), str(repo / "frontier/.lake/packages/fake"))
 git(repo, "init", "-q")
@@ -534,6 +535,8 @@ git(repo, "init", "-q")
 (repo / "TDA.lean").write_text("import Fake\n")
 (repo / "TDA").mkdir()
 (repo / "TDA/Sub.lean").write_text("import Fake.Deep\n")
+(repo / "examples/Fake").mkdir(parents=True)
+(repo / "examples/Fake/Deep.lean").write_text("def unrelated : Nat := 0\n")
 (repo / "ComparatorStatements").mkdir()
 (repo / "ComparatorStatements/Challenge.lean").write_text("import TDA\n")
 (repo / "frontier/TDAFrontier.lean").write_text("import TDA\n")
@@ -574,8 +577,11 @@ FRONTIER_PROBE = "frontier lake build --no-build TDAFrontier FrontierComparatorS
 FRONTIER_BUILD = "frontier lake build TDAFrontier FrontierComparatorStatements.Challenge"
 
 def lake_output(*jobs):
-    lines = [f"✖ [{index}/{len(jobs)}] {verb} {job}\\nerror: target is out-of-date and needs to be rebuilt"
-             for index, (verb, job) in enumerate(jobs)]
+    lines = [
+        f"✖ [{index}/{len(jobs)}] {verb} {job}\\nerror: target is out-of-date "
+        "and needs to be rebuilt"
+        for index, (verb, job) in enumerate(jobs)
+    ]
     return "\\n".join([*lines, "Some required targets logged failures:",
                       *(f"- {job}" for _verb, job in jobs)]) + "\\n"
 
@@ -589,8 +595,11 @@ def run_diff(no_build_status, no_build_output="", package="root", lock_base=""):
                                                         output=str(output), package=package))
     if lock_base:
         assert "could not remove the temporary base worktree" in err.getvalue(), err.getvalue()
-        registered = [line[len("worktree "):] for line in git(repo, "worktree", "list", "--porcelain")
-                      .splitlines() if line.startswith("worktree ")][1:]
+        registered = [
+            line[len("worktree ") :]
+            for line in git(repo, "worktree", "list", "--porcelain").splitlines()
+            if line.startswith("worktree ")
+        ][1:]
         assert len(registered) == 1, registered
         git(repo, "worktree", "unlock", registered[0])
         git(repo, "worktree", "prune")
@@ -600,12 +609,20 @@ def run_diff(no_build_status, no_build_output="", package="root", lock_base=""):
         raise AssertionError("temporary base worktree directory was not removed")
     return status, out.getvalue(), err.getvalue(), log.read_text().splitlines()
 
-status, out, err, calls = run_diff(3, lake_output(("Building", "Fake"), ("Building", "TDA")))
+status, out, err, calls = run_diff(
+    3, lake_output(("Building", "Fake"), ("Building", "Fake.Deep"), ("Building", "TDA")))
 assert status == 1, (status, out, err)
-assert f"Fake (package fake {revision})" in err and "no dependency is built from source" in err, err
+assert f"Fake (package fake {revision})" in err, err
+assert (
+    f"Fake.Deep (package fake {revision})" in err
+    and "no dependency is built from source" in err
+), err
 assert "TDA (" not in err, err
 assert calls == [ROOT_PROBE], calls
-print("PASS [base diff stops before any build when a dependency module would be built]")
+assert "scripts/lean.sh lake build --no-build TDA ComparatorStatements.Challenge" in err, err
+assert "exits 3 if any are listed, or 0 when all required artifacts are present" in err, err
+print("PASS [base diff rejects dependency modules under hidden source directories "
+      "before any build]")
 
 status, out, err, calls = run_diff(3, lake_output(("Running", "fake:extraDep")))
 assert status == 1 and "fake:extraDep (not a module of the base worktree)" in err, (status, err)
@@ -618,8 +635,33 @@ assert status == 1 and "✖ unexpected (not a module of the base worktree)" in e
 assert calls == [ROOT_PROBE], calls
 print("PASS [base diff stops before any build on an unattributed job or status]")
 
+valid_manifest = (repo / "lake-manifest.json").read_text()
+(repo / "lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "git", "name": "fake", "rev": "\x00", "subDir": None}
+]}))
+commit_all(repo)
+status, out, err, calls = run_diff(3, lake_output(("Building", "Fake")))
+assert status == 1 and "malformed package entry" in err and "\\x00" in err, (status, err)
+assert not calls, calls
+(repo / "lake-manifest.json").write_text(valid_manifest)
+commit_all(repo)
+print("PASS [base diff reports a malformed package revision without an uncaught subprocess error]")
+
+original_mkdtemp = module.tempfile.mkdtemp
+def fail_mkdtemp(*args, **kwargs):
+    raise PermissionError("fixture temporary directory failure")
+module.tempfile.mkdtemp = fail_mkdtemp
+try:
+    status, out, err, calls = run_diff(0)
+finally:
+    module.tempfile.mkdtemp = original_mkdtemp
+assert status == 1 and "could not create temporary base worktree directory" in err, (status, err)
+assert not calls, calls
+print("PASS [base diff reports failure to create its temporary worktree directory]")
+
 for no_build_status, no_build_output in (
-        (0, ""), (3, lake_output(("Building", "TDA"), ("Building", "ComparatorStatements.Challenge")))):
+        (0, ""), (3, lake_output(("Building", "TDA"),
+                                 ("Building", "ComparatorStatements.Challenge")))):
     status, out, err, calls = run_diff(no_build_status, no_build_output)
     assert status == 0, (status, out, err)
     assert calls[:2] == [ROOT_PROBE, ROOT_BUILD], calls
@@ -635,6 +677,11 @@ status, out, err, calls = run_diff(
 assert status == 1 and f"Fake.Deep (package «fake» {revision})" in err, err
 assert "TDA.Sub (" not in err and "TDAFrontier (" not in err, err
 assert calls == [FRONTIER_PROBE], calls
+assert (
+    "../scripts/lean.sh lake build --no-build TDAFrontier "
+    "FrontierComparatorStatements.Challenge" in err
+), err
+assert "exits 3 if any are listed, or 0 when all required artifacts are present" in err, err
 status, out, err, calls = run_diff(
     3, lake_output(("Building", "TDA"), ("Building", "TDA.Sub"), ("Building", "TDAFrontier")),
     package="frontier")
