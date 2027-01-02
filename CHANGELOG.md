@@ -178,10 +178,10 @@ cross-version compatibility promise.
   solution and permitted axioms, and `scripts/comparator/closure-record.tsv` hashes reachable
   project declaration types and non-theorem values. The two remaining headline results are
   definitions and are exempt.
-- The eight Frontier headlines in `TDA.Reeb.Complexity` use a statement-only Comparator contract
-  in `frontier/comparator-statements.json`, with their closure record in
+- The twelve Frontier headline results use a statement-only Comparator contract in
+  `frontier/comparator-statements.json`, with their closure record in
   `frontier/scripts/comparator/closure-record.tsv`; `scripts/check.sh --frontier` runs both. The
-  other eleven Frontier headlines are exempt as not yet authored.
+  other seven Frontier headlines are exempt as not yet authored.
 - `LabeledSupportIntervalPresentation` in `TDA.Persistence.LabeledOccurrencePresentation` lets
   a client present a left-bounded pointwise finite-dimensional module by finite and essential
   occurrence labels. Its `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the

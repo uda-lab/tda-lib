@@ -31,9 +31,9 @@ sudo mkdir -p /mnt/tda-lib
 sudo mount --bind <checkout> /mnt/tda-lib
 ```
 
-The eight headline results in `TDA.Reeb.Complexity` are statement-only Comparator targets; the
-eleven other headline results are exempt in `scripts/comparator/exemptions.json` as not yet
-authored.
+The eight headline results in `TDA.Reeb.Complexity` and the four in
+`TDA.Persistence.InterleavingComplexity` are statement-only Comparator targets; the seven other
+headline results are exempt in `scripts/comparator/exemptions.json` as not yet authored.
 
 The Frontier build writes its dependencies and outputs under `.lake/` in this directory
 and may also populate the root `.lake/build/` for its local TDA dependency.

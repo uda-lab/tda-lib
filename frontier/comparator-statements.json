@@ -9,7 +9,11 @@
     "ComparatorStatement.TDA.Reeb.Complexity.reeb_fourHeightUnitRadius_npHard",
     "ComparatorStatement.TDA.Reeb.Complexity.merge_fourHeightUnitRadius_npHard",
     "ComparatorStatement.TDA.Reeb.Complexity.reeb_npComplete",
-    "ComparatorStatement.TDA.Reeb.Complexity.merge_npComplete"
+    "ComparatorStatement.TDA.Reeb.Complexity.merge_npComplete",
+    "ComparatorStatement.TDA.Persistence.InterleavingComplexity.one_mem_NP",
+    "ComparatorStatement.TDA.Persistence.InterleavingComplexity.one_npComplete",
+    "ComparatorStatement.TDA.Persistence.InterleavingComplexity.distancePromise_npHard",
+    "ComparatorStatement.TDA.Persistence.InterleavingComplexity.estimator_implies_P_eq_NP"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
