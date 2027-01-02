@@ -38,44 +38,6 @@ build_targets=(TDA ComparatorStatements.Challenge)
 if [ "$package" = frontier ]; then
   build_targets=(TDAFrontier FrontierComparatorStatements.Challenge)
 fi
-# The raw closure output may be copied to TDA_COMPARATOR_CLOSURE_OUTPUT_FILE, a path relative to
-# the package directory. The copy is renamed into place, so a link at the destination is replaced,
-# never written through; the destination must not be a directory entry of a tracked closure record.
-refuse_output() {
-  echo "ERROR: TDA_COMPARATOR_CLOSURE_OUTPUT_FILE: $1" >&2
-  exit 1
-}
-physical_directory() {  # print the physical path of directory $1 (relative to $2), kept exact
-  local path CDPATH=
-  path="$(cd -- "$2" && cd -- "$1" && pwd -P && printf x)" || return 1
-  path="${path%x}"
-  printf '%s' "${path%$'\n'}"
-}
-output_parent="" output_name=""
-if [[ -n "${TDA_COMPARATOR_CLOSURE_OUTPUT_FILE:-}" ]]; then
-  output_file="$TDA_COMPARATOR_CLOSURE_OUTPUT_FILE"
-  package_dir="$ROOT"
-  if [ "$package" = frontier ]; then package_dir="$ROOT/frontier"; fi
-  case "$output_file" in */) refuse_output "names a directory (it ends in /)" ;; esac
-  output_name="${output_file##*/}"
-  case "$output_file" in
-    */*) output_parent="${output_file%/*}"; output_parent="${output_parent:-/}" ;;
-    *) output_parent=. ;;
-  esac
-  case "$output_name" in .|..) refuse_output "names a directory" ;; esac
-  output_parent="$(physical_directory "$output_parent" "$package_dir" && printf x)" \
-    || refuse_output "its directory does not exist"
-  output_parent="${output_parent%x}"
-  if [ -d "$output_parent/$output_name" ]; then refuse_output "names a directory"; fi
-  for record in scripts/comparator/closure-record.tsv frontier/scripts/comparator/closure-record.tsv; do
-    record_parent="$(physical_directory "${record%/*}" "$ROOT" && printf x)" || continue
-    record_parent="${record_parent%x}"
-    if [ "$output_parent" -ef "$record_parent" ] && { [ "$output_name" = "${record##*/}" ] \
-        || [ "$output_parent/$output_name" -ef "$ROOT/$record" ]; }; then
-      refuse_output "names the tracked closure record $record; choose another file"
-    fi
-  done
-fi
 # A Frontier diff needs a base with a Frontier record; check that before the current-side build.
 if [ "$mode" = diff ] && [ "$package" = frontier ] && ! git -C "$ROOT" cat-file -e \
     --end-of-options "$base^{commit}:frontier/scripts/comparator/closure-record.tsv" 2>/dev/null; then
@@ -86,7 +48,7 @@ fi
 
 mkdir -p "$ROOT/.agents/scratch"
 work="$(mktemp -d "$ROOT/.agents/scratch/comparator-closure.XXXXXX")"
-trap 'rm -rf -- "$work"; if [ -n "${output_copy:-}" ]; then rm -f -- "$output_copy"; fi' EXIT
+trap 'rm -rf -- "$work"' EXIT
 # Lake runs from the package directory: the checkout root, or frontier/ with `--frontier`.
 if [ "$package" = frontier ]; then cd "$ROOT/frontier"; fi
 if ! "$ROOT/scripts/lean.sh" lake build "${build_targets[@]}" \
@@ -112,12 +74,6 @@ cat "$work/lean.err" >&2
 end="$(date +%s.%N)"
 awk -v start="$start" -v end="$end" \
   'BEGIN { printf "COMPARATOR CLOSURE TIMING — %.3f s\n", end - start }'
-if [ -n "$output_name" ]; then
-  output_copy="$(mktemp -- "$output_parent/.closure-output.XXXXXX")"
-  cp -- "$work/lean.out" "$output_copy"
-  chmod -- "$(printf '%o' $((0666 & ~$(umask))))" "$output_copy"
-  mv -fT -- "$output_copy" "$output_parent/$output_name"
-fi
 
 case "$mode" in
   check)
