@@ -2,8 +2,7 @@
 # Seeded test of the statement-closure record walk and its fail-closed comparison.
 set -euo pipefail
 unset TDA_COVERAGE_LIBRARY TDA_PIN_ADVISORY_BASE
-# Unset every exported variable whose name starts with GIT_, for this suite and everything it
-# starts; the suite sets none of them here.
+# Unset every exported variable of the suite's environment whose name starts with GIT_.
 for name in $(compgen -e); do
   case "$name" in GIT_*) unset "$name" ;; esac
 done
@@ -288,16 +287,37 @@ expect_check_failure removed_dependency 'COMPARATOR CLOSURE STALE: TDA.CoverageF
 
 # Base worktrees get independent package directories and reject unavailable revisions offline.
 python3 - "$tmp/scripts/lib/comparator-closure-record.py" "$tmp/base-preparation" <<'PY'
-import importlib.util, json, pathlib, subprocess, sys
+import importlib.util, json, os, pathlib, subprocess, sys
 module_path, scratch = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+scratch.mkdir()
+# Git here acts only on repositories created below `scratch`: no inherited git variables, no
+# global or system configuration, no repository discovery above `scratch`, no template copied
+# into a new repository and no hook run, for these calls and those of the module under test.
+for key in [key for key in os.environ if key.startswith("GIT_")]:
+    del os.environ[key]
+os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                  GIT_CEILING_DIRECTORIES=str(scratch), GIT_TEMPLATE_DIR="",
+                  GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.hooksPath",
+                  GIT_CONFIG_VALUE_0=os.devnull)
 spec = importlib.util.spec_from_file_location("closure_record", module_path)
 module = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = module
 spec.loader.exec_module(module)
+
+def require_own_repository(directory):
+    def ask(*args):
+        return pathlib.Path(subprocess.run(["git", "-C", str(directory), "rev-parse", *args],
+                                           check=True, capture_output=True, text=True)
+                            .stdout.strip()).resolve()
+    if (ask("--show-toplevel") != directory.resolve()
+            or scratch.resolve() not in ask("--absolute-git-dir").parents):
+        raise AssertionError(f"{directory} is not the root of a fixture repository")
+
 repo = scratch / "repo"
 source = repo / ".lake/packages/fake"
 source.mkdir(parents=True)
 subprocess.run(["git", "init", "-q", str(source)], check=True)
+require_own_repository(source)
 subprocess.run(["git", "-C", str(source), "config", "user.name", "fixture"], check=True)
 subprocess.run(["git", "-C", str(source), "config", "user.email", "fixture@example.invalid"], check=True)
 (source / "Fixture.lean").write_text("def fixtureValue : Nat := 1\n")
