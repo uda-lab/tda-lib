@@ -1,0 +1,89 @@
+TDA.Reeb.Complexity.DiagramCode	definition	-	13787700963599611948	5668649697893850693
+TDA.Reeb.Complexity.FractionCode	definition	-	13787700963599611948	15167775788411503912
+TDA.Reeb.Complexity.Grid	structure/inductive	-	1787195174951527250	-
+TDA.Reeb.Complexity.Grid.mk	constructor	-	15475303987389308263	-
+TDA.Reeb.Complexity.Grid.q	definition	-	14039489228147851381	12330782251677598637
+TDA.Reeb.Complexity.Grid.real	definition	-	9181919373147288179	2510954040943139259
+TDA.Reeb.Complexity.Grid.real._proof_1	theorem, generated auxiliary	-	13762769199082691627	-
+TDA.Reeb.Complexity.IsoCode	definition	-	13787700963599611948	13649311160574565017
+TDA.Reeb.Complexity.IsoYes	definition	-	13631003252076876115	6148262514521825539
+TDA.Reeb.Complexity.Layers	structure/inductive	-	1787195174951527250	-
+TDA.Reeb.Complexity.Layers.arcs	definition	-	870479860638864449	15306957159076124296
+TDA.Reeb.Complexity.Layers.data	definition	-	7651749540488169750	7977351839182081332
+TDA.Reeb.Complexity.Layers.data._proof_1	theorem, generated auxiliary	-	152951049744204004	-
+TDA.Reeb.Complexity.Layers.data._proof_2	theorem, generated auxiliary	-	4471850504252738051	-
+TDA.Reeb.Complexity.Layers.left	definition	-	16140694355995985813	12329986837243848375
+TDA.Reeb.Complexity.Layers.mk	constructor	-	16976951420524694747	-
+TDA.Reeb.Complexity.Layers.right	definition	-	2567004176444855981	16731235022211107695
+TDA.Reeb.Complexity.Layers.verts	definition	-	12675040411096874006	755538054337300500
+TDA.Reeb.Complexity.WireDiagram.read	definition	-	11243566026205570957	18219090014071248740
+TDA.Reeb.Complexity.WireDiagram.read._proof_1	theorem, generated auxiliary	-	4142482531562555645	-
+TDA.Reeb.Complexity.WireFraction.numerator	definition	-	3647096095110877531	13361740126733439737
+TDA.Reeb.Complexity.WireFraction.readGrid	definition	-	15425541811661366655	16161613963633704905
+TDA.Reeb.Complexity.WireFraction.readGrid._proof_1	theorem, generated auxiliary	-	410411870424554494	-
+TDA.Reeb.Complexity.WireFraction.value	definition	-	720893783078899939	5904354441000411917
+TDA.Reeb.Complexity.encDiagram	definition	-	9228915335251971050	11270526569903673808
+TDA.Reeb.Complexity.encFraction	definition	-	7927743434356676565	10435563409058437454
+TDA.Reeb.Complexity.encIso	definition	-	15097174258506799404	3232878212202720372
+TDA.Reeb.Complexity.isoProblem	definition	-	14080695041232830672	7521802276070067668
+TDA.Reeb.Complexity.isoProblem.match_1	definition, generated auxiliary	u_1	9604740208095031753	7879078265944086815
+TDA.Reeb.Complexity.readPair	definition	-	13485242957808096136	15209733738340273580
+TDA.Reeb.Complexity.readPair.match_1	definition, generated auxiliary	u_1	4094055578893346707	13547741454759205016
+TDA.Reeb.CriticalValues	structure/inductive	-	1787195174951527250	-
+TDA.Reeb.CriticalValues.mk	constructor	-	14231704085311135672	-
+TDA.Reeb.CriticalValues.value	definition	-	12280725148467667687	11379716650626978694
+TDA.Reeb.CylinderPresentation	structure/inductive	u	11782603717593308917	-
+TDA.Reeb.CylinderPresentation.Cylinder	definition	u	14015137069272351250	7463291322453045794
+TDA.Reeb.CylinderPresentation.CylinderPiece	definition	u	6532182870317430280	9488858946208489190
+TDA.Reeb.CylinderPresentation.E	definition	u	13258572458399347173	13899006181043034004
+TDA.Reeb.CylinderPresentation.EndpointRel	structure/inductive	u	16610420520576065775	-
+TDA.Reeb.CylinderPresentation.EndpointRel.left	constructor	u	9843191714845022867	-
+TDA.Reeb.CylinderPresentation.EndpointRel.right	constructor	u	3305444735441440300	-
+TDA.Reeb.CylinderPresentation.Raw	definition	u	15809626877978159658	16060934396984367492
+TDA.Reeb.CylinderPresentation.Realization	definition	u	15809626877978159658	1468022918842327989
+TDA.Reeb.CylinderPresentation.Seg	definition	-	11005900094701109984	2537240571195655527
+TDA.Reeb.CylinderPresentation.V	definition	u	4506053321612692487	12121744828778336862
+TDA.Reeb.CylinderPresentation.VertexPiece	definition	u	14200160074836676162	7036562041445346978
+TDA.Reeb.CylinderPresentation.height	definition	u	13785830086362125068	5691667891999334810
+TDA.Reeb.CylinderPresentation.height._proof_1	theorem, generated auxiliary	u_1	3571612879621063374	-
+TDA.Reeb.CylinderPresentation.height._proof_2	theorem, generated auxiliary	u_1	9753011042268657407	-
+TDA.Reeb.CylinderPresentation.instTopologicalSpaceRealization	definition, instance	u	3151722145297380333	8097086452967141324
+TDA.Reeb.CylinderPresentation.instTopologicalSpaceRealization._aux_1	definition, generated auxiliary	u_1	667407026264076383	6129145665642884731
+TDA.Reeb.CylinderPresentation.instTopologicalSpaceRealization._proof_3	theorem, generated auxiliary	u_1	533622646739194983	-
+TDA.Reeb.CylinderPresentation.instTopologicalSpaceRealization._proof_4	theorem, generated auxiliary	u_1	2724195849257075487	-
+TDA.Reeb.CylinderPresentation.instTopologicalSpaceRealization._proof_5	theorem, generated auxiliary	u_1	14922280459281518008	-
+TDA.Reeb.CylinderPresentation.left	definition	u	3001365832125932077	8727575841837371089
+TDA.Reeb.CylinderPresentation.mk	constructor	u	3758855988472618225	-
+TDA.Reeb.CylinderPresentation.ofFiniteData	definition	u	2037801416073838352	4978115810660289769
+TDA.Reeb.CylinderPresentation.ofFiniteData._proof_1	theorem, generated auxiliary	u_1	317812641358837983	-
+TDA.Reeb.CylinderPresentation.ofFiniteData._proof_2	theorem, generated auxiliary	u_1	12095972115095138264	-
+TDA.Reeb.CylinderPresentation.rawHeight	definition	u	12450110431546690995	2267976229266250606
+TDA.Reeb.CylinderPresentation.right	definition	u	15542112226431540722	12161753544876630416
+TDA.Reeb.CylinderPresentation.segBot	definition	-	5459904838000322974	4114377565310580597
+TDA.Reeb.CylinderPresentation.segBot._proof_1	theorem, generated auxiliary	-	11795396241931745606	-
+TDA.Reeb.CylinderPresentation.segTop	definition	-	5459904838000322974	5706202995940334260
+TDA.Reeb.CylinderPresentation.segTop._proof_1	theorem, generated auxiliary	-	18322233975871596087	-
+TDA.Reeb.CylinderPresentation.setoid	definition	u	694967219173555063	16609980940049496848
+TDA.Reeb.CylinderPresentation.topE	definition, instance	u	14585357992288949470	9010200988768438543
+TDA.Reeb.CylinderPresentation.topV	definition, instance	u	5936845402575693486	3167709465838609984
+TDA.Reeb.FiniteReebData	structure/inductive	u	11782603717593308917	-
+TDA.Reeb.FiniteReebData.E	definition	u	9027659010063469748	11191473766616412007
+TDA.Reeb.FiniteReebData.V	definition	u	12849462459519960408	14074668058803136465
+TDA.Reeb.FiniteReebData.left	definition	u	17593196392147985870	16006237440121650205
+TDA.Reeb.FiniteReebData.mk	constructor	u	7165767090674802461	-
+TDA.Reeb.FiniteReebData.right	definition	u	9323454797362507032	3991089520297997940
+TDA.Reeb.RGraph.toOver	definition	-	2655080641632805524	9255001191446220660
+_private.TDA.Reeb.Complexity.Wire.0.TDA.Reeb.Complexity.height	definition, private	-	1360341466086056272	4919476178668594540
+_private.TDA.Reeb.Complexity.Wire.0.TDA.Reeb.Complexity.height._proof_1	theorem, generated auxiliary, private	-	17022378583698596046	-
+_private.TDA.Reeb.Complexity.Wire.0.TDA.Reeb.Complexity.readPairAt	definition, private	-	12809030520013379795	1981443276505581148
+_private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.InBounds	definition, private	-	13578239028300886169	16653245725293270099
+_private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.InBounds._proof_1	theorem, generated auxiliary, private	-	10142060709104419651	-
+_private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.arcBlock	definition, private	-	6302583244251217110	9022649817472377051
+_private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.block	definition, private	-	11213290902736442121	16576450701154008116
+_private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.block._proof_1	theorem, generated auxiliary, private	-	4728175091955875451	-
+_private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.layers	definition, private	-	9763123384464232477	1710037886031946278
+_private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.layers._proof_1	theorem, generated auxiliary, private	-	12174888412843274696	-
+_private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.layers._proof_2	theorem, generated auxiliary, private	-	6145475554046076122	-
+_private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.widths	definition, private	-	844120148894703225	2128751541850576667
+_private.TDA.Reeb.Complexity.WireFraction.0.TDA.Reeb.Complexity.WireFraction.CrossLT	definition, private	-	1479386771626525996	5364875693531634997
+_private.TDA.Reeb.Complexity.WireFraction.0.TDA.Reeb.Complexity.WireFraction.Valid	definition, private	-	7633970469233541182	6840872660562108753
