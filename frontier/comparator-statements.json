@@ -19,7 +19,8 @@
     "ComparatorStatement.TDA.Simplicial.Localization.residual_gap_hard",
     "ComparatorStatement.TDA.Simplicial.Localization.cycle_gap_hard",
     "ComparatorStatement.TDA.Simplicial.Localization.approx_implies_P_eq_NP",
-    "ComparatorStatement.TDA.Simplicial.Localization.emitter_implies_P_eq_NP"
+    "ComparatorStatement.TDA.Simplicial.Localization.emitter_implies_P_eq_NP",
+    "ComparatorStatement.TDA.Persistence.Morse.Optimal.morse_hard"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]

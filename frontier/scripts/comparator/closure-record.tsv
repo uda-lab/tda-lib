@@ -68,6 +68,27 @@ TDA.Persistence.MatrixPresentation.relationVector._proof_1	theorem, generated au
 TDA.Persistence.MatrixPresentation.relationVector._proof_2	theorem, generated auxiliary	u_1,u_2	2994012869983509190	-
 TDA.Persistence.MatrixPresentation.relations	definition	u,v	2299618643846414804	6317451331961543151
 TDA.Persistence.MatrixPresentation.toPresentation	definition	u,v	924035149803652516	5126526549265037694
+TDA.Persistence.Morse.MatchingInput.IsCover	definition	-	9747111453687491401	1871806303979289896
+TDA.Persistence.Morse.MatchingInput.IsMatching	definition	-	9855750205728594552	9111074497883963859
+TDA.Persistence.Morse.MatchingInput.IsTopologicalRank	definition	-	16379376843680782824	12154078475852505259
+TDA.Persistence.Morse.MatchingInput.Pairs	definition	-	15176914793036497612	11067447988661467102
+TDA.Persistence.Morse.MatchingInput.arrow	definition	-	7539871531761132647	15324807739390055158
+TDA.Persistence.Morse.MatchingInput.check	definition	-	6890981557035794716	3404011642804937911
+TDA.Persistence.Morse.MatchingInput.endpoints	definition	-	1931339994482411298	14474015753023753478
+TDA.Persistence.Morse.MatchingInput.instDecidableArrow	definition, instance	-	16145815821700074630	10002096559254381318
+TDA.Persistence.Morse.MatchingInput.instDecidableIsCover	definition, instance	-	13944601192333033217	3727088734151748227
+TDA.Persistence.Morse.MatchingInput.instDecidableIsMatching	definition, instance	-	13402341811821858084	803595614473066287
+TDA.Persistence.Morse.MatchingInput.instDecidableIsMatching._proof_1	theorem, generated auxiliary	-	16738064879793433987	-
+TDA.Persistence.Morse.MatchingInput.instDecidableIsTopologicalRank	definition, instance	-	187784471214258146	3877790050839906807
+TDA.Persistence.Morse.Optimal.MorseWire	definition	-	13787700963599611948	13891616176597824847
+TDA.Persistence.Morse.Optimal.decodeFaces	definition	-	12964872351621303881	326184654033270517
+TDA.Persistence.Morse.Optimal.encFace	definition	-	4522010836135465245	553314668126813169
+TDA.Persistence.Morse.Optimal.encFaces	definition	-	17820312094657800942	4108556361888586938
+TDA.Persistence.Morse.Optimal.encLengthFramedList	definition	u_1	12092578256631096473	5016315986222996018
+TDA.Persistence.Morse.Optimal.encMorse	definition	-	15739569656452646604	1268574005487747866
+TDA.Persistence.Morse.Optimal.listLengthPair	definition	u_1	11626967051303259503	4724973788031457509
+TDA.Persistence.Morse.Optimal.listLengthPair._proof_1	theorem, generated auxiliary	u_1	7737181866080711247	-
+TDA.Persistence.Morse.Optimal.morseYes	definition	-	7765200768431272124	11151846113509658903
 TDA.Persistence.PModule	definition	u,v,w	9401234286208902322	8215323105894353331
 TDA.Persistence.RationalPresentationInput.RawInput	structure/inductive	-	13787700963599611948	-
 TDA.Persistence.RationalPresentationInput.RawInput.left	definition	-	15274021775619560393	10834560365793302323
@@ -96,6 +117,12 @@ TDA.Persistence.RationalPresentationInput.supportCheck	definition	-	701475417381
 TDA.Persistence.RationalPresentationInput.validate	definition	-	13230984042410253163	364459357639008515
 TDA.Persistence.RationalPresentationInput.validate._proof_1	theorem, generated auxiliary	-	9051899544369957283	-
 TDA.Persistence.RationalPresentationInput.validateInput	definition	-	17945174521564071603	18386515923463077012
+TDA.Persistence.Reduction.FiniteInput.Entry	definition	-	13787700963599611948	6342398604723631245
+TDA.Persistence.Reduction.FiniteInput.Input	definition	-	13787700963599611948	13768310893844781679
+TDA.Persistence.Reduction.FiniteInput.Valid	definition	-	3351338733523574670	11408506423117178349
+TDA.Persistence.Reduction.FiniteInput.faces	definition	-	295904664573012478	13914875531140505247
+TDA.Persistence.Reduction.FiniteInput.validDecidable	definition, instance	-	4827555774410846332	18101558005504451630
+TDA.Persistence.Reduction.FiniteInput.validDecidable._proof_1	theorem, generated auxiliary	-	6455901220864791208	-
 TDA.Persistence.coordinateInterleavingDistance	definition	u,w	4833452454457485954	8712108013603506057
 TDA.Persistence.realCoordinatePreorderCategory	definition	-	6905520863293719576	7712697102033606375
 TDA.Persistence.reindex	definition	u,v,w,x	389375783933318869	10328957825568107071
