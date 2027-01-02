@@ -8,9 +8,11 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 
@@ -55,6 +57,13 @@ DECL_PREFIX = "COMPARATOR_CLOSURE_DECL\t"
 UNRESOLVED_PREFIX = "COMPARATOR_CLOSURE_UNRESOLVED\t"
 SUMMARY_PREFIX = "COMPARATOR_CLOSURE_SUMMARY\t"
 NAME = re.compile(r"TDA(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)+")
+# Lake's exit status for `lake build --no-build` when some job would have to run a build
+# (`noBuildCode` in the toolchain's Lake/Build/Run.lean).
+NO_BUILD_EXIT = 3
+# A job line of Lake's build monitor, e.g. `✖ [12/40] Building Mathlib.Order.Basic (1.2s)`.
+MONITOR_JOB = re.compile(r"^✖ \[\d+/\d+\]( \(Optional\))? [A-Z][a-z]+ (.+?)(?: \([0-9.]+m?s\))?$")
+MODULE_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 
 class ClosureError(Exception):
@@ -217,6 +226,10 @@ def pretty_script(package: Package, names: list[str]) -> str:
     return "\n".join(lines)
 
 
+def build_targets(package: Package) -> list[str]:
+    return [package.production, package.challenge]
+
+
 def pretty_dump(repo: Path, package: Package, names: list[str], *,
                 build: bool = True) -> dict[str, tuple[str, str]]:
     scratch = repo / ".agents/scratch"
@@ -227,8 +240,7 @@ def pretty_dump(repo: Path, package: Package, names: list[str], *,
     try:
         if build:
             build_result = subprocess.run(
-                [str(repo / "scripts/lean.sh"), "lake", "build", package.production,
-                 package.challenge],
+                [str(repo / "scripts/lean.sh"), "lake", "build", *build_targets(package)],
                 cwd=project, capture_output=True, text=True, check=False,
             )
             if build_result.returncode != 0:
@@ -274,6 +286,228 @@ def package_directory(name: str) -> str:
     return match.group(1) or match.group(2)
 
 
+def within(path: Path, directory: Path) -> bool:
+    return path == directory or directory in path.parents
+
+
+def declared_module_roots(base_tree: Path, package: Package) -> list[tuple[str, Path]]:
+    """Read module roots and source directories from the base project's in-tree Lake libraries."""
+    base_root = base_tree.resolve()
+    project = (base_root / package.project).resolve()
+    if not within(project, base_root):
+        raise ClosureError("base Lake project is outside the base worktree")
+    manifest_path = project / "lake-manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ClosureError(f"cannot read base Lake manifest {manifest_path}: {error}") from None
+    entries = manifest.get("packages") if isinstance(manifest, dict) else None
+    if not isinstance(entries, list):
+        raise ClosureError(f"base Lake manifest has no package list: {manifest_path}")
+
+    configs: list[tuple[Path, str]] = [(project, "lakefile.toml")]
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
+        kind = entry.get("type")
+        name = entry.get("name")
+        if not isinstance(name, str) or not name or "\x00" in name:
+            raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
+        if kind == "git":
+            revision = entry.get("rev")
+            if not isinstance(revision, str) or not revision or "\x00" in revision:
+                raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
+            continue
+        if kind != "path":
+            raise ClosureError(f"base Lake manifest has an unsupported package entry: {entry!r}")
+        directory, config_file = entry.get("dir"), entry.get("configFile")
+        if (not isinstance(directory, str) or "\x00" in directory
+                or not isinstance(config_file, str) or not config_file or "\x00" in config_file):
+            raise ClosureError(f"base Lake manifest has a malformed path package: {entry!r}")
+        package_dir = project / directory
+        try:
+            resolved_package_dir = package_dir.resolve()
+        except (OSError, RuntimeError) as error:
+            raise ClosureError(
+                f"base Lake path package {name} has an invalid directory: {error}"
+            ) from None
+        if not within(resolved_package_dir, base_root):
+            raise ClosureError(
+                f"base Lake path package {name} resolves outside the base worktree: {directory!r}"
+            )
+        try:
+            config_path = (package_dir / config_file).resolve()
+        except (OSError, RuntimeError) as error:
+            raise ClosureError(
+                f"base Lake path package {name} has an invalid lakefile path: {error}"
+            ) from None
+        if not within(config_path, resolved_package_dir):
+            raise ClosureError(
+                f"base Lake path package {name} has a lakefile outside its directory: "
+                f"{config_file!r}"
+            )
+        configs.append((package_dir, config_file))
+
+    roots: list[tuple[str, Path]] = []
+    for package_dir, config_file in configs:
+        try:
+            config_path = (package_dir / config_file).resolve()
+        except (OSError, RuntimeError) as error:
+            raise ClosureError(f"cannot resolve base Lake config path: {error}") from None
+        if config_path.suffix != ".toml":
+            raise ClosureError(f"base Lake config is not TOML: {config_path}")
+        try:
+            config = tomllib.loads(config_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, tomllib.TOMLDecodeError) as error:
+            raise ClosureError(f"cannot read base Lake TOML config {config_path}: {error}") from None
+        libraries = config.get("lean_lib", []) if isinstance(config, dict) else None
+        if not isinstance(libraries, list):
+            raise ClosureError(f"base Lake config has malformed lean_lib entries: {config_path}")
+        for library in libraries:
+            if not isinstance(library, dict):
+                raise ClosureError(f"base Lake config has a malformed lean_lib: {library!r}")
+            if "globs" in library:
+                raise ClosureError(
+                    f"cannot attribute base modules from a Lake library with globs: {config_path}"
+                )
+            name = library.get("name")
+            if not isinstance(name, str) or not MODULE_NAME.fullmatch(name):
+                raise ClosureError(f"base Lake config has a malformed lean_lib: {library!r}")
+            module_roots = library.get("roots", [name])
+            source_dir = library.get("srcDir", ".")
+            if (not isinstance(module_roots, list)
+                    or any(not isinstance(root, str) or not MODULE_NAME.fullmatch(root)
+                           for root in module_roots)
+                    or not isinstance(source_dir, str) or "\x00" in source_dir):
+                raise ClosureError(f"base Lake config has a malformed lean_lib: {library!r}")
+            try:
+                source_path = package_dir / source_dir
+                resolved_source_path = source_path.resolve()
+            except (OSError, RuntimeError) as error:
+                raise ClosureError(
+                    f"base Lake library has an invalid source directory: {error}"
+                ) from None
+            if not within(resolved_source_path, base_root):
+                raise ClosureError(
+                    f"base Lake library source directory is outside the base worktree: "
+                    f"{resolved_source_path}"
+                )
+            roots.extend((root, source_path) for root in module_roots)
+    return roots
+
+
+def is_regular_base_source(source: Path, base_root: Path) -> bool:
+    lexical_source = source if source.is_absolute() else base_root / source
+    try:
+        lexical_parts = lexical_source.relative_to(base_root).parts
+        resolved_parts = lexical_source.resolve().relative_to(base_root).parts
+    except ValueError:
+        return False
+    except (OSError, RuntimeError) as error:
+        raise ClosureError(f"cannot resolve base Lake module source {source}: {error}") from None
+    if any(part in {".lake", ".git"} for part in (*lexical_parts, *resolved_parts)):
+        return False
+
+    directory = base_root
+    for part in lexical_parts[:-1]:
+        directory /= part
+        try:
+            if stat.S_ISLNK(directory.lstat().st_mode):
+                return False
+        except FileNotFoundError:
+            return False
+        except OSError as error:
+            raise ClosureError(
+                f"cannot inspect base Lake module source directory {directory}: {error}"
+            ) from None
+    try:
+        return stat.S_ISREG(lexical_source.lstat().st_mode)
+    except FileNotFoundError:
+        return False
+    except OSError as error:
+        raise ClosureError(f"cannot inspect base Lake module source {source}: {error}") from None
+
+
+def is_declared_module(module: str, roots: list[tuple[str, Path]], base_tree: Path) -> bool:
+    if not MODULE_NAME.fullmatch(module):
+        return False
+    module_path = Path(*module.split(".")).with_suffix(".lean")
+    base_root = base_tree.resolve()
+    for root, source_dir in roots:
+        if module != root and not module.startswith(root + "."):
+            continue
+        source = source_dir / module_path
+        if is_regular_base_source(source, base_root):
+            return True
+    return False
+
+
+def require_prebuilt_dependencies(base_tree: Path, package: Package) -> None:
+    """Fail unless every listed job is positively declared by an in-tree Lake library.
+
+    A job is declared when its module name belongs to a `[[lean_lib]]` root (the library name
+    when `roots` is absent) and a regular, non-symlink source exists at its exact `srcDir` path.
+    The source and its directory components must be in the base worktree outside `.lake/` and
+    `.git/`. Only the base project's TOML lakefile and in-tree TOML lakefiles of path packages
+    declare modules. Any configuration this check cannot interpret blocks the base build;
+    dependency checkouts do not take part in the attribution decision.
+    """
+    project = base_tree / package.project
+    targets = build_targets(package)
+    try:
+        probe = subprocess.run(
+            [str(base_tree / "scripts/lean.sh"), "lake", "build", "--no-build", *targets],
+            cwd=project, capture_output=True, check=False,
+        )
+    except OSError as error:
+        raise ClosureError(
+            f"could not run lake build --no-build in the base worktree: {error}"
+        ) from None
+    if probe.returncode == 0:
+        return
+    output = ANSI_ESCAPE.sub("", (probe.stdout + b"\n" + probe.stderr).decode("utf-8", "replace"))
+    jobs: list[str] = []
+    listing = False
+    for line in output.splitlines():
+        match = MONITOR_JOB.match(line)
+        if match and not match.group(1):
+            jobs.append(match.group(2))
+        elif not match and line.startswith("✖"):
+            jobs.append(line)  # an unrecognised job line can never be attributed
+        if line == "Some required targets logged failures:":
+            listing = True
+        elif listing and line.startswith("- "):
+            jobs.append(line[2:].strip())
+        else:
+            listing = False
+    if probe.returncode != NO_BUILD_EXIT or not jobs:
+        raise ClosureError(
+            f"lake build --no-build {' '.join(targets)} in the base worktree exited with "
+            f"{probe.returncode}, not with {NO_BUILD_EXIT} and a list of jobs to build; the base "
+            f"tree is not built: {output[-3000:]}"
+        )
+    module_roots = declared_module_roots(base_tree, package)
+    blocking = []
+    for job in dict.fromkeys(jobs):
+        if not is_declared_module(job, module_roots, base_tree):
+            blocking.append(f"{job} (not a declared module of the base worktree)")
+    if blocking:
+        directory = f"{package.project}/" if package.project else "the checkout root"
+        launcher = "../scripts/lean.sh" if package.project == "frontier" else "scripts/lean.sh"
+        raise ClosureError(
+            "the base build lists jobs that are not declared modules of the base worktree; "
+            "refusing to build it: " + "; ".join(blocking[:10])
+            + (f"; and {len(blocking) - 10} more" if len(blocking) > 10 else "")
+            + ". The base worktree restores dependency artifacts only from the Lake artifact "
+            "cache (LAKE_CACHE_DIR). To store them there, run in a checkout of the base commit "
+            "whose dependency builds are present (after scripts/bootstrap.sh), from "
+            f"{directory} and with the same LAKE_CACHE_DIR: {launcher} lake build "
+            f"--no-build {' '.join(targets)}. It lists that checkout's own unbuilt modules and "
+            "exits 3 if any are listed, or 0 when all required artifacts are present; dependency "
+            "artifacts it finds are stored all the same. Then retry."
+        )
+
+
 def prepare_base_worktree(repo: Path, base_tree: Path, package: Package) -> None:
     """Give a temporary base worktree isolated, locally available package checkouts for the
     package's Lake project. Only the Frontier project may have a path dependency, which must lie
@@ -301,10 +535,18 @@ def prepare_base_worktree(repo: Path, base_tree: Path, package: Package) -> None
     for entry in packages:
         if package.project and isinstance(entry, dict) and entry.get("type") == "path":
             directory = entry.get("dir")
+            if not isinstance(directory, str) or "\x00" in directory:
+                raise ClosureError(
+                    f"base Lake manifest has a malformed path package: {entry!r}"
+                )
             base_root = base_tree.resolve()
-            if not isinstance(directory, str) or not (
-                    (project_tree / directory).resolve() == base_root
-                    or base_root in (project_tree / directory).resolve().parents):
+            try:
+                path_package = (project_tree / directory).resolve()
+            except (OSError, RuntimeError) as error:
+                raise ClosureError(
+                    f"base Lake manifest has an invalid path package: {error}"
+                ) from None
+            if not within(path_package, base_root):
                 raise ClosureError(
                     f"base Lake manifest has a path package outside the base worktree: {entry!r}"
                 )
@@ -315,7 +557,8 @@ def prepare_base_worktree(repo: Path, base_tree: Path, package: Package) -> None
             )
         name = entry.get("name")
         revision = entry.get("rev")
-        if not isinstance(name, str) or not name or not isinstance(revision, str):
+        if (not isinstance(name, str) or not name or not isinstance(revision, str)
+                or "\x00" in revision):
             raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
         source = source_packages / package_directory(name)
         destination = packages_dir / package_directory(name)
@@ -446,7 +689,8 @@ def command_check(args: argparse.Namespace) -> int:
     if changed or added or stale:
         option = "" if args.package == "root" else f"--{args.package} "
         print(
-            f"COMPARATOR CLOSURE CHANGED — run scripts/check-comparator-closure.sh {option}update "
+            "COMPARATOR CLOSURE CHANGED — run scripts/check-comparator-closure.sh "
+            f"{option}update "
             "and have each changed declaration reviewed."
         )
         return 1
@@ -466,17 +710,51 @@ def command_update(args: argparse.Namespace) -> int:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
     except PartialClosure as error:
-        return fail(f"ERROR: cannot update from a partial closure: {', '.join(sorted(error.unresolved))}")
+        unresolved = ", ".join(sorted(error.unresolved))
+        return fail(f"ERROR: cannot update from a partial closure: {unresolved}")
     except (ClosureError, OSError) as error:
         return fail(f"ERROR: {error}")
     print(f"COMPARATOR CLOSURE UPDATED — {summary[0]} targets, {summary[1]} declarations")
     return 0
 
 
+def remove_base_worktree(repo: Path, parent: Path, base_tree: Path) -> list[str]:
+    """Remove the temporary base worktree and its parent directory; return what failed."""
+    problems = []
+    try:
+        listed = subprocess.run(["git", "worktree", "list", "--porcelain", "-z"],
+                                cwd=repo, capture_output=True, check=False)
+        registered = any(
+            Path(os.fsdecode(entry[len(b"worktree "):])).resolve() == base_tree.resolve()
+            for entry in listed.stdout.split(b"\0") if entry.startswith(b"worktree ")
+        )
+        if listed.returncode != 0 or registered or base_tree.exists():
+            removal = subprocess.run(["git", "worktree", "remove", "--force", str(base_tree)],
+                                     cwd=repo, capture_output=True, check=False)
+            if removal.returncode != 0 and (registered or listed.returncode != 0):
+                problems.append(
+                    f"could not remove the temporary base worktree {base_tree}: "
+                    f"{removal.stderr.decode('utf-8', 'replace').strip()}"
+                )
+    except OSError as error:
+        problems.append(f"could not remove the temporary base worktree {base_tree}: {error}")
+    try:
+        shutil.rmtree(parent)
+    except FileNotFoundError:
+        pass
+    except OSError as error:
+        problems.append(f"could not remove the temporary directory {parent}: {error}")
+    return problems
+
+
 def command_diff(args: argparse.Namespace) -> int:
     repo = Path(args.repo)
     package = PACKAGES[args.package]
-    (repo / ".agents/scratch").mkdir(parents=True, exist_ok=True)
+    scratch = repo / ".agents/scratch"
+    try:
+        scratch.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        return fail(f"ERROR: cannot create comparator closure scratch directory {scratch}: {error}")
     try:
         rows, _reach, _summary = parse_output(Path(args.output))
         commit = subprocess.run(
@@ -501,27 +779,34 @@ def command_diff(args: argparse.Namespace) -> int:
     base_pretty: dict[str, tuple[str, str]] = {}
     current_pretty: dict[str, tuple[str, str]] = {}
     if changed_names:
-        parent = Path(tempfile.mkdtemp(prefix="comparator-closure-diff-", dir=repo / ".agents/scratch"))
+        try:
+            parent = Path(tempfile.mkdtemp(prefix="comparator-closure-diff-", dir=scratch))
+        except OSError as error:
+            return fail(f"ERROR: could not create temporary base worktree directory: {error}")
         base_tree = parent / "base"
+        status = 0
         try:
             add = subprocess.run(
                 ["git", "worktree", "add", "--detach", str(base_tree), commit],
                 cwd=repo, capture_output=True, text=True, check=False,
             )
             if add.returncode != 0:
-                raise ClosureError(f"could not create temporary base worktree: {add.stderr.strip()}")
+                raise ClosureError(
+                    f"could not create temporary base worktree: {add.stderr.strip()}"
+                )
             prepare_base_worktree(repo, base_tree, package)
+            require_prebuilt_dependencies(base_tree, package)
             base_pretty = pretty_dump(base_tree, package, changed_names)
             current_pretty = pretty_dump(repo, package, changed_names, build=False)
-        except (ClosureError, OSError) as error:
-            return fail(f"ERROR: could not compare printed closure declarations with {args.base}: {error}")
+        except (ClosureError, OSError, UnicodeError) as error:
+            status = fail(
+                f"ERROR: could not compare printed closure declarations with {args.base}: {error}"
+            )
         finally:
-            if base_tree.exists():
-                subprocess.run(
-                    ["git", "worktree", "remove", "--force", str(base_tree)],
-                    cwd=repo, capture_output=True, text=True, check=False,
-                )
-            shutil.rmtree(parent, ignore_errors=True)
+            for problem in remove_base_worktree(repo, parent, base_tree):
+                status = fail(f"ERROR: {problem}")
+        if status != 0:
+            return status
 
     for name in sorted(old.keys() | rows.keys()):
         before = old.get(name)
