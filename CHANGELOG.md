@@ -168,13 +168,16 @@ cross-version compatibility promise.
   `boundary_apply_binary` and `mem_coordinateCycles_binary`, with unchanged names and statements.
   `TDA.Simplicial.Patch.pair_of_card_two_subset_triple` and
   `TDA.Simplicial.Localization.strip_hyps` are public.
-- The ordered-face chain-complex API exposes `swapDeletion`, `deletedFace_twice`, and
-  `doubleTerm`, with involution, distinctness, pair cancellation, boundary expansion, and total
-  cancellation theorems.
-- Twenty headline results use the statement-only Comparator contract. Coverage matches each
-  challenge theorem to its production statement, Comparator checks the solution and permitted
-  axioms, and `scripts/comparator/closure-record.tsv` hashes reachable project declaration types
-  and non-theorem values.
+- The ordered-face chain-complex API exposes `swapDeletion` with `swapDeletion_involutive` and
+  `swapDeletion_ne`, `deletedFace_twice`, and `doubleTerm` with `doubleTerm_pair`,
+  `boundary_on_signed_sum` and `double_sum_zero`.
+- Comparator coverage of the headline results grows from the one pilot target to thirty-seven.
+  Seventeen use independent references (`comparator.json`), which Comparator checks against the
+  production theorems. Twenty use the statement-only contract (`comparator-statements.json`):
+  coverage matches each challenge theorem to its production statement, Comparator checks the
+  solution and permitted axioms, and `scripts/comparator/closure-record.tsv` hashes reachable
+  project declaration types and non-theorem values. The two remaining headline results are
+  definitions and are exempt.
 - `LabeledSupportIntervalPresentation` in `TDA.Persistence.LabeledOccurrencePresentation` lets
   a client present a left-bounded pointwise finite-dimensional module by finite and essential
   occurrence labels. Its `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the
