@@ -454,7 +454,7 @@ echo 'PASS [Frontier diff refuses a base commit without a Frontier record before
 run_frontier_diff GIT_DIR="$tmp/no-such-git-dir" GIT_INDEX_FILE="$tmp/decoy-index"
 if [ "$status" -ne 1 ]; then
   cat "$based/out.log" >&2
-  echo "FAIL [frontier caller Git variables]: expected the current-side build stub to exit 1, got $status" >&2
+  echo "FAIL [frontier caller Git variables]: expected the wrapper to exit 1, got $status" >&2
   exit 1
 fi
 if ! grep -Fq 'could not build' "$based/out.log"; then
