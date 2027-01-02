@@ -1,3 +1,107 @@
+TDA.Persistence.CoordinateInterleaving	structure/inductive	u,w	7376662110172653835	-
+TDA.Persistence.CoordinateInterleaving.mk	constructor	u,w	11856974207070533882	-
+TDA.Persistence.CoordinateShift.compIso	definition	u,w	1107379521145101890	635395080548554974
+TDA.Persistence.CoordinateShift.compIso._proof_1	theorem, generated auxiliary	-	8251804118867748690	-
+TDA.Persistence.CoordinateShift.reindexIso	definition	u,w	16617935912420053249	4355322692397431048
+TDA.Persistence.CoordinateShift.reindexIso._proof_1	theorem, generated auxiliary	-	6645130504768186819	-
+TDA.Persistence.CoordinateShift.shift	definition	u,w	15207591519487060688	3203296398896299611
+TDA.Persistence.CoordinateShift.shift._proof_1	theorem, generated auxiliary	u_1,u_2	3911020366837567600	-
+TDA.Persistence.CoordinateShift.shift._proof_2	theorem, generated auxiliary	u_1,u_2	2341499334173213785	-
+TDA.Persistence.CoordinateShift.transition	definition	u,w	16876056951788350742	16031858157441665923
+TDA.Persistence.CoordinateShift.transition._proof_1	theorem, generated auxiliary	-	5554227823751214783	-
+TDA.Persistence.CoordinateShift.transition._proof_2	theorem, generated auxiliary	-	14951951518883371568	-
+TDA.Persistence.CoordinateShift.transition._proof_3	theorem, generated auxiliary	u_1,u_2	11590551650989713554	-
+TDA.Persistence.CoordinateShift.translation	definition	-	5872848345240813146	7823011392193030494
+TDA.Persistence.CoordinateShift.translation._proof_1	theorem, generated auxiliary	-	18162779975015783992	-
+TDA.Persistence.GradedFree.GradedGenerators	structure/inductive	v,w	697754906386221250	-
+TDA.Persistence.GradedFree.GradedGenerators.Carrier	definition	v,w	13591977326475524863	12132262292374286495
+TDA.Persistence.GradedFree.GradedGenerators.grade	definition	v,w	13598844911204613225	3400730653790059239
+TDA.Persistence.GradedFree.GradedGenerators.mk	constructor	v,w	14268587359056074051	-
+TDA.Persistence.GradedFree.Presentation	structure/inductive	u,v,w	4889298625720172405	-
+TDA.Persistence.GradedFree.Presentation.generators	definition	u,v,w	85584606751982625	18395475012325239774
+TDA.Persistence.GradedFree.Presentation.mk	constructor	u,v,w	2269853737640661494	-
+TDA.Persistence.GradedFree.Presentation.ofRelations	definition	u,v,w	18352626580429191710	8080592605073752343
+TDA.Persistence.GradedFree.Presentation.presented	definition	u,v,w	2458057979968449070	14444233288445988668
+TDA.Persistence.GradedFree.Presentation.presented._proof_1	theorem, generated auxiliary	u_1,u_2,u_3	15184301244839070575	-
+TDA.Persistence.GradedFree.Presentation.relationMap	definition	u,v,w	8250513830653287145	1117400881997968608
+TDA.Persistence.GradedFree.Presentation.relations	definition	u,v,w	85584606751982625	14033869564626196869
+TDA.Persistence.GradedFree.fiber	definition	u,v,w	15751578258600622502	5344243426131563001
+TDA.Persistence.GradedFree.fiberEquiv	definition	u,v,w	8413925487434051011	14671267562776710757
+TDA.Persistence.GradedFree.fiberLift	definition	u,v,w,u_1	16491761520633266931	9995050650538633004
+TDA.Persistence.GradedFree.fiberLift._proof_1	theorem, generated auxiliary	u_1	11591012951133580246	-
+TDA.Persistence.GradedFree.fiberLift._proof_2	theorem, generated auxiliary	u_1	2744663728124194126	-
+TDA.Persistence.GradedFree.lift	definition	u,v,w	12667389072042238385	18310173680369292088
+TDA.Persistence.GradedFree.lift._proof_1	theorem, generated auxiliary	u_1,u_2	4784556285759435958	-
+TDA.Persistence.GradedFree.lift._proof_2	theorem, generated auxiliary	u_1,u_2,u_3	5191066295893873116	-
+TDA.Persistence.GradedFree.module	definition	u,v,w	15751453961689042759	8602674606541753007
+TDA.Persistence.GradedFree.module._proof_1	theorem, generated auxiliary	u_1,u_2,u_3	16809076174312909386	-
+TDA.Persistence.GradedFree.module._proof_2	theorem, generated auxiliary	u_1,u_2,u_3	1529321769462163713	-
+TDA.Persistence.GradedFree.module._proof_3	theorem, generated auxiliary	u_1,u_2,u_3	9361484496508303725	-
+TDA.Persistence.GradedFree.module._proof_4	theorem, generated auxiliary	u_1,u_2,u_3	11079601109471352358	-
+TDA.Persistence.GradedFree.module._proof_5	theorem, generated auxiliary	u_1,u_2,u_3	15971784253884705298	-
+TDA.Persistence.InterleavingComplexity.PairCode	definition	-	13787700963599611948	8733858599433113512
+TDA.Persistence.InterleavingComplexity.PointCode	definition	-	13787700963599611948	6477180606580616049
+TDA.Persistence.InterleavingComplexity.PresCode	definition	-	13787700963599611948	17890247097599525536
+TDA.Persistence.InterleavingComplexity.RatCode	definition	-	13787700963599611948	15167775788411503912
+TDA.Persistence.InterleavingComplexity.distancePromise	definition	-	8827302035760138268	18004237462695970480
+TDA.Persistence.InterleavingComplexity.distancePromise._proof_1	theorem, generated auxiliary	-	9537921173382730723	-
+TDA.Persistence.InterleavingComplexity.distancePromise_disjoint	theorem	-	12460184535236575102	-
+TDA.Persistence.InterleavingComplexity.encPair	definition	-	8250971550680245942	15057855728265144915
+TDA.Persistence.InterleavingComplexity.encPointCode	definition	-	18079986223117698555	4813311644241442934
+TDA.Persistence.InterleavingComplexity.encPresCode	definition	-	3600833181553353767	493944522773507171
+TDA.Persistence.InterleavingComplexity.encRatCode	definition	-	9966184435181224198	10435563409058437454
+TDA.Persistence.InterleavingComplexity.oneYes	definition	-	14770150332502415917	309375301667503021
+TDA.Persistence.InterleavingComplexity.pairHasDistance	definition	-	1182815466656201090	10801035951815744177
+TDA.Persistence.InterleavingComplexity.parse	definition	-	4430147576979279841	10634997852894025976
+TDA.Persistence.InterleavingComplexity.parsePresentation	definition	-	8242825415180649102	11019015626494626978
+TDA.Persistence.InterleavingComplexity.pointCodeValue	definition	-	3081849399381806645	13302358420605317832
+TDA.Persistence.InterleavingComplexity.problem	definition	-	1398036680009101683	9522714441799532941
+TDA.Persistence.InterleavingComplexity.ratCodeValue	definition	-	1796499602538269592	563228829860393643
+TDA.Persistence.MatrixPresentation	structure/inductive	u,v	5567442188836510263	-
+TDA.Persistence.MatrixPresentation.coefficients	definition	u,v	3138418166303549851	11289808274454817418
+TDA.Persistence.MatrixPresentation.generatorGrade	definition	u,v	18335914014148888824	3224347357473866803
+TDA.Persistence.MatrixPresentation.generators	definition	u,v	2299618643846414804	10808982928221857271
+TDA.Persistence.MatrixPresentation.mk	constructor	u,v	5631404652885234611	-
+TDA.Persistence.MatrixPresentation.relationGrade	definition	u,v	17067330848082841380	2669954735996546740
+TDA.Persistence.MatrixPresentation.relationVector	definition	u,v	15498747866410138676	6398085334634958767
+TDA.Persistence.MatrixPresentation.relationVector._proof_1	theorem, generated auxiliary	-	3755945432689621110	-
+TDA.Persistence.MatrixPresentation.relationVector._proof_2	theorem, generated auxiliary	u_1,u_2	2994012869983509190	-
+TDA.Persistence.MatrixPresentation.relations	definition	u,v	2299618643846414804	6317451331961543151
+TDA.Persistence.MatrixPresentation.toPresentation	definition	u,v	924035149803652516	5126526549265037694
+TDA.Persistence.PModule	definition	u,v,w	9401234286208902322	8215323105894353331
+TDA.Persistence.RationalPresentationInput.RawInput	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.RationalPresentationInput.RawInput.left	definition	-	15274021775619560393	10834560365793302323
+TDA.Persistence.RationalPresentationInput.RawInput.mk	constructor	-	784432170058602383	-
+TDA.Persistence.RationalPresentationInput.RawInput.right	definition	-	15274021775619560393	216335265310744451
+TDA.Persistence.RationalPresentationInput.RawPresentation	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.RationalPresentationInput.RawPresentation.coefficients	definition	-	7131912843359021641	8175913805619919314
+TDA.Persistence.RationalPresentationInput.RawPresentation.generatorCount	definition	-	8503506871091457189	12774618175560564390
+TDA.Persistence.RationalPresentationInput.RawPresentation.generatorGrade	definition	-	4825711317671178169	12280223645232849812
+TDA.Persistence.RationalPresentationInput.RawPresentation.mk	constructor	-	8116996228568260666	-
+TDA.Persistence.RationalPresentationInput.RawPresentation.relationCount	definition	-	8503506871091457189	6239422853032262172
+TDA.Persistence.RationalPresentationInput.RawPresentation.relationGrade	definition	-	5055126634348024437	6703589163423273534
+TDA.Persistence.RationalPresentationInput.ValidatedInput	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.RationalPresentationInput.ValidatedInput.left	definition	-	11720841971146223952	8337232289434572569
+TDA.Persistence.RationalPresentationInput.ValidatedInput.mk	constructor	-	6130165363709010809	-
+TDA.Persistence.RationalPresentationInput.ValidatedInput.right	definition	-	11720841971146223952	5383599998997633914
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation.mk	constructor	-	16927906582373173027	-
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation.presentedModule	definition	-	17933098160897381494	8892221275263327887
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation.raw	definition	-	2832298500311772056	1693253864448782673
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation.toMatrixPresentation	definition	-	16542182593203627647	168688591549193476
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation.toMatrixPresentation._proof_1	theorem, generated auxiliary	-	17619592609454223273	-
+TDA.Persistence.RationalPresentationInput.ValidationError	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.RationalPresentationInput.ValidationError.gradedSupportViolation	constructor	-	1966341351317116451	-
+TDA.Persistence.RationalPresentationInput.supportCheck	definition	-	7014754173817480213	7455742539472811551
+TDA.Persistence.RationalPresentationInput.validate	definition	-	13230984042410253163	364459357639008515
+TDA.Persistence.RationalPresentationInput.validate._proof_1	theorem, generated auxiliary	-	9051899544369957283	-
+TDA.Persistence.RationalPresentationInput.validateInput	definition	-	17945174521564071603	18386515923463077012
+TDA.Persistence.coordinateInterleavingDistance	definition	u,w	4833452454457485954	8712108013603506057
+TDA.Persistence.realCoordinatePreorderCategory	definition	-	6905520863293719576	7712697102033606375
+TDA.Persistence.reindex	definition	u,v,w,x	389375783933318869	10328957825568107071
+TDA.Persistence.reindexNatTrans	definition	u,v,w,x	10749901863517268986	13684161850619452127
+TDA.Persistence.structureMap	definition	u,v,w	8638462116688886298	18406725895084573118
+TDA.Persistence.structureMapLinear	definition	u,v,w	16756177349090489090	16394697327423552633
 TDA.Reeb.Complexity.Cut	structure/inductive	-	13787700963599611948	-
 TDA.Reeb.Complexity.Cut.Below	definition	-	8012236459101454916	3500274840066149859
 TDA.Reeb.Complexity.Cut.Below.match_1	definition, generated auxiliary	u_1	16916916114759749205	15489801128832839979
@@ -229,6 +333,10 @@ TDA.Topology.componentMap._proof_1	theorem, generated auxiliary	u_1,u_2	16172746
 TDA.Topology.preimageSetInclusion	definition	u,v	15057998911236795925	6774831967854022030
 TDA.Topology.preimageSetInclusion._proof_1	theorem, generated auxiliary	u_1,u_2	4619424155572251268	-
 TDA.Topology.preimageSetInclusion._proof_2	theorem, generated auxiliary	u_1,u_2	16833228816296156927	-
+_private.TDA.Persistence.InterleavingComplexity.Wire.Format.0.TDA.Persistence.InterleavingComplexity.pointShape	definition, private	-	13813633174257248039	2319215352821244903
+_private.TDA.Persistence.InterleavingComplexity.Wire.Format.0.TDA.Persistence.InterleavingComplexity.presentationDenominators	definition, private	-	6171432714506300348	16942644755402869881
+_private.TDA.Persistence.InterleavingComplexity.Wire.Format.0.TDA.Persistence.InterleavingComplexity.presentationShape	definition, private	-	6171432714506300348	486285088513397817
+_private.TDA.Persistence.RationalPresentationInput.0.TDA.Persistence.RationalPresentationInput.supportAt	definition, private	-	4909908743817100850	5121691136573372072
 _private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN	definition, private	-	3401832043304911329	6132479031126469214
 _private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN._f	definition, generated auxiliary, private	-	2171754511045498532	9777949001185924084
 _private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN._proof_3	theorem, generated auxiliary, private	-	3887842801123434825	-
