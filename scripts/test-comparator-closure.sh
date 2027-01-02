@@ -391,14 +391,19 @@ PY
 
 # A Frontier diff checks that its base commit has a Frontier record before any build. A copy of the
 # wrapper runs in its own throwaway repository, with a stand-in scripts/lean.sh that logs each call
-# and fails. Fixture git reads no global or system configuration, installs no template, runs no
+# and each GIT_ variable it receives, and fails. Fixture git reads no global or system configuration, installs no template, runs no
 # hook and never looks for a repository above the suite's temporary directory.
 based="$tmp/recorded-base"
 mkdir -p "$based/scripts" "$based/frontier"
 cp scripts/check-comparator-closure.sh "$based/scripts/"
 cat > "$based/scripts/lean.sh" <<'SH'
 #!/usr/bin/env bash
-printf '%s\n' "$*" >>"$(dirname "$0")/../lean.log"
+{
+  printf '%s\n' "$*"
+  for name in $(compgen -e); do
+    case "$name" in GIT_*) printf 'environment %s\n' "$name" ;; esac
+  done
+} >>"$(dirname "$0")/../lean.log"
 exit 1
 SH
 chmod +x "$based/scripts/lean.sh"
@@ -418,11 +423,12 @@ fixture_commit() {
   fixture_git -c user.name=fixture -c user.email=fixture@example.invalid add -A
   fixture_git -c user.name=fixture -c user.email=fixture@example.invalid commit -qm fixture
 }
+# Any arguments are variable assignments for the wrapper's environment only.
 run_frontier_diff() {
   rm -f "$based/lean.log"
   status=0
-  bash "$based/scripts/check-comparator-closure.sh" --frontier diff HEAD >"$based/out.log" 2>&1 \
-    || status=$?
+  env "$@" bash "$based/scripts/check-comparator-closure.sh" --frontier diff HEAD \
+    >"$based/out.log" 2>&1 || status=$?
 }
 printf '/.agents/\n/lean.log\n/out.log\n' >"$based/.gitignore"
 fixture_git init -q --template=
@@ -445,6 +451,15 @@ if [ "$status" -ne 1 ] || ! grep -Fq 'could not build' "$based/out.log" \
   exit 1
 fi
 echo 'PASS [Frontier diff refuses a base commit without a Frontier record before any build; a recorded base reaches the build]'
+run_frontier_diff GIT_DIR="$tmp/no-such-git-dir" GIT_INDEX_FILE="$tmp/decoy-index"
+if [ "$status" -ne 1 ] || ! grep -Fq 'could not build' "$based/out.log" \
+    || [ "$(cat "$based/lean.log")" != 'lake build TDAFrontier FrontierComparatorStatements.Challenge' ] \
+    || [ -e "$tmp/decoy-index" ]; then
+  { cat "$based/out.log"; cat "$based/lean.log" 2>/dev/null || true; } >&2
+  echo "FAIL [frontier recorded base]: a caller's GIT_DIR or GIT_INDEX_FILE reached the wrapper's git or the build" >&2
+  exit 1
+fi
+echo 'PASS [Frontier diff with GIT_DIR and GIT_INDEX_FILE set by its caller reaches the build of a recorded base; the build receives neither and the index file is not created]'
 
 # The Frontier package: its record contains the TDA and TDAFrontier declarations its targets
 # reach, and a changed TDAFrontier definition fails the check.

@@ -9,6 +9,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
+# A calling hook's repository-local git variables must not redirect the git calls made here.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
 
 package=root
 if [ "${1:-}" = --frontier ]; then package=frontier; shift; fi
