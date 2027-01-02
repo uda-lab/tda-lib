@@ -41,9 +41,16 @@ STATEMENT_CONTRACT = {
     "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
     "theorem_names": [STATEMENT_ALIAS],
 }
-FRONTIER_NAMES = ["TDA.Frontier.hard"]
+FRONTIER_NAMES = ["TDA.Frontier.hard", "TDA.Frontier.pending"]
+FRONTIER_EX = "frontier/scripts/comparator/exemptions.json"
 FRONTIER_EXEMPTIONS = [
-    {"name": "TDA.Frontier.hard", "reason": "no-runner", "detail": "d", "issue": 1}]
+    {"name": "TDA.Frontier.pending", "reason": "not-yet-authored", "detail": "d", "issue": 1}]
+FRONTIER_STATEMENT_TARGET = "TDA.Frontier.hard"
+FRONTIER_STATEMENT_ALIAS = "ComparatorStatement.TDA.Frontier.hard"
+FRONTIER_STATEMENT_CONTRACT = dict(
+    STATEMENT_CONTRACT, challenge_module="FrontierComparatorStatements.Challenge",
+    solution_module="FrontierComparatorStatements.Solution",
+    theorem_names=[FRONTIER_STATEMENT_ALIAS])
 REASONS = ("private-closure, auto-universe, definition-not-theorem, no-runner, "
            "not-yet-authored")
 
@@ -78,7 +85,10 @@ def make_repo(repo: Path) -> None:
         "ComparatorStatements/Challenge/Fixture.lean":
             "import TDA.Fixture\n",
         "frontier/README.md": listing(FRONTIER_NAMES),
-        "frontier/scripts/comparator/exemptions.json": json.dumps(FRONTIER_EXEMPTIONS),
+        FRONTIER_EX: json.dumps(FRONTIER_EXEMPTIONS),
+        "frontier/comparator-statements.json": json.dumps(FRONTIER_STATEMENT_CONTRACT),
+        "frontier/scripts/print_axioms/Fixture.lean":
+            "import TDAFrontier\n" + "".join(f"#print axioms {n}\n" for n in FRONTIER_NAMES),
     }
     for rel, text in files.items():
         (repo / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -131,9 +141,11 @@ def main() -> int:
                                root["targets"], root["statement_targets"]),
               ([], NAMES, [["TDA.Fixture.hidden", "private-closure"]],
                ["TDA.Fixture.covered"], [[STATEMENT_ALIAS, STATEMENT_TARGET]]))
-        check("frontier_no_runner", (frontier["input_errors"], frontier["headlines"],
-                                     frontier["targets"]),
-              ([], FRONTIER_NAMES, []))
+        check("frontier_fixture", (frontier["input_errors"], frontier["headlines"],
+                                   frontier["exemptions"], frontier["targets"],
+                                   frontier["statement_targets"]),
+              ([], FRONTIER_NAMES, [["TDA.Frontier.pending", "not-yet-authored"]], [],
+               [[FRONTIER_STATEMENT_ALIAS, FRONTIER_STATEMENT_TARGET]]))
 
         # The files read are chosen by --package alone.
         hostile = clean_env() | {"TDA_COVERAGE_LIBRARY": "TDA",
@@ -212,6 +224,12 @@ def main() -> int:
         check("no_runner_in_root", ex_errors([dict(e0, reason="no-runner")]),
               [f"{EX}: {e0['name']}: reason no-runner is only for a package that has no "
                "Comparator run"])
+        # The Frontier package now has a Comparator run, so `no-runner` is no reason there either.
+        f0 = FRONTIER_EXEMPTIONS[0]
+        check("no_runner_in_frontier",
+              ex_errors([dict(f0, reason="no-runner")], package="frontier", rel=FRONTIER_EX),
+              [f"{FRONTIER_EX}: {f0['name']}: reason no-runner is only for a package that has "
+               "no Comparator run"])
         check("exemption_blank_detail", ex_errors([dict(e0, detail=" ")]),
               [f"{EX}: {e0['name']}: detail must be a non-empty string"])
         for label, issue in [("issue_zero", 0), ("issue_string", "1"), ("issue_bool", True),
@@ -316,12 +334,32 @@ def main() -> int:
         check("statement_contract_overlap", overlap,
               [f"{STATEMENT_TARGET} is targeted in both Comparator forms"])
 
-        # Frontier: no Comparator run, so a contract file is an input error.
+        # Frontier: only a statement-only contract, so a reference contract file is an input
+        # error; the statement-only contract names the Frontier library and Frontier pins.
         check("frontier_contract",
               errors_after(repo, out, "frontier/comparator.json", json.dumps(CONTRACT),
                            "frontier"),
-              ["frontier/comparator.json: this package has no Comparator run, so it has no "
+              ["frontier/comparator.json: this package has only a statement-only Comparator "
                "contract"])
+
+        def frontier_statement_errors(value):
+            return errors_after(repo, out, "frontier/comparator-statements.json",
+                                json.dumps(value), "frontier")
+
+        check("frontier_statement_root_library",
+              frontier_statement_errors(STATEMENT_CONTRACT),
+              ["frontier/comparator-statements.json: challenge_module must be "
+               "\"FrontierComparatorStatements.Challenge\""])
+        check("frontier_statement_root_pin",
+              frontier_statement_errors(dict(FRONTIER_STATEMENT_CONTRACT,
+                                             theorem_names=[STATEMENT_ALIAS])),
+              [f"frontier/comparator-statements.json: production target {STATEMENT_TARGET} "
+               "is not pinned"])
+        (repo / "frontier/comparator-statements.json").rename(tmp / "frontier-statements.json")
+        missing_frontier_contract = step(repo, "frontier", out)["input_errors"]
+        (tmp / "frontier-statements.json").rename(repo / "frontier/comparator-statements.json")
+        check("frontier_statement_contract_missing", missing_frontier_contract,
+              ["frontier/comparator-statements.json: cannot read: No such file or directory"])
 
         # The rendered Lean strings.
         errors_after(repo, out, DOC, f'{BEGIN}\n- `TDA.a"b\\c`\n{END}\n')
@@ -477,12 +515,16 @@ def main() -> int:
                      "scripts/lib/comparator-coverage.py"):
             check(f"root_routes {path}", routed(paths=[path]), 0)
         for path in ("frontier/README.md", "frontier/comparator.json",
+                     "frontier/comparator-statements.json",
                      "frontier/scripts/comparator/exemptions.json",
+                     "frontier/scripts/comparator/closure-record.tsv",
+                     "scripts/check-comparator.sh", "scripts/check-comparator-closure.sh",
+                     "scripts/lib/comparator-closure-record.py",
                      "scripts/lib/comparator-coverage.py"):
             check(f"frontier_routes {path}", routed("--frontier", paths=[path]), 0)
-        for path in ("comparator-statements.json", "scripts/comparator/closure-record.tsv",
-                     "scripts/check-comparator-closure.sh"):
-            check(f"frontier_skips_statement_only {path}", routed("--frontier", paths=[path]), 1)
+        for path in ("comparator-statements.json", "scripts/comparator/closure-record.tsv"):
+            check(f"frontier_skips_root_statement_only {path}",
+                  routed("--frontier", paths=[path]), 1)
 
     if failures:
         print(f"Comparator coverage input self-test FAILED: {failures} of {cases} case(s)")

@@ -14,6 +14,10 @@
 # `--frontier` runs the same file for the TDAFrontier library from frontier/ (see the
 # file's header comment), against frontier/scripts/print_axioms/*.lean.
 #
+# Each package's statement-only challenge library (ComparatorStatements.Challenge, or
+# FrontierComparatorStatements.Challenge with `--frontier`) is built and imported as well, so the
+# coverage step can compare each ComparatorStatement alias with its production theorem.
+#
 # The Comparator coverage step is appended to the file and runs in the same environment:
 # scripts/lib/comparator-coverage.py reads the inputs of the package this wrapper checks (root,
 # or Frontier with `--frontier`) and writes them in front of
@@ -53,11 +57,14 @@ work_dir="$(mktemp -d "$ROOT/.agents/scratch/coverage.XXXXXX")"
 trap 'rm -rf "$work_dir"' EXIT
 SCRIPT="$work_dir/check_axiom_coverage.lean"
 if [ "$package" = frontier ]; then
-  sed 's/^import TDA$/import TDAFrontier/' scripts/check_axiom_coverage.lean > "$SCRIPT"
-  if ! grep -qx 'import TDAFrontier' "$SCRIPT"; then
+  awk '{ if ($0 == "import TDA") print "import TDAFrontier\nimport FrontierComparatorStatements.Challenge"; else print }' \
+    scripts/check_axiom_coverage.lean > "$SCRIPT"
+  if [ "$(grep -cx 'import TDAFrontier' "$SCRIPT")" -ne 1 ] || \
+     [ "$(grep -cx 'import FrontierComparatorStatements.Challenge' "$SCRIPT")" -ne 1 ]; then
     echo "ERROR: no line 'import TDA' in scripts/check_axiom_coverage.lean to rewrite." >&2
     exit 1
   fi
+  (cd "$ROOT/frontier" && "$ROOT/scripts/lean.sh" lake build FrontierComparatorStatements.Challenge)
 else
   awk '{ print; if ($0 == "import TDA") print "import ComparatorStatements.Challenge" }' \
     scripts/check_axiom_coverage.lean > "$SCRIPT"

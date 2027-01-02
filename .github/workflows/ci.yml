@@ -300,9 +300,11 @@ jobs:
     timeout-minutes: 60
     env:
       LEAN_NUM_THREADS: '2'
+    # Lake's Comparator sandbox hides /home, where the workspace lies; the TDA package at `..` of
+    # frontier/ must stay visible, so every step after the bind mount runs from /mnt/work/tda-lib.
     defaults:
       run:
-        working-directory: frontier
+        working-directory: /mnt/work/tda-lib/frontier
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
@@ -313,6 +315,12 @@ jobs:
           lint: false
           use-mathlib-cache: false
           use-github-cache: false
+      - name: Show the checkout outside the directories Lake's sandbox hides
+        working-directory: ${{ github.workspace }}
+        run: |
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /mnt/work
+          mkdir /mnt/work/tda-lib
+          sudo mount --bind "$GITHUB_WORKSPACE" /mnt/work/tda-lib
       - name: Fetch pinned mathlib cache
         run: ../scripts/lean.sh lake exe cache get
       - name: Check TDA Frontier

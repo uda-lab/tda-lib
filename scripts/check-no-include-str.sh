@@ -6,12 +6,15 @@
 # The lexer does not recognise every interpolation form; this guard inherits those accepted limits
 # (see Issue #1954).
 # Escaped names spelled `«include_str»` may also be rejected; this is fail-closed.
+# `--frontier` scans the Frontier statement-only library instead of the project sources.
 # Residual limitation: other elaboration-time file reads (`IO` in `run_cmd`, `#eval`, or custom
 # elaborators) are not detected.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+inventory=--source
+if [ "${1:-}" = --frontier ]; then inventory=--frontier-source; fi
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -84,8 +87,8 @@ read_source_records() {
   fi
 }
 
-if ! read_source_records --source-dirs "source directory list" "$dirs" || \
-    ! read_source_records --source-roots "source root list" "$roots"; then
+if ! read_source_records "$inventory-dirs" "source directory list" "$dirs" || \
+    ! read_source_records "$inventory-roots" "source root list" "$roots"; then
   exit 1
 fi
 

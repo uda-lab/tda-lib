@@ -12,8 +12,27 @@ this directory to fetch the pinned mathlib cache and check the package:
 ```
 
 The check fails before compilation if the mathlib cache is incomplete. It runs the
-package build, hole and custom-axiom guards, live pin audit, and theorem coverage check
-through the repository's guarded Lean wrapper and build exclusion.
+package build, hole and custom-axiom guards, live pin audit, theorem coverage check, the
+statement-only Comparator contract in `comparator-statements.json` and the check of its closure
+record `scripts/comparator/closure-record.tsv` through the repository's guarded Lean wrapper and
+build exclusion. The record lists the TDA and TDAFrontier declarations that each target's
+statement reaches. mathlib and cslib declarations are not recorded; `lake-manifest.json` pins
+their revisions, and `lean-toolchain` pins the Lean toolchain.
+
+Comparator's sandbox hides `/home`, `/root`, `/run`, `/tmp` and `/var` in at least one of its
+steps, and this package needs the repository root at `..` to stay visible inside it. The checkout
+must therefore lie outside these directories. From a checkout inside them, `scripts/check.sh
+--frontier` and `scripts/check-comparator.sh --frontier` stop with exit 2 before they build
+anything. Such a
+checkout can be bind-mounted at a visible path and checked from there, for example:
+
+```sh
+sudo mkdir -p /mnt/tda-lib
+sudo mount --bind <checkout> /mnt/tda-lib
+```
+
+`TDA.Reeb.Complexity.gi_to_reeb` is the one statement-only Comparator target; the eighteen other
+headline results are exempt in `scripts/comparator/exemptions.json` as not yet authored.
 
 The Frontier build writes its dependencies and outputs under `.lake/` in this directory
 and may also populate the root `.lake/build/` for its local TDA dependency.

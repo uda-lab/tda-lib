@@ -32,7 +32,8 @@ private def auditIsProjectModule (library moduleName : String) : Bool :=
   moduleName == library || moduleName.startsWith (library ++ ".")
 
 private def auditIsComparatorLibrary (library : String) : Bool :=
-  library == "ComparatorChallenge" || library == "ComparatorStatements.Challenge"
+  library == "ComparatorChallenge" || library == "ComparatorStatements.Challenge" ||
+    library == "FrontierComparatorStatements.Challenge"
 
 private def auditSorryAxiomName : Name := Name.str Name.anonymous "sorryAx"
 

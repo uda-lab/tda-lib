@@ -175,8 +175,8 @@ else
   if [ "$status" -eq 1 ]; then pass classifier_prose_and_nested_config; else fail classifier_prose_and_nested_config "unexpected classifier status $status"; fi
 fi
 # #1882: every script that `scripts/check.sh --frontier` runs triggers the hosted `frontier` job:
-# the guards, audits and helpers named here, and every script check.sh names except the two it
-# runs for the TDA library only.
+# the guards, audits and helpers named here, and every script check.sh names except the
+# incremental gate, which it runs for the TDA library only.
 frontier_gate_scripts="$(
   printf '%s\n' scripts/check-axioms.sh scripts/check-axiom-coverage.sh scripts/check_axiom_coverage.lean \
     scripts/check-root-aggregator.sh scripts/check-no-sorry.sh scripts/check-no-custom-axiom.sh \
@@ -184,9 +184,10 @@ frontier_gate_scripts="$(
     scripts/lib/check-comparator-sorry.py \
     scripts/lib/lake-artifact-cache.sh scripts/lib/resources.sh \
     scripts/lib/all-declarations-sorry-audit.lean scripts/lib/build-change-classifier.py \
-    scripts/lib/comparator-coverage-body.lean scripts/lib/write-sorry-markers.sh
+    scripts/lib/comparator-coverage-body.lean scripts/lib/write-sorry-markers.sh \
+    scripts/lib/comparator-closure-record.py scripts/lib/comparator-closure-record-body.lean
   grep -oE 'scripts/[A-Za-z0-9_./-]+[.](sh|awk|py|lean)' "$ROOT/scripts/check.sh" \
-    | grep -vxE 'scripts/check-(incremental|comparator|comparator-closure)[.]sh'
+    | grep -vxE 'scripts/check-incremental[.]sh'
 )"
 if python3 -I -B - "$classifier" "$frontier_gate_scripts" <<'PY'
 import ast
@@ -752,6 +753,14 @@ source_dir_case statement_comparator_config_skips_frontier_gate 1 \
   'comparator-statements.json' --frontier
 source_dir_case statement_closure_record_skips_frontier_gate 1 \
   'scripts/comparator/closure-record.tsv' --frontier
+source_dir_case frontier_statement_config_runs_frontier_gate 0 \
+  'frontier/comparator-statements.json' --frontier
+source_dir_case frontier_closure_record_runs_frontier_gate 0 \
+  'frontier/scripts/comparator/closure-record.tsv' --frontier
+source_dir_case frontier_statement_data_runs_frontier_gate 0 \
+  'frontier/FrontierComparatorStatements/Challenge/data/X.txt' --frontier
+source_dir_case frontier_statement_data_skips_root_gate 1 \
+  'frontier/FrontierComparatorStatements/Challenge/data/X.txt'
 source_dir_case frontier_source_data_is_build_relevant 0 'frontier/TDAFrontier/sources/X.src'
 source_dir_case frontier_source_data_runs_frontier_gate 0 \
   'frontier/TDAFrontier/sources/X.src' --frontier
@@ -808,14 +817,17 @@ for package_file, package_dir in (("lakefile.toml", ""),
             if package_dir == "frontier":
                 configured_frontier.append(source_dir)
 
-if tuple(sorted(configured)) != tuple(sorted(classifier.PROJECT_SOURCE_DIRS)):
+# The Frontier statement-only library has its own inventories, read by the Frontier gate only.
+inventory_dirs = classifier.PROJECT_SOURCE_DIRS + classifier.FRONTIER_STATEMENT_DIRS
+inventory_roots = classifier.PROJECT_SOURCE_ROOTS + classifier.FRONTIER_STATEMENT_ROOTS
+if tuple(sorted(configured)) != tuple(sorted(inventory_dirs)):
     raise SystemExit(
-        f"classifier source dirs {classifier.PROJECT_SOURCE_DIRS!r} do not match "
+        f"classifier source dirs {inventory_dirs!r} do not match "
         f"Lake roots {configured!r}"
     )
-if tuple(sorted(configured_roots)) != tuple(sorted(classifier.PROJECT_SOURCE_ROOTS)):
+if tuple(sorted(configured_roots)) != tuple(sorted(inventory_roots)):
     raise SystemExit(
-        f"classifier source roots {classifier.PROJECT_SOURCE_ROOTS!r} do not match "
+        f"classifier source roots {inventory_roots!r} do not match "
         f"Lake roots {configured_roots!r}"
     )
 if tuple(sorted(configured_frontier)) != tuple(sorted(classifier.FRONTIER_SOURCE_DIRS)):

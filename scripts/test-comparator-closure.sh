@@ -2,6 +2,10 @@
 # Seeded test of the statement-closure record walk and its fail-closed comparison.
 set -euo pipefail
 unset TDA_COVERAGE_LIBRARY TDA_PIN_ADVISORY_BASE
+# Unset every exported variable of the suite's environment whose name starts with GIT_.
+for name in $(compgen -e); do
+  case "$name" in GIT_*) unset "$name" ;; esac
+done
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 if [ "$#" -ne 0 ]; then
@@ -152,7 +156,7 @@ spec = importlib.util.spec_from_file_location("closure_record", path)
 module = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = module
 spec.loader.exec_module(module)
-script = module.pretty_script([
+script = module.pretty_script(module.PACKAGES["root"], [
     "_private.TDA.Persistence.FaceOrderTemplate.0.TDA.Persistence.birthFaceIndex"
 ])
 if "Lean.Name.num" not in script or "Lean.Name.str" not in script:
@@ -283,16 +287,37 @@ expect_check_failure removed_dependency 'COMPARATOR CLOSURE STALE: TDA.CoverageF
 
 # Base worktrees get independent package directories and reject unavailable revisions offline.
 python3 - "$tmp/scripts/lib/comparator-closure-record.py" "$tmp/base-preparation" <<'PY'
-import importlib.util, json, pathlib, subprocess, sys
+import importlib.util, json, os, pathlib, subprocess, sys
 module_path, scratch = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+scratch.mkdir()
+# Git here acts only on repositories created below `scratch`: no inherited git variables, no
+# global or system configuration, no repository discovery above `scratch`, no template copied
+# into a new repository and no hook run, for these calls and those of the module under test.
+for key in [key for key in os.environ if key.startswith("GIT_")]:
+    del os.environ[key]
+os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                  GIT_CEILING_DIRECTORIES=str(scratch), GIT_TEMPLATE_DIR="",
+                  GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.hooksPath",
+                  GIT_CONFIG_VALUE_0=os.devnull)
 spec = importlib.util.spec_from_file_location("closure_record", module_path)
 module = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = module
 spec.loader.exec_module(module)
+
+def require_own_repository(directory):
+    def ask(*args):
+        return pathlib.Path(subprocess.run(["git", "-C", str(directory), "rev-parse", *args],
+                                           check=True, capture_output=True, text=True)
+                            .stdout.strip()).resolve()
+    if (ask("--show-toplevel") != directory.resolve()
+            or scratch.resolve() not in ask("--absolute-git-dir").parents):
+        raise AssertionError(f"{directory} is not the root of a fixture repository")
+
 repo = scratch / "repo"
 source = repo / ".lake/packages/fake"
 source.mkdir(parents=True)
 subprocess.run(["git", "init", "-q", str(source)], check=True)
+require_own_repository(source)
 subprocess.run(["git", "-C", str(source), "config", "user.name", "fixture"], check=True)
 subprocess.run(["git", "-C", str(source), "config", "user.email", "fixture@example.invalid"], check=True)
 (source / "Fixture.lean").write_text("def fixtureValue : Nat := 1\n")
@@ -305,7 +330,7 @@ base.mkdir(parents=True)
 (base / "lake-manifest.json").write_text(json.dumps({"packages": [
     {"type": "git", "name": "fake", "rev": revision}
 ]}))
-module.prepare_base_worktree(repo, base)
+module.prepare_base_worktree(repo, base, module.PACKAGES["root"])
 destination = base / ".lake/packages/fake"
 assert not destination.is_symlink()
 checked_out = subprocess.run(["git", "-C", str(destination), "rev-parse", "HEAD"],
@@ -319,12 +344,254 @@ bad.mkdir()
     {"type": "git", "name": "fake", "rev": "0" * 40}
 ]}))
 try:
-    module.prepare_base_worktree(repo, bad)
+    module.prepare_base_worktree(repo, bad, module.PACKAGES["root"])
 except module.ClosureError as error:
     assert "not available locally; refusing to fetch an external repository" in str(error)
 else:
     raise AssertionError("unavailable base package revision was not rejected")
+# The Frontier project keeps its checkouts under frontier/; its path dependency on the
+# repository root must stay inside the base worktree.
+frontier_source = repo / "frontier/.lake/packages/fake"
+frontier_source.parent.mkdir(parents=True)
+subprocess.run(["git", "clone", "-q", "--", str(source), str(frontier_source)], check=True)
+frontier_base = scratch / "frontier-base"
+(frontier_base / "frontier").mkdir(parents=True)
+# Lake keeps a package named «fake» in the directory `fake`.
+(frontier_base / "frontier/lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "git", "name": "«fake»", "rev": revision},
+    {"type": "path", "name": "TDA", "dir": ".."},
+]}))
+module.prepare_base_worktree(repo, frontier_base, module.PACKAGES["frontier"])
+assert (frontier_base / "frontier/.lake/packages/fake/Fixture.lean").is_file()
+escaping = scratch / "frontier-escaping-base"
+(escaping / "frontier").mkdir(parents=True)
+(escaping / "frontier/lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "path", "name": "TDA", "dir": "../.."},
+]}))
+try:
+    module.prepare_base_worktree(repo, escaping, module.PACKAGES["frontier"])
+except module.ClosureError as error:
+    assert "path package outside the base worktree" in str(error)
+else:
+    raise AssertionError("a path package outside the base worktree was not rejected")
+# The root project, unlike Frontier, accepts locked git packages only.
+root_path = scratch / "root-path-base"
+root_path.mkdir()
+(root_path / "lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "path", "name": "TDA", "dir": "."},
+]}))
+try:
+    module.prepare_base_worktree(repo, root_path, module.PACKAGES["root"])
+except module.ClosureError as error:
+    assert "cannot prepare base worktree: only locked git packages are supported" in str(error)
+else:
+    raise AssertionError("a path package of the root project was not rejected")
 print("PASS [base diff uses isolated local package checkouts and fails closed offline]")
 PY
+
+# A Frontier diff checks that its base commit has a Frontier record before any build. A copy of the
+# wrapper runs in its own throwaway repository, with a stand-in scripts/lean.sh that logs each call
+# and each GIT_ variable it receives, and fails. Fixture git reads no global or system configuration, installs no template, runs no
+# hook and never looks for a repository above the suite's temporary directory.
+based="$tmp/recorded-base"
+mkdir -p "$based/scripts" "$based/frontier"
+cp scripts/check-comparator-closure.sh "$based/scripts/"
+cat > "$based/scripts/lean.sh" <<'SH'
+#!/usr/bin/env bash
+{
+  printf '%s\n' "$*"
+  for name in $(compgen -e); do
+    case "$name" in GIT_*) printf 'environment %s\n' "$name" ;; esac
+  done
+} >>"$(dirname "$0")/../lean.log"
+exit 1
+SH
+chmod +x "$based/scripts/lean.sh"
+fixture_git() {
+  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CEILING_DIRECTORIES="$tmp" \
+    git -c core.hooksPath=/dev/null -C "$based" "$@"
+}
+fixture_commit() {
+  if [ "$(fixture_git rev-parse --show-toplevel)" != "$(cd "$based" && pwd -P)" ]; then
+    echo 'FAIL [frontier recorded base]: the fixture directory is not the root of its repository' >&2
+    exit 1
+  fi
+  case "$(fixture_git rev-parse --absolute-git-dir)" in
+    "$(cd "$tmp" && pwd -P)"/*) ;;
+    *) echo 'FAIL [frontier recorded base]: the fixture repository lies outside the suite' >&2; exit 1 ;;
+  esac
+  fixture_git -c user.name=fixture -c user.email=fixture@example.invalid add -A
+  fixture_git -c user.name=fixture -c user.email=fixture@example.invalid commit -qm fixture
+}
+# Any arguments are variable assignments for the wrapper's environment only.
+run_frontier_diff() {
+  rm -f "$based/lean.log"
+  status=0
+  env "$@" bash "$based/scripts/check-comparator-closure.sh" --frontier diff HEAD \
+    >"$based/out.log" 2>&1 || status=$?
+}
+printf '/.agents/\n/lean.log\n/out.log\n' >"$based/.gitignore"
+fixture_git init -q --template=
+fixture_commit
+run_frontier_diff
+if [ "$status" -ne 1 ] || ! grep -Fq 'diff requires a recorded base' "$based/out.log" \
+    || [ -e "$based/lean.log" ]; then
+  cat "$based/out.log" >&2
+  echo 'FAIL [frontier recorded base]: a base commit without a Frontier record reached a build' >&2
+  exit 1
+fi
+mkdir -p "$based/frontier/scripts/comparator"
+echo frontier >"$based/frontier/scripts/comparator/closure-record.tsv"
+fixture_commit
+run_frontier_diff
+if [ "$status" -ne 1 ] || ! grep -Fq 'could not build' "$based/out.log" \
+    || [ "$(cat "$based/lean.log")" != 'lake build TDAFrontier FrontierComparatorStatements.Challenge' ]; then
+  cat "$based/out.log" >&2
+  echo 'FAIL [frontier recorded base]: a base commit with a Frontier record did not reach the build' >&2
+  exit 1
+fi
+echo 'PASS [Frontier diff refuses a base commit without a Frontier record before any build; a recorded base passes preflight and reaches the current-side build stub]'
+run_frontier_diff GIT_DIR="$tmp/no-such-git-dir" GIT_INDEX_FILE="$tmp/decoy-index"
+if [ "$status" -ne 1 ]; then
+  cat "$based/out.log" >&2
+  echo "FAIL [frontier caller Git variables]: expected the wrapper to exit 1, got $status" >&2
+  exit 1
+fi
+if ! grep -Fq 'could not build' "$based/out.log"; then
+  cat "$based/out.log" >&2
+  echo 'FAIL [frontier caller Git variables]: the wrapper did not report the current-side build failure' >&2
+  exit 1
+fi
+if [ ! -f "$based/lean.log" ] \
+    || [ "$(sed -n '1p' "$based/lean.log")" != 'lake build TDAFrontier FrontierComparatorStatements.Challenge' ]; then
+  cat "$based/lean.log" 2>/dev/null || true
+  echo 'FAIL [frontier caller Git variables]: the wrapper did not reach the expected current-side build stub' >&2
+  exit 1
+fi
+if grep -Fqx 'environment GIT_DIR' "$based/lean.log" \
+    || grep -Fqx 'environment GIT_INDEX_FILE' "$based/lean.log"; then
+  { cat "$based/out.log"; cat "$based/lean.log" 2>/dev/null || true; } >&2
+  echo "FAIL [frontier caller Git variables]: GIT_DIR or GIT_INDEX_FILE reached the current-side build stub" >&2
+  exit 1
+fi
+if [ -e "$tmp/decoy-index" ]; then
+  echo 'FAIL [frontier caller Git variables]: the decoy GIT_INDEX_FILE was created' >&2
+  exit 1
+fi
+echo 'PASS [Frontier diff with caller GIT_DIR and GIT_INDEX_FILE passes the recorded-base preflight, reaches the current-side build stub without either variable, and leaves the decoy index absent]'
+
+# The Frontier package: its record contains the TDA and TDAFrontier declarations its targets
+# reach, and a changed TDAFrontier definition fails the check.
+write_fixture
+mkdir -p "$tmp/frontier/scripts/comparator" "$tmp/frontier/TDAFrontier" \
+  "$tmp/frontier/FrontierComparatorStatements/Challenge"
+cat > "$tmp/frontier/comparator-statements.json" <<'JSON'
+{
+  "challenge_module": "FrontierComparatorStatements.Challenge",
+  "solution_module": "FrontierComparatorStatements.Solution",
+  "theorem_names": ["ComparatorStatement.TDA.FrontierFixture.frontierTarget"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}
+JSON
+write_frontier_fixture() {
+  cat > "$tmp/frontier/TDAFrontier/FrontierFixture.lean" <<'LEAN'
+import TDA.CoverageFixture
+
+namespace TDA.FrontierFixture
+
+def frontierDep : Nat := TDA.CoverageFixture.stableDep + 1
+
+theorem frontierTarget : frontierDep = frontierDep := rfl
+
+end TDA.FrontierFixture
+LEAN
+  cat > "$tmp/frontier/TDAFrontier.lean" <<'LEAN'
+import TDAFrontier.FrontierFixture
+LEAN
+  cat > "$tmp/frontier/FrontierComparatorStatements/Challenge/Fixture.lean" <<'LEAN'
+import TDAFrontier.FrontierFixture
+
+namespace ComparatorStatement.TDA.FrontierFixture
+
+theorem frontierTarget :
+    TDA.FrontierFixture.frontierDep = TDA.FrontierFixture.frontierDep := by sorry
+
+end ComparatorStatement.TDA.FrontierFixture
+LEAN
+  cat > "$tmp/frontier/FrontierComparatorStatements/Challenge.lean" <<'LEAN'
+import FrontierComparatorStatements.Challenge.Fixture
+LEAN
+}
+frontier_lean() {
+  LEAN_PATH="$tmp/frontier:$tmp${base_lean_path:+:$base_lean_path}" \
+    "$ROOT/scripts/lean.sh" lean "$@"
+}
+compile_frontier_fixture() {
+  local module
+  for module in TDAFrontier/FrontierFixture TDAFrontier \
+      FrontierComparatorStatements/Challenge/Fixture FrontierComparatorStatements/Challenge; do
+    if ! frontier_lean -o "$tmp/frontier/$module.olean" "$tmp/frontier/$module.lean" \
+        >>"$tmp/compile.log" 2>&1; then
+      cat "$tmp/compile.log" >&2
+      echo 'FAIL: Frontier closure fixture did not compile' >&2
+      exit 1
+    fi
+  done
+}
+frontier_record() {
+  local command="$1"
+  shift
+  python3 -I -B "$tmp/scripts/lib/comparator-closure-record.py" "$command" --lake-package frontier \
+    --repo "$tmp" "$@"
+}
+frontier_render_and_run() {
+  frontier_record render --out "$tmp/frontier-closure.lean"
+  if ! frontier_lean "$tmp/frontier-closure.lean" >"$tmp/frontier-closure.out" \
+      2>"$tmp/frontier-closure.err"; then
+    cat "$tmp/frontier-closure.err" >&2
+    tail -n 40 "$tmp/frontier-closure.out" >&2
+    echo 'FAIL: Frontier closure fixture Lean pass failed' >&2
+    exit 1
+  fi
+}
+compile_fixture
+write_frontier_fixture
+compile_frontier_fixture
+frontier_render_and_run
+frontier_record update --output "$tmp/frontier-closure.out" >/dev/null
+frontier_closure_record="$tmp/frontier/scripts/comparator/closure-record.tsv"
+for name in TDA.FrontierFixture.frontierDep TDA.CoverageFixture.stableDep; do
+  if ! grep -q "^$name"$'\t' "$frontier_closure_record"; then
+    cat "$frontier_closure_record" >&2
+    echo "FAIL [frontier record]: $name is missing from the Frontier closure record" >&2
+    exit 1
+  fi
+done
+if [ -e "$tmp/scripts/comparator/closure-record.tsv" ] \
+    && grep -q '^TDA.FrontierFixture' "$tmp/scripts/comparator/closure-record.tsv"; then
+  echo 'FAIL [frontier record]: the Frontier walk wrote to the root closure record' >&2
+  exit 1
+fi
+if ! frontier_record check --output "$tmp/frontier-closure.out" >"$tmp/check.log" 2>&1; then
+  cat "$tmp/check.log" >&2
+  echo 'FAIL [frontier record]: an unchanged Frontier closure failed its check' >&2
+  exit 1
+fi
+echo 'PASS [frontier record holds TDA and TDAFrontier declarations]'
+sed -i 's/def frontierDep : Nat := TDA.CoverageFixture.stableDep + 1/def frontierDep : Nat := TDA.CoverageFixture.stableDep + 2/' \
+  "$tmp/frontier/TDAFrontier/FrontierFixture.lean"
+compile_frontier_fixture
+frontier_render_and_run
+status=0
+frontier_record check --output "$tmp/frontier-closure.out" >"$tmp/check.log" 2>&1 || status=$?
+if [ "$status" -eq 0 ] \
+    || ! grep -Fq 'TDA.FrontierFixture.frontierDep (definition): value hash' "$tmp/check.log" \
+    || ! grep -Fq 'scripts/check-comparator-closure.sh --frontier update' "$tmp/check.log"; then
+  cat "$tmp/check.log" >&2
+  echo 'FAIL [frontier value change]: expected the Frontier closure check to fail with a value hash' >&2
+  exit 1
+fi
+echo 'PASS [frontier value change]'
 
 echo 'Comparator closure record self-test OK'

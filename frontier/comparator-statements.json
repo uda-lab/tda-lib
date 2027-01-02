@@ -1,0 +1,9 @@
+{
+  "challenge_module": "FrontierComparatorStatements.Challenge",
+  "solution_module": "FrontierComparatorStatements.Solution",
+  "theorem_names": [
+    "ComparatorStatement.TDA.Reeb.Complexity.gi_to_reeb"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}
