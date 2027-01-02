@@ -152,7 +152,7 @@ spec = importlib.util.spec_from_file_location("closure_record", path)
 module = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = module
 spec.loader.exec_module(module)
-script = module.pretty_script([
+script = module.pretty_script(module.PACKAGES["root"], [
     "_private.TDA.Persistence.FaceOrderTemplate.0.TDA.Persistence.birthFaceIndex"
 ])
 if "Lean.Name.num" not in script or "Lean.Name.str" not in script:
