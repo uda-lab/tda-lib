@@ -28,7 +28,9 @@ def inner {m : ℕ} {V : Type u} [DecidableEq V] (a b : Fin m → V)
     (i : Fin m) : Finset V :=
   {a i, b i, b (cycNext i)}
 
-/-- The `2m` triangles in a strip between two disjoint cyclic vertex rings. -/
+/-- The `2m` triangle labels of a strip between two cyclic vertex rings. The faces have three
+vertices and are pairwise distinct when the ring maps are injective and disjoint and `3 ≤ m`
+(`stripTri_card`, `stripTri_injective`). -/
 def stripTri {m : ℕ} {V : Type u} [DecidableEq V] (a b : Fin m → V) :
     Bool × Fin m → Finset V
   | (false, i) => outer a b i

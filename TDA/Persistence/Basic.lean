@@ -11,8 +11,7 @@ of modules over a ring. An inequality `p ≤ q` induces a morphism from the valu
 at `q`. Reindexing is precomposition by a monotone map, and natural transformations reindex by
 left whiskering.
 
-This API uses mathlib's preorder category and `ModuleCat` at the pinned revision
-`0df444a360eaa60ab8c11dca51a86af692955474`, in particular
+This API uses mathlib's preorder category and `ModuleCat`, in particular
 `Mathlib/CategoryTheory/Category/Preorder.lean`, `Mathlib/CategoryTheory/Whiskering.lean`, and
 `Mathlib/Algebra/Category/ModuleCat/Basic.lean`. The ring, index, module-carrier, and reindex-domain
 universes are independent. The core requires only a ring and preorders; no field or

@@ -917,7 +917,8 @@ theorem decodeTarget_apply (s : EquationWire) (hs : equationValid s) (i : Fin s.
     decodeTarget s hs i = if s.2.2.1.getD i.val false then 1 else 0 :=
   rfl
 
-/-- A valid source belongs to `equationYes` when its decoded residual has the stated weight. -/
+/-- A valid source belongs to `equationYes` when the weight of its decoded residual is at most
+the stated bound. -/
 def equationYes : Set EquationWire :=
   {s | ∃ hs : equationValid s,
     residualLE (decodePorts s hs) (decodeTarget s hs) s.2.2.2}
