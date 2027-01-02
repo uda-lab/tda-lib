@@ -233,6 +233,7 @@ mkdir -p "$sol/FrontierComparatorStatements/Solution"
 printf '%s\n' 'import FrontierComparatorStatements.Solution.Target' \
   > "$sol/FrontierComparatorStatements/Solution.lean"
 cat > "$sol/FrontierComparatorStatements/Solution/Target.lean" <<'LEAN'
+import Lean
 namespace ComparatorStatement.TDA.Fixture
 theorem target : True := trivial
 set_option debug.proofAsSorry true in
@@ -306,7 +307,7 @@ echo 'PASS [malformed input]: malformed marker map fails closed'
 
 # A marker-only edit must invalidate the audit record even when the compiled artifact digest
 # remains exactly the same.
-python3 - "$ROOT/scripts/lib/incremental-cache.py" <<'PY'
+python3 -B - "$ROOT/scripts/lib/incremental-cache.py" <<'PY'
 import hashlib
 import importlib.util
 import sys
