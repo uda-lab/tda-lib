@@ -15,7 +15,8 @@ trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp/scripts/lib" "$tmp/scripts/comparator" "$tmp/TDA" \
   "$tmp/ComparatorStatements/Challenge"
 cp scripts/lib/comparator-closure-record.py scripts/lib/comparator-closure-record-body.lean \
-  scripts/lib/comparator-coverage-body.lean "$tmp/scripts/lib/"
+  scripts/lib/comparator-closure-pretty-body.lean scripts/lib/comparator-coverage-body.lean \
+  "$tmp/scripts/lib/"
 
 cat > "$tmp/comparator-statements.json" <<'JSON'
 {
@@ -140,6 +141,25 @@ write_fixture
 compile_fixture
 render_and_run
 record_update
+
+python3 -I - "$tmp/scripts/lib/comparator-closure-record.py" <<'PY'
+import importlib.util
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+spec = importlib.util.spec_from_file_location("closure_record", path)
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+script = module.pretty_script([
+    "_private.TDA.Persistence.FaceOrderTemplate.0.TDA.Persistence.birthFaceIndex"
+])
+if "Lean.Name.num" not in script or "Lean.Name.str" not in script:
+    raise SystemExit("private numeric name was not emitted with Name constructors")
+print("PASS [private numeric name uses Lean Name constructors]")
+PY
+
 if ! grep -Fq $'hidden\tdefinition, private\t' "$tmp/closure.out"; then
   grep -E 'private|hidden|privateUsesHidden' "$tmp/closure.out" >&2 || true
   echo 'FAIL [private declaration]: private closure declaration missing from the record walk' >&2
@@ -215,10 +235,20 @@ render_and_run
 expect_check_failure literal_change 'TDA.CoverageFixture.literalDep (definition): value hash'
 
 # A changed definition body is detected by the value hash.
+sed -i 's/def literalDep : Nat := 2/def literalDep : Nat := 1/' "$tmp/TDA/CoverageFixture.lean"
+compile_fixture
+render_and_run
+if ! record_check >"$tmp/check.log" 2>&1; then
+  cat "$tmp/check.log" >&2
+  echo 'FAIL [literal restore]: the fixture did not return to its recorded baseline' >&2
+  exit 1
+fi
+echo 'PASS [literal fixture restored before definition-body mutation]'
 sed -i 's/def stableDep : Nat := 1/def stableDep : Nat := 3/' "$tmp/TDA/CoverageFixture.lean"
 compile_fixture
 render_and_run
-expect_check_failure definition_body 'value hash'
+expect_check_failure definition_body \
+  'TDA.CoverageFixture.stableDep (definition): value hash'
 
 # The theorem proof changes structurally, but its closure record stores only its type.
 write_fixture

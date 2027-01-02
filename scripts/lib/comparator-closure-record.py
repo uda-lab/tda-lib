@@ -152,13 +152,26 @@ def parse_record(lines: list[str], path: Path) -> dict[str, tuple[str, ...]]:
 
 
 def pretty_script(names: list[str]) -> str:
+    def name_expression(name: str) -> str:
+        expression = "Lean.Name.anonymous"
+        components = name.split(".")
+        if not components or any(not component for component in components):
+            raise ClosureError(f"cannot encode declaration name for Lean: {name!r}")
+        for component in components:
+            if component.isdecimal():
+                expression = f"Lean.Name.num ({expression}) {int(component)}"
+            else:
+                literal = json.dumps(component, ensure_ascii=False)
+                expression = f"Lean.Name.str ({expression}) {literal}"
+        return expression
+
     lines = [
         "import Lean",
         "import TDA",
         "import ComparatorStatements.Challenge",
         "def comparatorClosurePrettyNames : Array Lean.Name := #[",
     ]
-    lines.extend(f"  `{name}," for name in names)
+    lines.extend(f"  {name_expression(name)}," for name in names)
     lines.extend(("]", PRETTY_BODY.read_text(encoding="utf-8")))
     return "\n".join(lines)
 
