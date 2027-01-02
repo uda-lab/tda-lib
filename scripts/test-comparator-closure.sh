@@ -450,16 +450,35 @@ if [ "$status" -ne 1 ] || ! grep -Fq 'could not build' "$based/out.log" \
   echo 'FAIL [frontier recorded base]: a base commit with a Frontier record did not reach the build' >&2
   exit 1
 fi
-echo 'PASS [Frontier diff refuses a base commit without a Frontier record before any build; a recorded base reaches the build]'
+echo 'PASS [Frontier diff refuses a base commit without a Frontier record before any build; a recorded base passes preflight and reaches the current-side build stub]'
 run_frontier_diff GIT_DIR="$tmp/no-such-git-dir" GIT_INDEX_FILE="$tmp/decoy-index"
-if [ "$status" -ne 1 ] || ! grep -Fq 'could not build' "$based/out.log" \
-    || [ "$(cat "$based/lean.log")" != 'lake build TDAFrontier FrontierComparatorStatements.Challenge' ] \
-    || [ -e "$tmp/decoy-index" ]; then
-  { cat "$based/out.log"; cat "$based/lean.log" 2>/dev/null || true; } >&2
-  echo "FAIL [frontier recorded base]: a caller's GIT_DIR or GIT_INDEX_FILE reached the wrapper's git or the build" >&2
+if [ "$status" -ne 1 ]; then
+  cat "$based/out.log" >&2
+  echo "FAIL [frontier caller Git variables]: expected the current-side build stub to exit 1, got $status" >&2
   exit 1
 fi
-echo 'PASS [Frontier diff with GIT_DIR and GIT_INDEX_FILE set by its caller reaches the build of a recorded base; the build receives neither and the index file is not created]'
+if ! grep -Fq 'could not build' "$based/out.log"; then
+  cat "$based/out.log" >&2
+  echo 'FAIL [frontier caller Git variables]: the wrapper did not report the current-side build failure' >&2
+  exit 1
+fi
+if [ ! -f "$based/lean.log" ] \
+    || [ "$(sed -n '1p' "$based/lean.log")" != 'lake build TDAFrontier FrontierComparatorStatements.Challenge' ]; then
+  cat "$based/lean.log" 2>/dev/null || true
+  echo 'FAIL [frontier caller Git variables]: the wrapper did not reach the expected current-side build stub' >&2
+  exit 1
+fi
+if grep -Fqx 'environment GIT_DIR' "$based/lean.log" \
+    || grep -Fqx 'environment GIT_INDEX_FILE' "$based/lean.log"; then
+  { cat "$based/out.log"; cat "$based/lean.log" 2>/dev/null || true; } >&2
+  echo "FAIL [frontier caller Git variables]: GIT_DIR or GIT_INDEX_FILE reached the current-side build stub" >&2
+  exit 1
+fi
+if [ -e "$tmp/decoy-index" ]; then
+  echo 'FAIL [frontier caller Git variables]: the decoy GIT_INDEX_FILE was created' >&2
+  exit 1
+fi
+echo 'PASS [Frontier diff with caller GIT_DIR and GIT_INDEX_FILE passes the recorded-base preflight, reaches the current-side build stub without either variable, and leaves the decoy index absent]'
 
 # The Frontier package: its record contains the TDA and TDAFrontier declarations its targets
 # reach, and a changed TDAFrontier definition fails the check.
