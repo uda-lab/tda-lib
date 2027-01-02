@@ -38,6 +38,27 @@ build_targets=(TDA ComparatorStatements.Challenge)
 if [ "$package" = frontier ]; then
   build_targets=(TDAFrontier FrontierComparatorStatements.Challenge)
 fi
+# The raw closure output may be copied elsewhere, never onto a tracked closure record of either
+# package. The copy runs in the package directory, which resolves a relative path.
+if [[ -n "${TDA_COMPARATOR_CLOSURE_OUTPUT_FILE:-}" ]]; then
+  output_dir="$ROOT"
+  if [ "$package" = frontier ]; then output_dir="$ROOT/frontier"; fi
+  output_path="$(cd "$output_dir" && realpath -m -- "$TDA_COMPARATOR_CLOSURE_OUTPUT_FILE")"
+  for record in scripts/comparator/closure-record.tsv frontier/scripts/comparator/closure-record.tsv; do
+    if [ "$output_path" = "$(realpath -m -- "$ROOT/$record")" ] || [ "$output_path" -ef "$ROOT/$record" ]; then
+      echo "ERROR: TDA_COMPARATOR_CLOSURE_OUTPUT_FILE names the tracked closure record $record;" \
+        "choose another file." >&2
+      exit 1
+    fi
+  done
+fi
+# A Frontier diff needs a base with a Frontier record; check that before the current-side build.
+if [ "$mode" = diff ] && [ "$package" = frontier ] && ! git -C "$ROOT" cat-file -e \
+    --end-of-options "$base^{commit}:frontier/scripts/comparator/closure-record.tsv" 2>/dev/null; then
+  echo "ERROR: cannot compare closure record with $base: it is not a commit that contains" \
+    "frontier/scripts/comparator/closure-record.tsv; diff requires a recorded base" >&2
+  exit 1
+fi
 
 mkdir -p "$ROOT/.agents/scratch"
 work="$(mktemp -d "$ROOT/.agents/scratch/comparator-closure.XXXXXX")"

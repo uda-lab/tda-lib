@@ -331,8 +331,9 @@ frontier_source.parent.mkdir(parents=True)
 subprocess.run(["git", "clone", "-q", "--", str(source), str(frontier_source)], check=True)
 frontier_base = scratch / "frontier-base"
 (frontier_base / "frontier").mkdir(parents=True)
+# Lake keeps a package named «fake» in the directory `fake`.
 (frontier_base / "frontier/lake-manifest.json").write_text(json.dumps({"packages": [
-    {"type": "git", "name": "fake", "rev": revision},
+    {"type": "git", "name": "«fake»", "rev": revision},
     {"type": "path", "name": "TDA", "dir": ".."},
 ]}))
 module.prepare_base_worktree(repo, frontier_base, module.PACKAGES["frontier"])
@@ -348,8 +349,67 @@ except module.ClosureError as error:
     assert "path package outside the base worktree" in str(error)
 else:
     raise AssertionError("a path package outside the base worktree was not rejected")
+# The root project, unlike Frontier, accepts locked git packages only.
+root_path = scratch / "root-path-base"
+root_path.mkdir()
+(root_path / "lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "path", "name": "TDA", "dir": "."},
+]}))
+try:
+    module.prepare_base_worktree(repo, root_path, module.PACKAGES["root"])
+except module.ClosureError as error:
+    assert "cannot prepare base worktree: only locked git packages are supported" in str(error)
+else:
+    raise AssertionError("a path package of the root project was not rejected")
 print("PASS [base diff uses isolated local package checkouts and fails closed offline]")
 PY
+
+# TDA_COMPARATOR_CLOSURE_OUTPUT_FILE never replaces a tracked closure record of either package,
+# and a Frontier diff stops before any build when its base has no Frontier record. The copied
+# wrapper runs a stand-in scripts/lean.sh that logs each call and fails.
+guard="$tmp/output-guard"
+mkdir -p "$guard/scripts/comparator" "$guard/frontier/scripts/comparator"
+cp scripts/check-comparator-closure.sh "$guard/scripts/"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >>"%s/lean.log"\nexit 1\n' "$guard" >"$guard/scripts/lean.sh"
+chmod +x "$guard/scripts/lean.sh"
+echo root >"$guard/scripts/comparator/closure-record.tsv"
+echo frontier >"$guard/frontier/scripts/comparator/closure-record.tsv"
+ln -s closure-record.tsv "$guard/frontier/scripts/comparator/alias.tsv"
+for case in ":$guard/frontier/scripts/comparator/closure-record.tsv" \
+    ":scripts/comparator/closure-record.tsv" "--frontier:../scripts/comparator/closure-record.tsv" \
+    "--frontier:scripts/comparator/alias.tsv"; do
+  option=("${case%%:*}"); [ -n "${option[0]}" ] || option=()
+  status=0
+  TDA_COMPARATOR_CLOSURE_OUTPUT_FILE="${case#*:}" bash "$guard/scripts/check-comparator-closure.sh" \
+    "${option[@]}" check >"$guard/out.log" 2>&1 || status=$?
+  if [ "$status" -ne 1 ] || ! grep -Fq 'names the tracked closure record' "$guard/out.log" \
+      || [ -e "$guard/lean.log" ] || [ "$(cat "$guard/scripts/comparator/closure-record.tsv")" != root ] \
+      || [ "$(cat "$guard/frontier/scripts/comparator/closure-record.tsv")" != frontier ]; then
+    cat "$guard/out.log" >&2
+    echo "FAIL [closure output guard]: $case was not refused before any build" >&2
+    exit 1
+  fi
+done
+status=0
+TDA_COMPARATOR_CLOSURE_OUTPUT_FILE="$guard/raw.out" bash "$guard/scripts/check-comparator-closure.sh" \
+  check >"$guard/out.log" 2>&1 || status=$?
+if [ "$status" -ne 1 ] || ! grep -Fq 'could not build' "$guard/out.log" \
+    || [ "$(cat "$guard/lean.log")" != 'lake build TDA ComparatorStatements.Challenge' ]; then
+  cat "$guard/out.log" >&2
+  echo 'FAIL [closure output guard]: an ordinary output file did not reach the build' >&2
+  exit 1
+fi
+rm "$guard/lean.log"
+status=0
+bash "$guard/scripts/check-comparator-closure.sh" --frontier diff no-such-base-revision \
+  >"$guard/out.log" 2>&1 || status=$?
+if [ "$status" -ne 1 ] || ! grep -Fq 'diff requires a recorded base' "$guard/out.log" \
+    || [ -e "$guard/lean.log" ]; then
+  cat "$guard/out.log" >&2
+  echo 'FAIL [frontier recorded base]: a Frontier diff without a recorded base reached a build' >&2
+  exit 1
+fi
+echo 'PASS [closure output never replaces a tracked record; Frontier diff checks its base first]'
 
 # The Frontier package: its record contains the TDA and TDAFrontier declarations its targets
 # reach, and a changed TDAFrontier definition fails the check.

@@ -262,9 +262,19 @@ def pretty_dump(repo: Path, package: Package, names: list[str], *,
         output.unlink(missing_ok=True)
 
 
+def package_directory(name: str) -> str:
+    """The directory below `.lake/packages` that Lake uses for a manifest package: the package
+    name without the `«»` escapes of a Lean name, so `«cslib-frontier»` is in `cslib-frontier`."""
+    directory = name.replace("«", "").replace("»", "")
+    if directory in ("", ".", "..") or "/" in directory or "\0" in directory:
+        raise ClosureError(f"base Lake manifest has a malformed package name: {name!r}")
+    return directory
+
+
 def prepare_base_worktree(repo: Path, base_tree: Path, package: Package) -> None:
     """Give a temporary base worktree isolated, locally available package checkouts for the
-    package's Lake project; a path dependency must lie inside the base worktree."""
+    package's Lake project. Only the Frontier project may have a path dependency, which must lie
+    inside the base worktree."""
     project_tree = base_tree / package.project
     source_packages = repo / package.project / ".lake/packages"
     if not source_packages.is_dir():
@@ -286,7 +296,7 @@ def prepare_base_worktree(repo: Path, base_tree: Path, package: Package) -> None
     except OSError as error:
         raise ClosureError(f"cannot create isolated base package directory: {error}") from None
     for entry in packages:
-        if isinstance(entry, dict) and entry.get("type") == "path":
+        if package.project and isinstance(entry, dict) and entry.get("type") == "path":
             directory = entry.get("dir")
             base_root = base_tree.resolve()
             if not isinstance(directory, str) or not (
@@ -304,8 +314,8 @@ def prepare_base_worktree(repo: Path, base_tree: Path, package: Package) -> None
         revision = entry.get("rev")
         if not isinstance(name, str) or not name or not isinstance(revision, str):
             raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
-        source = source_packages / name
-        destination = packages_dir / name
+        source = source_packages / package_directory(name)
+        destination = packages_dir / package_directory(name)
         if not source.is_dir():
             raise ClosureError(
                 f"cannot prepare base worktree: package source is missing locally: {name}"
