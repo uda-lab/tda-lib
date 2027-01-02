@@ -1,2 +1,3 @@
 import FrontierComparatorStatements.Solution.Persistence
 import FrontierComparatorStatements.Solution.Reeb
+import FrontierComparatorStatements.Solution.Simplicial

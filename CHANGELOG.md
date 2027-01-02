@@ -172,11 +172,11 @@ cross-version compatibility promise.
   challenge theorem to its production statement, Comparator checks the solution and permitted
   axioms, and `scripts/comparator/closure-record.tsv` hashes reachable project declaration types
   and non-theorem values.
-- Twelve Frontier headlines, in `TDA.Reeb.Complexity` and
-  `TDA.Persistence.InterleavingComplexity`, use a statement-only Comparator
-  contract in `frontier/comparator-statements.json`, with its closure record in
+- Eighteen Frontier headlines, in `TDA.Reeb.Complexity`,
+  `TDA.Persistence.InterleavingComplexity` and `TDA.Simplicial.Localization`, use a statement-only
+  Comparator contract in `frontier/comparator-statements.json`, with its closure record in
   `frontier/scripts/comparator/closure-record.tsv`; `scripts/check.sh --frontier` runs both. The
-  other seven Frontier headlines are exempt as not yet authored.
+  other Frontier headline is exempt as not yet authored.
 - `LabeledSupportIntervalPresentation` in `TDA.Persistence.LabeledOccurrencePresentation` lets
   a client present a left-bounded pointwise finite-dimensional module by finite and essential
   occurrence labels. Its `finiteOccurrenceEquiv` and `essentialOccurrenceEquiv` identify the
