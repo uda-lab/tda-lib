@@ -2,7 +2,14 @@
   "challenge_module": "FrontierComparatorStatements.Challenge",
   "solution_module": "FrontierComparatorStatements.Solution",
   "theorem_names": [
-    "ComparatorStatement.TDA.Reeb.Complexity.gi_to_reeb"
+    "ComparatorStatement.TDA.Reeb.Complexity.gi_to_reeb",
+    "ComparatorStatement.TDA.Reeb.Complexity.reeb_to_gi",
+    "ComparatorStatement.TDA.Reeb.Complexity.reeb_mem_NP",
+    "ComparatorStatement.TDA.Reeb.Complexity.merge_mem_NP",
+    "ComparatorStatement.TDA.Reeb.Complexity.reeb_fourHeightUnitRadius_npHard",
+    "ComparatorStatement.TDA.Reeb.Complexity.merge_fourHeightUnitRadius_npHard",
+    "ComparatorStatement.TDA.Reeb.Complexity.reeb_npComplete",
+    "ComparatorStatement.TDA.Reeb.Complexity.merge_npComplete"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]

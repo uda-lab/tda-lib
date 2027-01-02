@@ -1,1 +1,3 @@
 import FrontierComparatorStatements.Challenge.Reeb.GraphReductions
+import FrontierComparatorStatements.Challenge.Reeb.Hardness
+import FrontierComparatorStatements.Challenge.Reeb.Membership

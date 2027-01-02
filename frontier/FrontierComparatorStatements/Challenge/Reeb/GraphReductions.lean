@@ -8,4 +8,8 @@ theorem gi_to_reeb :
     PolyTimeReducible encGraphIsomorphism encIso GraphIsomorphism isoProblem := by
   sorry
 
+theorem reeb_to_gi :
+    PolyTimeReducible encIso encGraphIsomorphism isoProblem GraphIsomorphism := by
+  sorry
+
 end ComparatorStatement.TDA.Reeb.Complexity

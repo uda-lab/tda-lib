@@ -1,3 +1,15 @@
+TDA.Reeb.Complexity.Cut	structure/inductive	-	13787700963599611948	-
+TDA.Reeb.Complexity.Cut.Below	definition	-	8012236459101454916	3500274840066149859
+TDA.Reeb.Complexity.Cut.Below.match_1	definition, generated auxiliary	u_1	16916916114759749205	15489801128832839979
+TDA.Reeb.Complexity.Cut.casesOn	definition	u	4928492516214317577	8618444802233180095
+TDA.Reeb.Complexity.Cut.closed	constructor	-	10842187510496288672	-
+TDA.Reeb.Complexity.Cut.decidableBelow	definition, instance	-	7042459243940755273	14912526482695915977
+TDA.Reeb.Complexity.Cut.decidableBelow._aux_1	definition, generated auxiliary	-	7577061005107411784	64040630842252531
+TDA.Reeb.Complexity.Cut.decidableBelow._aux_3	definition, generated auxiliary	-	16365079921033263828	14981116608436781213
+TDA.Reeb.Complexity.Cut.decidableBelow.match_5	definition, generated auxiliary	u_1	8013175513910544416	11825582897904973156
+TDA.Reeb.Complexity.Cut.rec	recursor	u	9624648976988406	-
+TDA.Reeb.Complexity.Cut.strict	constructor	-	10842187510496288672	-
+TDA.Reeb.Complexity.DecisionCode	definition	-	13787700963599611948	3033169839462446251
 TDA.Reeb.Complexity.DiagramCode	definition	-	13787700963599611948	5668649697893850693
 TDA.Reeb.Complexity.FractionCode	definition	-	13787700963599611948	15167775788411503912
 TDA.Reeb.Complexity.Grid	structure/inductive	-	1787195174951527250	-
@@ -16,19 +28,63 @@ TDA.Reeb.Complexity.Layers.left	definition	-	16140694355995985813	12329986837243
 TDA.Reeb.Complexity.Layers.mk	constructor	-	16976951420524694747	-
 TDA.Reeb.Complexity.Layers.right	definition	-	2567004176444855981	16731235022211107695
 TDA.Reeb.Complexity.Layers.verts	definition	-	12675040411096874006	755538054337300500
+TDA.Reeb.Complexity.Merge	structure/inductive	-	1787195174951527250	-
+TDA.Reeb.Complexity.Merge.mk	constructor	-	16439624008796674232	-
+TDA.Reeb.Complexity.Merge.size	definition	-	4156699004468075395	13354425682116152746
+TDA.Reeb.Complexity.Merge.step	definition	-	4917119365650012164	12108398899066429114
+TDA.Reeb.Complexity.Radius	definition	-	13787700963599611948	11265174970098433243
+TDA.Reeb.Complexity.ReebAt	definition	-	2089715940447283068	7670399144130722427
+TDA.Reeb.Complexity.SetInterleaving	definition	-	5079104035247527271	6413943617480005076
+TDA.Reeb.Complexity.TreeAt	definition	-	6430230157917148489	13910025524894660697
+TDA.Reeb.Complexity.WireDiagram.asMerge	definition	-	8085352472560664171	11971656238142968422
+TDA.Reeb.Complexity.WireDiagram.asMerge._proof_1	theorem, generated auxiliary	-	7933314696957486478	-
+TDA.Reeb.Complexity.WireDiagram.asMerge._proof_2	theorem, generated auxiliary	-	8738375558210441745	-
 TDA.Reeb.Complexity.WireDiagram.read	definition	-	11243566026205570957	18219090014071248740
 TDA.Reeb.Complexity.WireDiagram.read._proof_1	theorem, generated auxiliary	-	4142482531562555645	-
 TDA.Reeb.Complexity.WireFraction.numerator	definition	-	3647096095110877531	13361740126733439737
 TDA.Reeb.Complexity.WireFraction.readGrid	definition	-	15425541811661366655	16161613963633704905
 TDA.Reeb.Complexity.WireFraction.readGrid._proof_1	theorem, generated auxiliary	-	410411870424554494	-
+TDA.Reeb.Complexity.WireFraction.readRadius	definition	-	7692850644973534061	828870663500362042
+TDA.Reeb.Complexity.WireFraction.readRadius._proof_1	theorem, generated auxiliary	-	7168256574315079809	-
 TDA.Reeb.Complexity.WireFraction.value	definition	-	720893783078899939	5904354441000411917
+TDA.Reeb.Complexity.advance	definition	-	11095292527945245321	6181191361033383839
+TDA.Reeb.Complexity.advance._proof_3	theorem, generated auxiliary	-	11184276277866365005	-
+TDA.Reeb.Complexity.advance._proof_4	theorem, generated auxiliary	-	10916393036286516971	-
+TDA.Reeb.Complexity.encDecision	definition	-	15267170733629903380	9369453937521904344
 TDA.Reeb.Complexity.encDiagram	definition	-	9228915335251971050	11270526569903673808
 TDA.Reeb.Complexity.encFraction	definition	-	7927743434356676565	10435563409058437454
 TDA.Reeb.Complexity.encIso	definition	-	15097174258506799404	3232878212202720372
+TDA.Reeb.Complexity.eps	definition	-	7139997933733070858	2053560132832297926
+TDA.Reeb.Complexity.eps._proof_1	theorem, generated auxiliary	-	2093243115145768231	-
+TDA.Reeb.Complexity.fourHeightUnitRadius	definition	-	15803780865407708916	17556502560591407846
+TDA.Reeb.Complexity.hop	definition	-	8085899992542638922	3562797981736774589
+TDA.Reeb.Complexity.hop._proof_1	theorem, generated auxiliary	-	985758948526746312	-
 TDA.Reeb.Complexity.isoProblem	definition	-	14080695041232830672	7521802276070067668
 TDA.Reeb.Complexity.isoProblem.match_1	definition, generated auxiliary	u_1	9604740208095031753	7879078265944086815
+TDA.Reeb.Complexity.levels0345	definition	-	14880071554090586835	14874744650193532807
+TDA.Reeb.Complexity.levels0345._proof_1	theorem, generated auxiliary	-	12813570135263784913	-
+TDA.Reeb.Complexity.mergeProblem	definition	-	6081888209449040070	17358199134553705764
+TDA.Reeb.Complexity.mergeProblem.match_1	definition, generated auxiliary	u_1	3704420594734891953	7198752435028534006
+TDA.Reeb.Complexity.readM	definition	-	14663703835268408178	6170602361271213156
+TDA.Reeb.Complexity.readM.match_1	definition, generated auxiliary	u_1	8160554106273966062	17171429709545076844
 TDA.Reeb.Complexity.readPair	definition	-	13485242957808096136	15209733738340273580
 TDA.Reeb.Complexity.readPair.match_1	definition, generated auxiliary	u_1	4094055578893346707	13547741454759205016
+TDA.Reeb.Complexity.readR	definition	-	3975951869595944549	13751407951505751206
+TDA.Reeb.Complexity.readR.match_1	definition, generated auxiliary	u_1	17392870625048451541	15755396596682342261
+TDA.Reeb.Complexity.reebProblem	definition	-	6081888209449040070	7838394346550584297
+TDA.Reeb.Complexity.reebProblem.match_1	definition, generated auxiliary	u_1	12302197883338439898	5131572858136143746
+TDA.Reeb.Complexity.setFlow	definition	-	8200279648270303252	18433708397735737825
+TDA.Reeb.Complexity.stage	definition	-	11073959406933886639	5316829084537703859
+TDA.Reeb.Complexity.stage._proof_1	theorem, generated auxiliary	-	4041895429891651731	-
+TDA.Reeb.Complexity.tree	definition	-	12042309216562046912	11982739268973173973
+TDA.Reeb.Complexity.tree._proof_1	theorem, generated auxiliary	-	428685675970598962	-
+TDA.Reeb.Complexity.tree._proof_2	theorem, generated auxiliary	-	3834854562856895041	-
+TDA.Reeb.Complexity.tree._proof_3	theorem, generated auxiliary	-	5463483763925489945	-
+TDA.Reeb.Complexity.tree._proof_4	theorem, generated auxiliary	-	4823562358511871218	-
+TDA.Reeb.Complexity.tree._proof_5	theorem, generated auxiliary	-	15415296033876870320	-
+TDA.Reeb.Complexity.unitRadius	definition	-	1734791759643666887	11106023459956823036
+TDA.Reeb.Complexity.unitRadius._proof_1	theorem, generated auxiliary	-	7542569342260436826	-
+TDA.Reeb.Complexity.width	definition	-	11354646672246656554	1390745011743400838
 TDA.Reeb.CriticalValues	structure/inductive	-	1787195174951527250	-
 TDA.Reeb.CriticalValues.mk	constructor	-	14231704085311135672	-
 TDA.Reeb.CriticalValues.value	definition	-	12280725148467667687	11379716650626978694
@@ -72,12 +128,118 @@ TDA.Reeb.FiniteReebData.V	definition	u	12849462459519960408	14074668058803136465
 TDA.Reeb.FiniteReebData.left	definition	u	17593196392147985870	16006237440121650205
 TDA.Reeb.FiniteReebData.mk	constructor	u	7165767090674802461	-
 TDA.Reeb.FiniteReebData.right	definition	u	9323454797362507032	3991089520297997940
+TDA.Reeb.FiniteReebData.toCosheaf	definition	u	13692573272968976016	13352907450597839241
+TDA.Reeb.Interleaving	structure/inductive	v,u	17373338055349404404	-
+TDA.Reeb.Interleaving.mk	constructor	v,u	8003640334082078495	-
+TDA.Reeb.OpenInterval	structure/inductive	-	13787700963599611948	-
+TDA.Reeb.OpenInterval.carrier	definition	-	13780845774257612690	12234364246272484817
+TDA.Reeb.OpenInterval.instPartialOrder	definition, instance	-	12079932407633349049	17894577442626219848
+TDA.Reeb.OpenInterval.instSetLikeReal	definition, instance	-	17186978463114370720	5725905975533902038
+TDA.Reeb.OpenInterval.instSetLikeReal._proof_1	theorem, generated auxiliary	-	360624240461250547	-
+TDA.Reeb.OpenInterval.isOpen	theorem	-	13993820533129377802	-
+TDA.Reeb.OpenInterval.le_thicken	theorem	-	10633302535288859714	-
+TDA.Reeb.OpenInterval.mk	constructor	-	7156952581997766272	-
+TDA.Reeb.OpenInterval.thicken	definition	-	9258107670186492920	16892163244505717094
+TDA.Reeb.OpenInterval.thicken._proof_1	theorem, generated auxiliary	-	1641821826559482660	-
+TDA.Reeb.OpenInterval.thicken._proof_2	theorem, generated auxiliary	-	6225034299356917008	-
+TDA.Reeb.OpenInterval.thickenCompIso	definition	-	3169856955301581263	5150775372887649342
+TDA.Reeb.OpenInterval.thickenCompIso._proof_1	theorem, generated auxiliary	-	13469117782293133252	-
+TDA.Reeb.OpenInterval.thickenFunctor	definition	-	8343199753553984461	16030893087551226814
+TDA.Reeb.OpenInterval.thickenSet	definition	-	5404498770352669427	15431911478469598381
+TDA.Reeb.OpenInterval.thickenUnit	definition	-	4724497554120211308	17685472172269563976
+TDA.Reeb.OpenInterval.thickenUnit._proof_1	theorem, generated auxiliary	-	13708840189895618812	-
+TDA.Reeb.OpenInterval.thicken_monotone	theorem	-	12447522572982918849	-
+TDA.Reeb.OpenInterval.thicken_thicken'	theorem	-	8896762148490327247	-
+TDA.Reeb.OpenInterval.toOpens	definition	-	14522463896339637065	12922106203483078024
+TDA.Reeb.OpenInterval.toOpensFunctor	definition	-	5910579656077337773	10301632681407247514
+TDA.Reeb.OpenInterval.toOpens_monotone	theorem	-	6773040375456681928	-
 TDA.Reeb.RGraph.toOver	definition	-	2655080641632805524	9255001191446220660
+TDA.Reeb.componentFunctor	definition	u,v	9014587290508658056	3567544189065128755
+TDA.Reeb.componentFunctor._proof_1	theorem, generated auxiliary	u_1	3405841071226064931	-
+TDA.Reeb.componentFunctor._proof_2	theorem, generated auxiliary	u_1	14723637809306977748	-
+TDA.Reeb.componentFunctor._proof_3	theorem, generated auxiliary	u_1,u_2	5789341845425043019	-
+TDA.Reeb.componentFunctor._proof_4	theorem, generated auxiliary	u_1	3217396137999250465	-
+TDA.Reeb.componentFunctor._proof_5	theorem, generated auxiliary	u_1,u_2	6169802081129206764	-
+TDA.Reeb.intervalComponents	definition	u	824345477871168151	2690794004752132572
+TDA.Reeb.preimageInclusion	definition	u,v	10919317329707569994	6408692420331217646
+TDA.Reeb.smoothing	definition	v,u	15072325515417743740	10059876960087225639
+TDA.Reeb.smoothing._proof_1	theorem, generated auxiliary	u_1,u_2	9171467354896051100	-
+TDA.Reeb.smoothing._proof_2	theorem, generated auxiliary	u_1,u_2	10144097662800788137	-
+TDA.Reeb.smoothing._proof_3	theorem, generated auxiliary	u_1,u_2	8083239222936647707	-
+TDA.Reeb.smoothing._proof_4	theorem, generated auxiliary	u_1,u_2	16014095531492167074	-
+TDA.Reeb.smoothing._proof_5	theorem, generated auxiliary	u_1,u_2	8974893822488340219	-
+TDA.Reeb.smoothing._proof_6	theorem, generated auxiliary	u_1,u_2	14308397374740888743	-
+TDA.Reeb.smoothing._proof_7	theorem, generated auxiliary	u_1,u_2	9946173918429246575	-
+TDA.Reeb.smoothingCompIso	definition	v,u	14796911275598128771	12431596844044386597
+TDA.Reeb.smoothingCompIso._proof_1	theorem, generated auxiliary	u_1,u_2	3237717458214456169	-
+TDA.Reeb.smoothingUnit	definition	v,u	16214270791617413225	12362623036559780225
+TDA.Reeb.smoothingUnit._proof_1	theorem, generated auxiliary	u_1,u_2	9095138476135344339	-
+TDA.Stability.Flow	structure/inductive	v,u	3202287506123104988	-
+TDA.Stability.Flow.Interleaving	structure/inductive	v,u	4352561160739192437	-
+TDA.Stability.Flow.Interleaving.mk	constructor	v,u	16902012769326304778	-
+TDA.Stability.Flow.compIso	definition	v,u	13223296185616553274	16730896977954051059
+TDA.Stability.Flow.le	definition	v,u	16463962140976640608	1051353859745285154
+TDA.Stability.Flow.mk	constructor	v,u	17633991495199468165	-
+TDA.Stability.Flow.obj	definition	v,u	6031304930947380394	17400070610785451407
+TDA.Stability.Flow.ofTranslation	definition	w,v,u	13414322999662574779	2209128917251621698
+TDA.Stability.Flow.ofTranslation._proof_1	theorem, generated auxiliary	u_1	18203651431552526780	-
+TDA.Stability.Flow.ofTranslation._proof_10	theorem, generated auxiliary	u_1	301951655806367453	-
+TDA.Stability.Flow.ofTranslation._proof_11	theorem, generated auxiliary	u_1	1258335540404708323	-
+TDA.Stability.Flow.ofTranslation._proof_12	theorem, generated auxiliary	u_1	11085773342359677004	-
+TDA.Stability.Flow.ofTranslation._proof_13	theorem, generated auxiliary	u_1	1668324010629272597	-
+TDA.Stability.Flow.ofTranslation._proof_14	theorem, generated auxiliary	u_1,u_2,u_3	3338110168526605105	-
+TDA.Stability.Flow.ofTranslation._proof_15	theorem, generated auxiliary	u_1	4200401114235280299	-
+TDA.Stability.Flow.ofTranslation._proof_16	theorem, generated auxiliary	u_1	15631420826511952080	-
+TDA.Stability.Flow.ofTranslation._proof_17	theorem, generated auxiliary	u_1	17937861784667987275	-
+TDA.Stability.Flow.ofTranslation._proof_18	theorem, generated auxiliary	u_1,u_2,u_3	7841540293442663917	-
+TDA.Stability.Flow.ofTranslation._proof_19	theorem, generated auxiliary	u_1	1155136601875882431	-
+TDA.Stability.Flow.ofTranslation._proof_2	theorem, generated auxiliary	u_1,u_2,u_3	3188107320692211664	-
+TDA.Stability.Flow.ofTranslation._proof_20	theorem, generated auxiliary	u_1	16656924447732904642	-
+TDA.Stability.Flow.ofTranslation._proof_21	theorem, generated auxiliary	u_1	14740686219041590579	-
+TDA.Stability.Flow.ofTranslation._proof_22	theorem, generated auxiliary	u_1,u_2,u_3	15853664828861434167	-
+TDA.Stability.Flow.ofTranslation._proof_3	theorem, generated auxiliary	u_1	2599176044081637756	-
+TDA.Stability.Flow.ofTranslation._proof_4	theorem, generated auxiliary	u_1,u_2,u_3	16108914382598048556	-
+TDA.Stability.Flow.ofTranslation._proof_5	theorem, generated auxiliary	u_1	16092371376521767314	-
+TDA.Stability.Flow.ofTranslation._proof_6	theorem, generated auxiliary	u_1,u_2,u_3	12842339495084659261	-
+TDA.Stability.Flow.ofTranslation._proof_7	theorem, generated auxiliary	u_1	3197943413798118598	-
+TDA.Stability.Flow.ofTranslation._proof_8	theorem, generated auxiliary	u_1,u_2,u_3	2719945403272198018	-
+TDA.Stability.Flow.ofTranslation._proof_9	theorem, generated auxiliary	u_1	10335267732478288858	-
+TDA.Stability.Flow.unit	definition	v,u	9999233285397001640	8783094828724017839
+TDA.Stability.Flow.unit._proof_1	theorem, generated auxiliary	-	13950827156397241512	-
+TDA.Stability.Flow.zeroIso	definition	v,u	16769754352290762235	4688665158329748736
+TDA.Stability.Translation	structure/inductive	w	14160221159791328850	-
+TDA.Stability.Translation.apply_apply_le	theorem	w	17365885805851963717	-
+TDA.Stability.Translation.apply_le_apply	theorem	w	16239980296477126484	-
+TDA.Stability.Translation.apply_zero_le	theorem	w	16231739513295107249	-
+TDA.Stability.Translation.le_apply_apply	theorem	w	10160212050624774280	-
+TDA.Stability.Translation.le_apply_zero	theorem	w	12235202553987626581	-
+TDA.Stability.Translation.mk	constructor	w	7817038980170556962	-
+TDA.Stability.Translation.toFun	definition	w	9575737631943143052	13002136337120666946
+TDA.Stability.realTranslation	definition	-	1012820524475392954	2198257107843666777
+TDA.Stability.realTranslation._proof_1	theorem, generated auxiliary	-	3931393326824859449	-
+TDA.Stability.realTranslation._proof_2	theorem, generated auxiliary	-	16262950482074417650	-
+TDA.Stability.realTranslation._proof_3	theorem, generated auxiliary	-	4405894451257468250	-
+TDA.Stability.realTranslation._proof_4	theorem, generated auxiliary	-	16184083563971933683	-
+TDA.Stability.realTranslation._proof_5	theorem, generated auxiliary	-	97447650763440979	-
+TDA.Stability.realTranslation._proof_6	theorem, generated auxiliary	-	990199448910358894	-
+TDA.Stability.realTranslation._proof_7	theorem, generated auxiliary	-	10238385752868051681	-
+TDA.Stability.realTranslation._proof_8	theorem, generated auxiliary	-	8936716923392324358	-
+TDA.Topology.componentMap	definition	u,w	6178402941620244603	5575001346123829058
+TDA.Topology.componentMap._proof_1	theorem, generated auxiliary	u_1,u_2	16172746677532345041	-
+TDA.Topology.preimageSetInclusion	definition	u,v	15057998911236795925	6774831967854022030
+TDA.Topology.preimageSetInclusion._proof_1	theorem, generated auxiliary	u_1,u_2	4619424155572251268	-
+TDA.Topology.preimageSetInclusion._proof_2	theorem, generated auxiliary	u_1,u_2	16833228816296156927	-
+_private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN	definition, private	-	3401832043304911329	6132479031126469214
+_private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN._f	definition, generated auxiliary, private	-	2171754511045498532	9777949001185924084
+_private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN._proof_3	theorem, generated auxiliary, private	-	3887842801123434825	-
+_private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN._proof_4	theorem, generated auxiliary, private	-	4594523430153489037	-
+_private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN.match_1	definition, generated auxiliary, private	u_1	3356900030728704171	15931375102363045084
 _private.TDA.Reeb.Complexity.Wire.0.TDA.Reeb.Complexity.height	definition, private	-	1360341466086056272	4919476178668594540
 _private.TDA.Reeb.Complexity.Wire.0.TDA.Reeb.Complexity.height._proof_1	theorem, generated auxiliary, private	-	17022378583698596046	-
 _private.TDA.Reeb.Complexity.Wire.0.TDA.Reeb.Complexity.readPairAt	definition, private	-	12809030520013379795	1981443276505581148
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.InBounds	definition, private	-	13578239028300886169	16653245725293270099
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.InBounds._proof_1	theorem, generated auxiliary, private	-	10142060709104419651	-
+_private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.OrderedLeft	definition, private	-	4786305963069763679	17172087338490057078
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.arcBlock	definition, private	-	6302583244251217110	9022649817472377051
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.block	definition, private	-	11213290902736442121	16576450701154008116
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.block._proof_1	theorem, generated auxiliary, private	-	4728175091955875451	-
@@ -87,3 +249,8 @@ _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.layer
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.widths	definition, private	-	844120148894703225	2128751541850576667
 _private.TDA.Reeb.Complexity.WireFraction.0.TDA.Reeb.Complexity.WireFraction.CrossLT	definition, private	-	1479386771626525996	5364875693531634997
 _private.TDA.Reeb.Complexity.WireFraction.0.TDA.Reeb.Complexity.WireFraction.Valid	definition, private	-	7633970469233541182	6840872660562108753
+_private.TDA.Stability.FlowTranslation.0.TDA.Stability.Flow.precompHom	definition, private	w,v,u	14590842770791988601	5535668623465439549
+_private.TDA.Stability.FlowTranslation.0.TDA.Stability.Flow.precompHom._proof_1	theorem, generated auxiliary, private	u_1	6244296794603180508	-
+_private.TDA.Stability.FlowTranslation.0.TDA.Stability.Flow.precompIso	definition, private	w,v,u	3860987522702794774	16639287183629263902
+_private.TDA.Stability.FlowTranslation.0.TDA.Stability.Flow.precompIso._proof_1	theorem, generated auxiliary, private	u_1,u_2,u_3	10491374569537877304	-
+_private.TDA.Stability.FlowTranslation.0.TDA.Stability.Flow.precompIso._proof_2	theorem, generated auxiliary, private	u_1,u_2,u_3	5352262682993728790	-
