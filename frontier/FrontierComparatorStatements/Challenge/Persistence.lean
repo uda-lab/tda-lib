@@ -1,2 +1,3 @@
 import FrontierComparatorStatements.Challenge.Persistence.InterleavingComplexity.Hardness
 import FrontierComparatorStatements.Challenge.Persistence.InterleavingComplexity.Membership
+import FrontierComparatorStatements.Challenge.Persistence.Morse.Optimal.HardnessReduction
