@@ -68,15 +68,6 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
   inventory), `definition_names: []`, `permitted_axioms`
   `["propext", "Classical.choice", "Quot.sound"]`. `scripts/check-comparator.sh` refused a
   config that drifted from this; the amendments below extend it.
-- **Gate.** Measured wall time of the real contract on this container: a cold run 54.7s, an
-  immediately repeated (warm) run 46.0s — both under the 60-second threshold set on the Issue,
-  so `scripts/check-comparator.sh` is wired into `scripts/check.sh` (as its last step at the time of the pilot) and
-  `comparator.json` is added to `scripts/hooks/pre-push`'s full-gate trigger pattern. Both
-  runs spend most of their time inside Comparator's own bubblewrap sandbox replaying ~3,000
-  Lake jobs against already-built oleans (the sandbox re-verifies on every invocation
-  regardless of host-side caching), so "cold" and "repeated" differ only modestly here. Nothing
-  skips the step once wired, and both a rejection (exit 1) and a could-not-start condition
-  (exit 2) fail it. No `.github/workflows/` change is part of this pilot.
 - **Private-constant and universe constraints (precedent: `generalized-jetedmd` ADR 0004).**
   Lean mangles a private declaration's name with its declaring module's path, so a production
   statement that embeds a private constant can never match a reference restated in a separate
@@ -92,11 +83,7 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
   `scripts/lean-code-scan.awk`'s `mode=import`/`mode=imports` (added by this PR alongside the
   pre-existing `mode=sorry`/`mode=axiom`/`mode=root`); opening a block comment from code
   inserts a token separator in the code stream, so a comment cannot glue `import` to a module
-  name and hide the dependency. This repository's lexer already unescapes `«Escaped.Name»`
-  identifiers to an opaque `«x»` token for every mode (unlike the scaffold and jetedmd
-  precedents, which lack this), but `mode=import`/`mode=imports` inherit that same opacity: a
-  guillemet-escaped import name is not recognised as matching a plain dotted module name — a
-  known, accepted limitation shared with the other two modes, not a regression.
+  name and hide the dependency.
 - **srcDir.** `scripts/check-comparator.sh` decodes `lakefile.toml` with Python's standard
   `tomllib` and recursively checks every *decoded* key, at every nesting level, for the literal
   name `srcDir`, rather than text-matching the key — the precedent on
