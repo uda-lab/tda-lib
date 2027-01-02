@@ -12,9 +12,8 @@ that index. In particular, the empty complex has empty support, and vertices can
 stages.
 
 The underlying face convention is mathlib's `PreAbstractSimplicialComplex` from
-`Mathlib/AlgebraicTopology/SimplicialComplex/Basic.lean` at the pinned mathlib revision
-`0df444a360eaa60ab8c11dca51a86af692955474`: faces are nonempty finite sets and are closed under
-nonempty subsets. The empty simplex is not included.
+`Mathlib/AlgebraicTopology/SimplicialComplex/Basic.lean`: faces are nonempty finite sets and are
+closed under nonempty subsets. The empty simplex is not included.
 -/
 
 universe u v w x

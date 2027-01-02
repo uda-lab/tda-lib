@@ -12,7 +12,8 @@ its face subtype has a computable enumeration directly from the stored `Finset`.
 
 namespace TDA.Simplicial
 
-/-- A finite list of nonempty faces on the ambient vertex type `Fin n`. -/
+/-- A finite set of nonempty faces on the ambient vertex type `Fin n`, closed under nonempty
+subsets. -/
 structure FiniteComplex (n : ℕ) where
   faces : Finset (Finset (Fin n))
   nonempty : ∀ s ∈ faces, s.Nonempty

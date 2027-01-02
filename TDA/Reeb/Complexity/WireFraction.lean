@@ -64,8 +64,8 @@ theorem readRadius_write (r : Radius) : readRadius (write r.val) = some r := by
   rw [readRadius, dite_eq_left hs, Option.some.injEq]
   exact Subtype.ext (value_write r.val)
 
-/-- Read a nonempty indexed list of signed fractions with positive denominators and strictly
-increasing heights. Adjacent heights are compared by signed cross products. -/
+/-- Read a nonempty indexed list of signed fractions with positive denominators, no negative
+zero and strictly increasing heights. Adjacent heights are compared by signed cross products. -/
 def readGrid {n : ℕ} (f : Fin (n + 1) → FractionCode) : Option (Grid n) :=
   if h : (∀ i, Valid (f i)) ∧ (∀ e : Fin n, CrossLT (f e.castSucc) (f e.succ)) then
     some ⟨fun i => value (f i), Fin.strictMono_iff_lt_succ.mpr fun e =>

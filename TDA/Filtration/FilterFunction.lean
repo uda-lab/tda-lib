@@ -14,12 +14,11 @@ the resulting complexes form a support-aware simplicial filtration.
 `TDA.Simplicial.TotalFace` is the existing subtype of faces from
 `TDA/Simplicial/Bridge.lean` (blob `a811965673ef1d3da54efe0aef768bcbf3ae1d50`), with no
 ambient vertex-order parameter. The filtration, its support, and singleton-face fixtures reuse
-`TDA/Filtration/Basic.lean` (blob `77a63f98ba6e7c3cbfe6fc92f6a51014643ef32f`). Face closure and
-the absence of an empty face follow mathlib's `PreAbstractSimplicialComplex` in
-`Mathlib/AlgebraicTopology/SimplicialComplex/Basic.lean`, pinned at
-`0df444a360eaa60ab8c11dca51a86af692955474`. In particular, a subface is admitted only when it
-is nonempty and is a subset of an existing face. The construction is a direct library extension;
-it does not assert a translation of an external persistence theorem.
+`TDA/Filtration/Basic.lean` (blob `77a63f98ba6e7c3cbfe6fc92f6a51014643ef32f`). Face closure
+and the absence of an empty face follow mathlib's `PreAbstractSimplicialComplex` in
+`Mathlib/AlgebraicTopology/SimplicialComplex/Basic.lean`. In particular, a subface is admitted
+only when it is nonempty and is a subset of an existing face. The construction is a direct
+library extension; it does not assert a translation of an external persistence theorem.
 -/
 
 universe u w
