@@ -536,8 +536,9 @@ cross-version compatibility promise.
   with different printed forms, and the four declarations no longer pinned.
   Of the changed types, 20,891 print identically; none differs only by whitespace, and 1,381
   differ after whitespace is collapsed. Of those, 1,204 replace `TopCat.Sheaf` with
-  `TDA.Sheaf.TopologicalSheaf`; 37 add an `asSource`, `asTarget` or `ofMathlib` adapter. The
-  remaining 140 comprise 92 explicit `HasCoproducts` universe arguments in `TDA.Reeb` (14),
+  `TDA.Sheaf.TopologicalSheaf`; a further group of 37 changes to `asSource`, `asTarget` or
+  `ofMathlib` adapter wrappers. The remaining 140 comprise 92 explicit `HasCoproducts` universe
+  arguments in `TDA.Reeb` (14),
   `TDA.Topology` (49), `TDA.Topology.AffineChains` (27) and
   `TDA.Topology.DirectionalLowerStar` (2); eight continuous-map coercion renderings; six
   `.weights.support` to `.support` changes in `TDA.Topology.Realization` (3),
@@ -553,10 +554,11 @@ cross-version compatibility promise.
   `TDA.Persistence.FiniteRankProjectiveEndAlgebra.diagonalIdeal_le_incidenceToEndAlgHom_ker`,
   `TDA.Persistence.FiniteRankProjectiveEndAlgebra.incidenceToEndAlgHom_ker_le_diagonalIdeal`
   and `TDA.Persistence.IncidenceQuotientBaseChange.kernel_action_annihilates`; three
-  order-embedding coercion renderings; three set-predicate renderings; two generated
-  binder-name differences; two locally constant evaluation renderings; and five singletons:
-  composition normalization, a generated `let`, matrix column-domain generalization,
-  order-free grading-domain generalization and a Ray subtype projection.
+  order-embedding coercion renderings; three set-predicate renderings;
+  two references where `indexPoint` loses its private-name marker; two locally constant evaluation
+  renderings; and five singletons: composition normalization, a generated `let`, matrix
+  column-domain generalization, order-free grading-domain generalization and a Ray subtype
+  projection.
 
 - Concrete examples now apply the v0.8.0 headline persistence, Morse, Mapper, Reeb, sheaf and
   Frontier complexity results to named fixtures.
