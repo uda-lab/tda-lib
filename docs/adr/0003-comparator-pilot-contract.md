@@ -147,10 +147,11 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
 |---|---|---|
 | No unmarked `sorry`/`admit` | `scripts/check-no-sorry.sh` (textual, whole tree) | Partial — for the contract's targets only, Comparator independently rejects a `sorry`-closed proof; it does not scan the rest of the tree |
 | No custom axiom/`opaque`/`unsafe` | `scripts/check-no-custom-axiom.sh` (textual, whole tree) | Partial — same scope; Comparator checks the solution's realised axiom closure against `permitted_axioms`, not the declaration text |
-| Live axiom-closure audit (⊆ allowlist) | `scripts/check-axioms.sh` | Partial — overlaps for the contract's targets only; Comparator additionally rejects a changed theorem statement or a changed named definition in its closure, neither of which the axiom audit alone detects |
+| Live axiom-closure audit (⊆ allowlist) | `scripts/check-axioms.sh` | Partial — overlaps for the contract's targets only; Comparator additionally rejects a changed theorem statement and, for a target with an independent reference, a changed named definition in its closure, neither of which the axiom audit alone detects |
 | Every public theorem pinned, root/area aggregators imports-only | `scripts/check_axiom_coverage.lean`, `scripts/check-root-aggregator.sh` | None — `comparator.json`'s `theorem_names` lists the contract's targets, not full coverage; `ComparatorChallenge` is checked by the same root-aggregator guard as any other `[[lean_lib]]` but is not a safeguard Comparator substitutes for |
 | Transient/status artefacts, merge-conflict markers rejected | `scripts/check-transient-artifacts.sh`, `scripts/check-conflict-markers.sh` | None |
 | Production/challenge import boundary | `scripts/check-comparator.sh` itself (the wrapper's own precondition) | N/A — not a pre-existing guard |
+| Definitions in the closure of a statement-only target unchanged since their review | `scripts/check-comparator-closure.sh` | None — Comparator sees the same production definition on both sides |
 | Source ↔ Lean fidelity of the reference and the target | independent source ↔ Lean review (PR #766 for production; a fresh fidelity review of the reference for this PR) | None — Comparator never reads `docs/math/rips-sampling-confidence.md` |
 | Agreement with the reviewed reference statement | nothing else | Comparator only — this is the contract's unique value |
 
@@ -188,3 +189,55 @@ closure for private declarations and universe names before relying on Comparator
   Compared with the 65.08-second mean for the one-target develop contract, the three added
   targets added 112.94 seconds, averaging 37.65 seconds each, including the shared expansion to
   `TDA.Library` as the solution root.
+
+## Amendment (2026-12-31, Issue #1931): statement-only targets with a closure record
+
+- **Two forms.** A headline result is a Comparator target in one of two forms. The independent
+  reference of the amendment above is the usual form for a result whose statement closure has
+  at most 100 project declarations, and the statement-only form below for a larger one. The
+  number is a guideline; no check enforces it.
+- **Statement-only form.** A separate library `ComparatorStatements` (not in `defaultTargets`)
+  has two subtrees. `ComparatorStatements/Challenge/` imports the production modules and
+  contains, besides `import`, `namespace`, `universe`, `variable` and `open` commands, only
+  target statements: for a production theorem `<name>`, a theorem
+  `ComparatorStatement.<name>` with the same statement and `sorry` as its proof.
+  `ComparatorStatements/Solution/` states the same theorems and proves each by applying the
+  production theorem. No definition is restated and no production declaration changes
+  visibility. `comparator-statements.json` is the contract (`challenge_module`
+  `ComparatorStatements.Challenge`, `solution_module` `ComparatorStatements.Solution`,
+  `definition_names: []`, the same `permitted_axioms`); `scripts/check-comparator.sh` runs it
+  after `comparator.json`.
+- **What is established.** For a statement-only target Comparator establishes that the
+  solution's statement is the challenge's and that its axioms are permitted. Both sides import
+  the same production definitions, so Comparator does not detect a changed definition. The
+  coverage step requires the type of `ComparatorStatement.<name>` to be the type of `<name>`
+  (the same term after matching universe parameters by position), so the frozen statement is
+  the production statement and not a weaker one.
+- **Closure record.** `scripts/comparator/closure-record.tsv` lists every project declaration
+  in the statement closure of a statement-only target, with its kind, its universe parameter
+  names, the structural hash of its type and, unless it is a theorem, the structural hash of
+  its value. The closure is the walk of the coverage step, except that a theorem is expanded
+  by its type only. Private and compiler-generated declarations are listed under their full
+  names. `scripts/check-comparator-closure.sh`, a step of `scripts/check.sh`, recomputes the
+  list and fails on a changed, missing or unused line, naming the declaration and the targets
+  that reach it.
+- **Changing the record.** A line changes only in the pull request that changes the
+  declaration; `scripts/check-comparator-closure.sh update` regenerates the file. A changed
+  definition changes the meaning of every target that reaches it and receives the independent
+  source ↔ Lean review that a statement change receives. When an update of the toolchain or of
+  mathlib changes hashes, `scripts/check-comparator-closure.sh diff <base>` lists the lines
+  whose printed type or value differs from `<base>`; only those lines need that review. The
+  first record is reviewed once in full: every definition, structure and instance it lists is
+  read against the digests of the targets that reach it.
+- **Import boundary.** `ComparatorStatements` may import production modules. Production,
+  `ComparatorChallenge` and the Frontier package import no `ComparatorStatements` module, the
+  two subtrees do not import each other, and `ComparatorChallenge` keeps the boundary of the
+  pilot. `scripts/check-comparator.sh` enforces this.
+- **Guards.** In `ComparatorStatements/Challenge/`, `sorry` is permitted only as the proof of a
+  theorem named in `comparator-statements.json`, and any other declaration fails the gate.
+  `ComparatorStatements/Solution/` contains no `sorry`.
+- **Limits.** The hash is a 64-bit structural hash that the recording script computes from a
+  term; it covers constants, universe levels, binder kinds and literals and ignores binder
+  names and metadata. The record detects a change, not an error present when the record was
+  made. Declarations of mathlib and of the toolchain are outside the record; the pinned
+  manifest fixes them.

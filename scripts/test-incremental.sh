@@ -267,6 +267,38 @@ else
   failcase full_mode_refreshed_records "expected >900 refreshed records after the full-mode run, found $record_count"
 fi
 
+# Statement-only aliases are outside the selective TDA audit records. On a coverage cache
+# miss, the real `coverage-modules` lookup must take its unresolved path and fall back to full.
+coverage_backup_dir="$BACKUP_DIR/comparator-coverage-records"
+mkdir -p "$coverage_backup_dir"
+coverage_records=()
+for record in "$STORE"/*.json; do
+  [ -f "$record" ] || continue
+  if grep -Eq '"kind"[[:space:]]*:[[:space:]]*"comparator-coverage"' "$record"; then
+    coverage_records+=("$record")
+    cp "$record" "$coverage_backup_dir/$(basename "$record")"
+    rm "$record"
+  fi
+done
+if [ "${#coverage_records[@]}" -eq 0 ]; then
+  failcase statement_coverage_cache_miss_falls_back_to_full \
+    "the fresh full-mode run did not create a Comparator coverage record to invalidate"
+else
+  out="$(dry_run 3)"; status=$?
+  for record in "${coverage_records[@]}"; do
+    cp "$coverage_backup_dir/$(basename "$record")" "$record"
+  done
+  if [ "$status" -eq 0 ] &&
+      [[ "$out" == *'COMPARATOR COVERAGE UNRESOLVED: ComparatorStatement.'* ]] &&
+      [[ "$out" == *'INCREMENTAL CHECK OK (fell back to full: Comparator coverage name not in the selective environment: ComparatorStatement.'* ]]; then
+    pass statement_coverage_cache_miss_falls_back_to_full
+  else
+    detail="expected the unresolved statement aliases to run the full-gate fallback; status=$status.
+$(diagnostic "$out")"
+    failcase statement_coverage_cache_miss_falls_back_to_full "$detail"
+  fi
+fi
+
 # A leaked TDA_INCREMENTAL_DRY_RUN (set in some unrelated shell state or a misconfigured CI
 # step, without the self-test marker) must never make a real invocation print "DRY RUN ..."
 # and exit 0 without auditing anything. Dropping TDA_INCREMENTAL_SELF_TEST also disables the

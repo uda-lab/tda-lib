@@ -22,15 +22,24 @@ DOC = "docs/api.md"
 EX = "scripts/comparator/exemptions.json"
 NAMES = ["TDA.Fixture.covered", "TDA.Fixture.pending", "TDA.Fixture.hidden"]
 EXEMPTIONS = [
-    {"name": "TDA.Fixture.pending", "reason": "not-yet-authored", "detail": "d", "issue": 1},
     {"name": "TDA.Fixture.hidden", "reason": "private-closure", "detail": "d", "issue": 1},
 ]
+STATEMENT_TARGET = "TDA.Fixture.pending"
+STATEMENT_ALIAS = "ComparatorStatement.TDA.Fixture.pending"
+EXTRA_TARGET = "TDA.Fixture.extra"
 CONTRACT = {
     "challenge_module": "ComparatorChallenge.Reference",
     "solution_module": "TDA.Library",
     "definition_names": [],
     "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
     "theorem_names": ["TDA.Fixture.covered"],
+}
+STATEMENT_CONTRACT = {
+    "challenge_module": "ComparatorStatements.Challenge",
+    "solution_module": "ComparatorStatements.Solution",
+    "definition_names": [],
+    "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "theorem_names": [STATEMENT_ALIAS],
 }
 FRONTIER_NAMES = ["TDA.Frontier.hard"]
 FRONTIER_EXEMPTIONS = [
@@ -59,8 +68,15 @@ def make_repo(repo: Path) -> None:
         DOC: listing(NAMES),
         EX: json.dumps(EXEMPTIONS),
         "comparator.json": json.dumps(CONTRACT),
+        "comparator-statements.json": json.dumps(STATEMENT_CONTRACT),
         "scripts/print_axioms/Fixture.lean":
-            "import TDA\n" + "".join(f"#print axioms {n}\n" for n in NAMES),
+            "import TDA\n" + "".join(
+                f"#print axioms {n}\n" for n in [*NAMES, EXTRA_TARGET]),
+        "scripts/lib/incremental-cache.py": CACHE.read_text(encoding="utf-8"),
+        "ComparatorStatements/Challenge.lean":
+            "import ComparatorStatements.Challenge.Fixture\n",
+        "ComparatorStatements/Challenge/Fixture.lean":
+            "import TDA.Fixture\n",
         "frontier/README.md": listing(FRONTIER_NAMES),
         "frontier/scripts/comparator/exemptions.json": json.dumps(FRONTIER_EXEMPTIONS),
     }
@@ -112,9 +128,9 @@ def main() -> int:
         root = step(repo, "root", out)
         frontier = step(repo, "frontier", out)
         check("root_fixture", (root["input_errors"], root["headlines"], root["exemptions"],
-                               root["targets"]),
-              ([], NAMES, [["TDA.Fixture.pending", "not-yet-authored"],
-                           ["TDA.Fixture.hidden", "private-closure"]], ["TDA.Fixture.covered"]))
+                               root["targets"], root["statement_targets"]),
+              ([], NAMES, [["TDA.Fixture.hidden", "private-closure"]],
+               ["TDA.Fixture.covered"], [[STATEMENT_ALIAS, STATEMENT_TARGET]]))
         check("frontier_no_runner", (frontier["input_errors"], frontier["headlines"],
                                      frontier["targets"]),
               ([], FRONTIER_NAMES, []))
@@ -245,12 +261,60 @@ def main() -> int:
         check("contract_unpinned_target",
               contract_errors(dict(CONTRACT, theorem_names=[target, "TDA.Not.pinned"])),
               ["comparator.json: target TDA.Not.pinned is not pinned in scripts/print_axioms/"])
-        two = dict(CONTRACT, theorem_names=[target, NAMES[1]])
+        two = dict(CONTRACT, theorem_names=[target, EXTRA_TARGET])
         (repo / "comparator.json").write_text(json.dumps(two), encoding="utf-8")
         snap = step(repo, "root", out)
         (repo / "comparator.json").write_text(json.dumps(CONTRACT), encoding="utf-8")
         check("contract_second_pinned_target", (snap["input_errors"], snap["targets"]),
-              ([], [target, NAMES[1]]))
+              ([], [target, EXTRA_TARGET]))
+
+        # Statement-only contract aliases must name pinned production results and cannot
+        # overlap the independent-reference contract.
+        statement_shape = (
+            "comparator-statements.json: the keys must be exactly challenge_module, "
+            "definition_names, permitted_axioms, solution_module, theorem_names")
+
+        def statement_contract_errors(value):
+            return errors_after(repo, out, "comparator-statements.json", json.dumps(value))
+
+        check("statement_contract_empty_object", statement_contract_errors([]),
+              [statement_shape])
+        check("statement_contract_extra_key",
+              statement_contract_errors(dict(STATEMENT_CONTRACT, extra=1)), [statement_shape])
+        check("statement_contract_challenge_module",
+              statement_contract_errors(dict(STATEMENT_CONTRACT, challenge_module="TDA.Library")),
+              ["comparator-statements.json: challenge_module must be "
+               "\"ComparatorStatements.Challenge\""])
+        check("statement_contract_definition_hole",
+              statement_contract_errors(dict(STATEMENT_CONTRACT,
+                                             definition_names=["TDA.Fixture.hidden"])),
+              ["comparator-statements.json: definition_names must be []"])
+        check("statement_contract_axioms",
+              statement_contract_errors(dict(STATEMENT_CONTRACT, permitted_axioms=["propext"])),
+              ['comparator-statements.json: permitted_axioms must be '
+               '["propext", "Classical.choice", "Quot.sound"]'])
+        check("statement_contract_no_targets",
+              statement_contract_errors(dict(STATEMENT_CONTRACT, theorem_names=[])),
+              ["comparator-statements.json: theorem_names must be a non-empty array of strings"])
+        check("statement_contract_repeated_target",
+              statement_contract_errors(dict(STATEMENT_CONTRACT,
+                                             theorem_names=[STATEMENT_ALIAS, STATEMENT_ALIAS])),
+              ["comparator-statements.json: theorem_names repeats a name"])
+        check("statement_contract_alias_prefix",
+              statement_contract_errors(dict(STATEMENT_CONTRACT,
+                                             theorem_names=[STATEMENT_TARGET])),
+              [f"comparator-statements.json: target {STATEMENT_TARGET} must start with "
+               "ComparatorStatement."])
+        check("statement_contract_unpinned_target",
+              statement_contract_errors(dict(STATEMENT_CONTRACT,
+                                             theorem_names=["ComparatorStatement.TDA.Fixture.missing"])),
+              ["comparator-statements.json: production target TDA.Fixture.missing is not pinned"])
+        (repo / "comparator.json").write_text(
+            json.dumps(dict(CONTRACT, theorem_names=[target, STATEMENT_TARGET])), encoding="utf-8")
+        overlap = step(repo, "root", out)["input_errors"]
+        (repo / "comparator.json").write_text(json.dumps(CONTRACT), encoding="utf-8")
+        check("statement_contract_overlap", overlap,
+              [f"{STATEMENT_TARGET} is targeted in both Comparator forms"])
 
         # Frontier: no Comparator run, so a contract file is an input error.
         check("frontier_contract",
@@ -283,8 +347,11 @@ def main() -> int:
         for label, rel, text in [
             ("same_list_changed", DOC, listing(NAMES[:2])),
             ("same_contract_changed", "comparator.json",
-             json.dumps(dict(CONTRACT, theorem_names=[target, NAMES[1]]))),
-            ("same_exemption_changed", EX, json.dumps(EXEMPTIONS[:1])),
+             json.dumps(dict(CONTRACT, theorem_names=[target, EXTRA_TARGET]))),
+            ("same_statement_contract_changed", "comparator-statements.json",
+             json.dumps(dict(STATEMENT_CONTRACT,
+                             theorem_names=["ComparatorStatement.TDA.Fixture.hidden"]))),
+            ("same_exemption_changed", EX, json.dumps([])),
         ]:
             saved = (repo / rel).read_bytes()
             (repo / rel).write_text(text, encoding="utf-8")
@@ -326,21 +393,22 @@ def main() -> int:
             (tmp / "out.log").write_text(text, encoding="utf-8")
             return run("verify-ok", tmp / "out.log", "--snapshot", out / "root.json").returncode
 
-        backlog = "COMPARATOR COVERAGE BACKLOG \u2014 1 not-yet-authored\n"
-        ok = "COMPARATOR COVERAGE OK \u2014 3 headline: 1 covered, 2 exempt\n"
+        backlog = "COMPARATOR COVERAGE BACKLOG \u2014 0 not-yet-authored\n"
+        ok = ("COMPARATOR COVERAGE OK \u2014 3 headline: 1 reference, "
+              "1 statement-only, 1 exempt\n")
         check("verify_ok", verify("COVERAGE OK\n" + backlog + ok), 0)
         check("verify_no_output", verify(""), 1)
         check("verify_truncated", verify("COVERAGE OK\n" + backlog), 1)
         check("verify_no_backlog", verify(ok), 1)
         check("verify_not_last", verify(backlog + ok + "more\n"), 1)
-        check("verify_zero", verify(backlog.replace("1 not", "0 not")
-                                    + "COMPARATOR COVERAGE OK \u2014 0 headline: 0 covered, "
-                                    "0 exempt\n"), 1)
-        check("verify_sum", verify(backlog + ok.replace("2 exempt", "1 exempt")), 1)
-        check("verify_backlog_too_large", verify(backlog.replace("1 not", "3 not") + ok), 1)
+        check("verify_zero", verify(backlog
+                                    + "COMPARATOR COVERAGE OK \u2014 0 headline: 0 reference, "
+                                    "0 statement-only, 0 exempt\n"), 1)
+        check("verify_sum", verify(backlog + ok.replace("1 exempt", "0 exempt")), 1)
+        check("verify_backlog_too_large", verify(backlog.replace("0 not", "2 not") + ok), 1)
         check("verify_count_not_snapshot",
-              verify(backlog.replace("1 not", "0 not")
-                     + "COMPARATOR COVERAGE OK \u2014 1 headline: 1 covered, 0 exempt\n"), 1)
+              verify(backlog + "COMPARATOR COVERAGE OK \u2014 1 headline: 1 reference, "
+                     "0 statement-only, 0 exempt\n"), 1)
         check("verify_trailing_blank_lines", verify(backlog + ok + "\n\n"), 1)
         check("verify_no_snapshot", run("verify-ok", tmp / "out.log", "--snapshot",
                                         tmp / "missing.json").returncode, 1)
@@ -354,7 +422,9 @@ def main() -> int:
         keys.write_text("".join(f"TDA.M{i}\t{'%064x' % i}\n" for i in range(2)))
 
         def key(snapshot: Path, *sources: str):
-            res = subprocess.run([sys.executable, "-I", "-B", str(CACHE), "coverage-key", str(keys),
+            res = subprocess.run([sys.executable, "-I", "-B",
+                                  str(repo / "scripts/lib/incremental-cache.py"),
+                                  "coverage-key", str(keys),
                                   str(snapshot), *(sources or (f"modules:{modules}",))],
                                  capture_output=True, text=True)
             return res.returncode, res.stdout.strip()
@@ -364,6 +434,18 @@ def main() -> int:
         check("key_ignores_partial", key(partial / "root.json"), (0, before))
         (repo / DOC).write_text(listing(NAMES[:2]), encoding="utf-8")
         check("key_after_live_edit", key(out / "root.json"), (0, before))
+        saved_statement_contract = (repo / "comparator-statements.json").read_bytes()
+        (repo / "comparator-statements.json").write_text(
+            json.dumps(dict(STATEMENT_CONTRACT,
+                            theorem_names=["ComparatorStatement.TDA.Fixture.hidden"])),
+            encoding="utf-8")
+        check("key_follows_statement_contract", key(out / "root.json")[1] != before, True)
+        (repo / "comparator-statements.json").write_bytes(saved_statement_contract)
+        statement_source = repo / "ComparatorStatements/Challenge/Fixture.lean"
+        saved_statement_source = statement_source.read_bytes()
+        statement_source.write_bytes(saved_statement_source + b"\n-- changed\n")
+        check("key_follows_statement_source", key(out / "root.json")[1] != before, True)
+        statement_source.write_bytes(saved_statement_source)
         changed_dir = tmp / "changed"
         changed_dir.mkdir()
         step(repo, "root", changed_dir)
@@ -389,12 +471,18 @@ def main() -> int:
                                  capture_output=True)
             return res.returncode
 
-        for path in ("docs/api.md", "comparator.json", EX, "scripts/lib/comparator-coverage.py"):
+        for path in ("docs/api.md", "comparator.json", "comparator-statements.json", EX,
+                     "scripts/comparator/closure-record.tsv",
+                     "scripts/check-comparator-closure.sh",
+                     "scripts/lib/comparator-coverage.py"):
             check(f"root_routes {path}", routed(paths=[path]), 0)
         for path in ("frontier/README.md", "frontier/comparator.json",
                      "frontier/scripts/comparator/exemptions.json",
                      "scripts/lib/comparator-coverage.py"):
             check(f"frontier_routes {path}", routed("--frontier", paths=[path]), 0)
+        for path in ("comparator-statements.json", "scripts/comparator/closure-record.tsv",
+                     "scripts/check-comparator-closure.sh"):
+            check(f"frontier_skips_statement_only {path}", routed("--frontier", paths=[path]), 1)
 
     if failures:
         print(f"Comparator coverage input self-test FAILED: {failures} of {cases} case(s)")

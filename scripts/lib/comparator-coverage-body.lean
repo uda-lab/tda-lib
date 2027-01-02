@@ -59,11 +59,13 @@ def isAutoLevel : Name → Bool
     s.startsWith "u_" && s.length > 2 && (s.drop 2).toString.all Char.isDigit
   | _ => false
 
-/-- The constants `Lake.Check.runForUsedConsts` lists for `info`. -/
-def usedConsts (info : ConstantInfo) : Array Name := Id.run do
+/-- The constants `Lake.Check.runForUsedConsts` lists for `info`. A statement closure omits a
+theorem's proof value; the ordinary Comparator-coverage reasons keep the full walk. -/
+def usedConsts (info : ConstantInfo) (theoremTypeOnly : Bool := false) : Array Name := Id.run do
   let mut out := info.type.getUsedConstants.push info.name
-  if let some v := info.value? (allowOpaque := true) then
-    out := out ++ v.getUsedConstants
+  if !(theoremTypeOnly && info matches .thmInfo _) then
+    if let some v := info.value? (allowOpaque := true) then
+      out := out ++ v.getUsedConstants
   match info with
   | .inductInfo i => out := out ++ i.ctors.toArray ++ i.all.toArray
   | .ctorInfo c => out := out.push c.induct
@@ -96,6 +98,41 @@ def closureFacts (env : Environment) (isProject : Name → Bool) (root : Name) :
         unless seen.contains n do todo := todo.push n
     return (hasPrivate, hasAuto)
 
+/-- Compare expressions structurally, ignoring binder names but preserving binder kinds. -/
+partial def sameExprAlpha : Expr → Expr → Bool
+  | .bvar left, .bvar right => left == right
+  | .fvar left, .fvar right => left == right
+  | .mvar left, .mvar right => left == right
+  | .sort left, .sort right => left == right
+  | .const left leftLevels, .const right rightLevels =>
+      left == right && leftLevels == rightLevels
+  | .app leftFn leftArg, .app rightFn rightArg =>
+      sameExprAlpha leftFn rightFn && sameExprAlpha leftArg rightArg
+  | .lam _ leftDomain leftBody leftInfo, .lam _ rightDomain rightBody rightInfo =>
+      leftInfo == rightInfo && sameExprAlpha leftDomain rightDomain
+        && sameExprAlpha leftBody rightBody
+  | .forallE _ leftDomain leftBody leftInfo, .forallE _ rightDomain rightBody rightInfo =>
+      leftInfo == rightInfo && sameExprAlpha leftDomain rightDomain
+        && sameExprAlpha leftBody rightBody
+  | .letE _ leftType leftValue leftBody leftNondep,
+      .letE _ rightType rightValue rightBody rightNondep =>
+      leftNondep == rightNondep && sameExprAlpha leftType rightType
+        && sameExprAlpha leftValue rightValue && sameExprAlpha leftBody rightBody
+  | .lit left, .lit right => left == right
+  | .mdata _ left, right => sameExprAlpha left right
+  | left, .mdata _ right => sameExprAlpha left right
+  | .proj leftName leftIndex leftExpr, .proj rightName rightIndex rightExpr =>
+      leftName == rightName && leftIndex == rightIndex && sameExprAlpha leftExpr rightExpr
+  | _, _ => false
+
+/-- Compare theorem types after assigning a common universe parameter at each position. -/
+def sameTypeByUniversePosition (left right : ConstantInfo) : Bool := Id.run do
+  if left.levelParams.length != right.levelParams.length then return false
+  let levels := (List.range left.levelParams.length).map fun index =>
+    mkLevelParam (Name.num `_comparatorStatementLevel index)
+  return sameExprAlpha (left.instantiateTypeLevelParams levels)
+    (right.instantiateTypeLevelParams levels)
+
 end ComparatorCoverage
 
 open ComparatorCoverage ComparatorCoverage.Snapshot in
@@ -110,9 +147,11 @@ open ComparatorCoverage ComparatorCoverage.Snapshot in
     | none => false
   let isTheorem (n : Name) : Bool := env.find? n matches some (.thmInfo _)
   let exemptNames := exemptions.map (·.1)
+  let statementNames := statementTargets.map Prod.snd
   let mut lines : Array String := #[]
   let mut unresolved : Array String := #[]
-  let mut covered := 0
+  let mut referenceCovered := 0
+  let mut statementCovered := 0
   let mut exempt := 0
   for name in headlines do
     let n := name.toName
@@ -121,7 +160,9 @@ open ComparatorCoverage ComparatorCoverage.Snapshot in
     else if !(moduleOf n |>.any pkg.isPrefixOf) then
       lines := lines.push s!"UNKNOWN HEADLINE: {name}"
     if targets.contains name then
-      covered := covered + 1
+      referenceCovered := referenceCovered + 1
+    else if statementNames.contains name then
+      statementCovered := statementCovered + 1
     else if exemptNames.contains name then
       exempt := exempt + 1
     else
@@ -130,7 +171,8 @@ open ComparatorCoverage ComparatorCoverage.Snapshot in
     let n := name.toName
     let mut why : Array String := #[]
     unless headlines.contains name do why := why.push "not a listed headline result"
-    if targets.contains name then why := why.push "already a Comparator contract target"
+    if targets.contains name || statementNames.contains name then
+      why := why.push "already a Comparator contract target"
     match env.find? n with
     | none =>
       if partialScope then unresolved := unresolved.push name
@@ -157,6 +199,32 @@ open ComparatorCoverage ComparatorCoverage.Snapshot in
     if (env.find? name.toName).isSome && !isTheorem name.toName then
       lines := lines.push s!"NOT A THEOREM: {name}"
     unless headlines.contains name do lines := lines.push s!"UNLISTED CONTRACT TARGET: {name}"
+  for (statementName, production) in statementTargets do
+    let aliasName := statementName.toName
+    let productionName := production.toName
+    if targets.contains production then
+      lines := lines.push s!"STATEMENT TARGET HAS TWO FORMS: {production}"
+    unless headlines.contains production do
+      lines := lines.push s!"UNLISTED STATEMENT-ONLY TARGET: {statementName}"
+    if exemptNames.contains production then
+      lines := lines.push s!"EXEMPT STATEMENT-ONLY TARGET: {production}"
+    let aliasInfo := env.find? aliasName
+    let productionInfo := env.find? productionName
+    if aliasInfo.isNone then
+      if partialScope then unresolved := unresolved.push statementName
+      else lines := lines.push s!"MISSING STATEMENT-ONLY TARGET: {statementName}"
+    if productionInfo.isNone then
+      if partialScope then unresolved := unresolved.push production
+      else lines := lines.push s!"MISSING PRODUCTION TARGET: {production}"
+    if let some info := aliasInfo then
+      unless isTheorem aliasName do
+        lines := lines.push s!"NOT A THEOREM: {statementName}"
+      if let some productionInfoValue := productionInfo then
+        unless isTheorem productionName do
+          lines := lines.push s!"NOT A THEOREM: {production}"
+        if !sameTypeByUniversePosition info productionInfoValue then
+          lines := lines.push
+            s!"STATEMENT TYPE MISMATCH: {statementName} does not have the type of {production}"
   let inputErrors :=
     if headlines.isEmpty && inputErrors.isEmpty then
       inputErrors.push s!"{listDoc}: the headline list is empty"
@@ -177,6 +245,7 @@ open ComparatorCoverage ComparatorCoverage.Snapshot in
       let backlog := (exemptions.filter (·.2 == "not-yet-authored")).size
       IO.println s!"COMPARATOR COVERAGE BACKLOG — {backlog} not-yet-authored"
       IO.println
-        s!"COMPARATOR COVERAGE OK — {headlines.size} headline: {covered} covered, {exempt} exempt"
+        (s!"COMPARATOR COVERAGE OK — {headlines.size} headline: {referenceCovered} reference, "
+          ++ s!"{statementCovered} statement-only, {exempt} exempt")
   else
     throwError s!"Comparator coverage ({listDoc}): {failures} failure(s) (see the lines above)"

@@ -1,0 +1,1285 @@
+TDA.Filtration.Cech.filter	definition	u,v	7452640441177731306	13506747563882380983
+TDA.Filtration.Cech.filter._proof_1	theorem, generated auxiliary	u_1,u_2	6944232632779438	-
+TDA.Filtration.Cech.radiusAt	definition	u,v	4724353618042693840	17223757055650961850
+TDA.Filtration.CompatibleOrder	structure/inductive	u,w	13996275752918443262	-
+TDA.Filtration.CompatibleOrder.enum	definition	u,w	4915517768297636716	3455219671252192482
+TDA.Filtration.CompatibleOrder.mk	constructor	u,w	10625748799811242820	-
+TDA.Filtration.CompatibleOrder.prefixComplex	definition	u,w	9945553811273199421	17096912882810557127
+TDA.Filtration.CompatibleOrder.prefixComplex._proof_1	theorem, generated auxiliary	u_1,u_2	7397772900747328790	-
+TDA.Filtration.CompatibleOrder.prefixComplex_mono	theorem	u,w	18387625851370522507	-
+TDA.Filtration.CompatibleOrder.prefixFiltration	definition	u,w	6617781776103187746	7138076760523108009
+TDA.Filtration.FilterFunction	structure/inductive	u,w	8788164515477206266	-
+TDA.Filtration.FilterFunction.criticalValue	definition	u,w	6824684283162992658	18196585595048962128
+TDA.Filtration.FilterFunction.criticalValue._proof_1	theorem, generated auxiliary	u_1,u_2	17980537185305948580	-
+TDA.Filtration.FilterFunction.criticalValues	definition	u,w	15955326000186462644	4696516897258032858
+TDA.Filtration.FilterFunction.gradeFiltration	definition	u,w	8655456325439627315	12191761800821346049
+TDA.Filtration.FilterFunction.mk	constructor	u,w	2824257745604205216	-
+TDA.Filtration.FilterFunction.sublevel	definition	u,w	13659007604790881337	9342760826283184114
+TDA.Filtration.FilterFunction.sublevel._proof_1	theorem, generated auxiliary	u_1,u_2	7232581039148859193	-
+TDA.Filtration.FilterFunction.sublevelFiltration	definition	u,w	14979081993130899179	12582960200017344141
+TDA.Filtration.FilterFunction.sublevel_mono	theorem	u,w	9295327513369493470	-
+TDA.Filtration.FilterFunction.value	definition	u,w	12797149039172316670	9465571820082248804
+TDA.Filtration.OrderingEquivalent	definition	u,v,w	16392870652935498251	10598476200281226573
+TDA.Filtration.Rips.diameter	definition	u	6236634367472581418	14285276489140535702
+TDA.Filtration.Rips.filter	definition	u	13536481876600728229	4647610741401843508
+TDA.Filtration.Rips.filter._proof_1	theorem, generated auxiliary	u_1	5886425139786042584	-
+TDA.Filtration.Rips.fullComplex	definition	u	14815111232293801715	5292922594240663533
+TDA.Filtration.Rips.fullComplexFintype	definition, instance	u	9218376026826727818	1486321936572040817
+TDA.Filtration.Rips.fullComplexFintype._proof_1	theorem, generated auxiliary	u_1	1399517326628922929	-
+TDA.Filtration.SimplicialFiltration	definition	u,v	7326949565723961103	12799949317256557586
+TDA.Filtration.SubdivisionRips.subdivision	definition	u	2702699510247372186	3309069984581559564
+TDA.Filtration.SubdivisionRips.subdivision._proof_1	theorem, generated auxiliary	u_1	2475019408732016319	-
+TDA.Filtration.SubdivisionRips.subdivision_mono	theorem	u	9594574683081312283	-
+TDA.Filtration.reindex	definition	u,v,w	2687218401061481912	13152574672779671178
+TDA.Mapper.GraphPL.graphPLOver	definition	-	136288445474753750	382856927621319763
+TDA.Mapper.GraphPL.graphPLReebGraph	definition	-	17964440233766993594	7767465584055039205
+TDA.Mapper.GraphPL.isRGraph_graphPLReebQuotient	theorem	-	9526144265049853314	-
+TDA.Mapper.categoricalMapperAssembly	definition	-	342327141692402453	6630544193144426795
+TDA.Mapper.categoricalMapperConstructible	definition	-	16354737971938336187	8472715261932193319
+TDA.Mapper.categoricalMapperReconstruction	definition	-	14536837339218986256	6839370552511352794
+TDA.Mapper.coverComponents	definition	u,v	4863261068939323541	10058660138828739953
+TDA.Mapper.coverResolution	definition	-	13693700996697158151	14655103396406264265
+TDA.Mapper.coverSaturation	definition	v	4625715251168619051	8787133080329326523
+TDA.Mapper.coverSaturationFunctor	definition	v	15661696473599240147	4432343470526823200
+TDA.Mapper.coverSaturationFunctor._proof_1	theorem, generated auxiliary	u_1	1398833296976205702	-
+TDA.Mapper.coverSaturationFunctor._proof_2	theorem, generated auxiliary	u_1	5748148628504789035	-
+TDA.Mapper.coverSaturationFunctor._proof_3	theorem, generated auxiliary	u_1	15107458035687626981	-
+TDA.Mapper.coverSaturationFunctor._proof_4	theorem, generated auxiliary	u_1	6837602397266044720	-
+TDA.Mapper.coverSaturationFunctor._proof_5	theorem, generated auxiliary	u_1	14841249813360606750	-
+TDA.Mapper.graphPLMapperReconstruction	definition	-	6996411136822344351	16633252048057234247
+TDA.Mapper.graphPLMapperReconstruction._proof_1	theorem, generated auxiliary	-	5921149828901575410	-
+TDA.Mapper.isConstructibleCosheaf_coverComponents	theorem	u,v	10759639105856791216	-
+TDA.Persistence.C1ThroughAllRepresentatives	definition	-	11777599202116671428	7771650241311867756
+TDA.Persistence.CoordinateInterleaving	structure/inductive	u,w	7376662110172653835	-
+TDA.Persistence.CoordinateInterleaving.mk	constructor	u,w	11856974207070533882	-
+TDA.Persistence.CoordinateRealBridge.evaluate	definition	-	11581041504803533144	11056501615263381421
+TDA.Persistence.CoordinateRealBridge.evaluate._proof_1	theorem, generated auxiliary	-	15196325696507216660	-
+TDA.Persistence.CoordinateRealBridge.fromReal	definition	u,w	5565973271783992800	12355029368040957323
+TDA.Persistence.CoordinateRealBridge.indexIso._proof_1	theorem, generated auxiliary	-	6243802310894122867	-
+TDA.Persistence.CoordinateShift.compIso	definition	u,w	1107379521145101890	635395080548554974
+TDA.Persistence.CoordinateShift.compIso._proof_1	theorem, generated auxiliary	-	8251804118867748690	-
+TDA.Persistence.CoordinateShift.reindexIso	definition	u,w	16617935912420053249	4355322692397431048
+TDA.Persistence.CoordinateShift.reindexIso._proof_1	theorem, generated auxiliary	-	6645130504768186819	-
+TDA.Persistence.CoordinateShift.shift	definition	u,w	15207591519487060688	3203296398896299611
+TDA.Persistence.CoordinateShift.shift._proof_1	theorem, generated auxiliary	u_1,u_2	3911020366837567600	-
+TDA.Persistence.CoordinateShift.shift._proof_2	theorem, generated auxiliary	u_1,u_2	2341499334173213785	-
+TDA.Persistence.CoordinateShift.transition	definition	u,w	16876056951788350742	16031858157441665923
+TDA.Persistence.CoordinateShift.transition._proof_1	theorem, generated auxiliary	-	5554227823751214783	-
+TDA.Persistence.CoordinateShift.transition._proof_2	theorem, generated auxiliary	-	14951951518883371568	-
+TDA.Persistence.CoordinateShift.transition._proof_3	theorem, generated auxiliary	u_1,u_2	11590551650989713554	-
+TDA.Persistence.CoordinateShift.translation	definition	-	5872848345240813146	7823011392193030494
+TDA.Persistence.CoordinateShift.translation._proof_1	theorem, generated auxiliary	-	18162779975015783992	-
+TDA.Persistence.Cut	structure/inductive	v	16915217845630078340	-
+TDA.Persistence.Cut.lower	definition	v	13603783037959928574	13734702055035021003
+TDA.Persistence.Cut.mk	constructor	v	7287418347300949427	-
+TDA.Persistence.Cut.upper	definition	v	13603783037959928574	11209376494064146978
+TDA.Persistence.Diagram	structure/inductive	u	5448731978099526639	-
+TDA.Persistence.Diagram.essentialOccurrences	definition	-	14791665267477115246	7798415782244801709
+TDA.Persistence.Diagram.finiteOccurrences	definition	-	14791665267477115246	10908698284448538780
+TDA.Persistence.Diagram.mk	constructor	u	6131657129024153601	-
+TDA.Persistence.Diagram.points	definition	u	172477084529713543	11589085408364784945
+TDA.Persistence.DiagramCoordinates	definition	-	14744970266533802438	12205839193186103323
+TDA.Persistence.FaceLossSlot	definition	u,v	16716865672098849481	330944219706410482
+TDA.Persistence.FiniteHookDeflation.StrictPair	definition	-	8773591893898746101	16849857536094538370
+TDA.Persistence.FiniteHookSumPresentation	structure/inductive	u	1901887146078533894	-
+TDA.Persistence.FiniteHookSumPresentation.count	definition	u	1559295647687477598	14664104689446480031
+TDA.Persistence.FiniteHookSumPresentation.mk	constructor	u	4080712510425769658	-
+TDA.Persistence.FiniteHookSumPresentation.tag	definition	u	4716163145043686453	8604040748775690355
+TDA.Persistence.FiniteInterval	structure/inductive	-	1787195174951527250	-
+TDA.Persistence.FiniteInterval.alive	definition	-	12905780631785088654	11956817033956152280
+TDA.Persistence.FiniteInterval.birth	definition	-	10133596284156035640	11875802257747788470
+TDA.Persistence.FiniteInterval.death	definition	-	10133596284156035640	13265555006134213050
+TDA.Persistence.FiniteInterval.decidableAlive	definition, instance	-	1747729597087693589	176528576036621507
+TDA.Persistence.FiniteInterval.decidableAlive._proof_1	theorem, generated auxiliary	-	1296975481130435373	-
+TDA.Persistence.FiniteInterval.fiber	definition	u	5341110507081399662	9686223206621014508
+TDA.Persistence.FiniteInterval.mk	constructor	-	8130283475193267427	-
+TDA.Persistence.FiniteRankExactResolution	structure/inductive	u,v	7798396208394012391	-
+TDA.Persistence.FiniteRankExactResolution.kernel	definition	u,v	2666668201720625384	131840881691536740
+TDA.Persistence.FiniteRankExactResolution.length	definition	u,v	6972934125042833501	2534081848849443724
+TDA.Persistence.FiniteRankExactResolution.mk	constructor	u,v	8468591808721631427	-
+TDA.Persistence.FiniteRankExactResolution.quotient	definition	u,v	16581342901866314683	15984006994972816332
+TDA.Persistence.FiniteRankExactResolution.term	definition	u,v	11515263769233104102	17885066764014620703
+TDA.Persistence.FiniteRankProjectiveClassification.RankProjectiveHookTag	definition	-	8773591893898746101	7796785013339157488
+TDA.Persistence.FiniteRankProjectiveClassification.rankProjectiveHookModule	definition	u	7632996093447340763	1311842046640068130
+TDA.Persistence.FiniteRankProjectiveClassification.rankProjectiveHookModule.match_1	definition, generated auxiliary	u_1	1401606284534086334	11516284639238984301
+TDA.Persistence.FiniteRankProjectiveResolution	structure/inductive	u	11046170590392441002	-
+TDA.Persistence.FiniteRankProjectiveResolution.finitelyPresented_exists_minimalFiniteRankProjectiveResolution	theorem	u	14728712036013484081	-
+TDA.Persistence.FiniteRankProjectiveResolution.mk	constructor	u	11318268427034118223	-
+TDA.Persistence.FiniteRankProjectiveResolution.toFiniteRankExactResolution	definition	u	11612615926572864549	9166760756576638025
+TDA.Persistence.GradedFree.FinitelyPresented	definition	u,v,w	13299514512806151792	6365037855623628813
+TDA.Persistence.GradedFree.GradedGenerators	structure/inductive	v,w	697754906386221250	-
+TDA.Persistence.GradedFree.GradedGenerators.Carrier	definition	v,w	13591977326475524863	12132262292374286495
+TDA.Persistence.GradedFree.GradedGenerators.grade	definition	v,w	13598844911204613225	3400730653790059239
+TDA.Persistence.GradedFree.GradedGenerators.mk	constructor	v,w	14268587359056074051	-
+TDA.Persistence.GradedFree.Presentation	structure/inductive	u,v,w	4889298625720172405	-
+TDA.Persistence.GradedFree.Presentation.IsFinite	definition	u,v,w	10851457611289544347	1764819436953405341
+TDA.Persistence.GradedFree.Presentation.generators	definition	u,v,w	85584606751982625	18395475012325239774
+TDA.Persistence.GradedFree.Presentation.mk	constructor	u,v,w	2269853737640661494	-
+TDA.Persistence.GradedFree.Presentation.presented	definition	u,v,w	2458057979968449070	14444233288445988668
+TDA.Persistence.GradedFree.Presentation.presented._proof_1	theorem, generated auxiliary	u_1,u_2,u_3	15184301244839070575	-
+TDA.Persistence.GradedFree.Presentation.relationMap	definition	u,v,w	8250513830653287145	1117400881997968608
+TDA.Persistence.GradedFree.Presentation.relations	definition	u,v,w	85584606751982625	14033869564626196869
+TDA.Persistence.GradedFree.fiber	definition	u,v,w	15751578258600622502	5344243426131563001
+TDA.Persistence.GradedFree.module	definition	u,v,w	15751453961689042759	8602674606541753007
+TDA.Persistence.GradedFree.module._proof_1	theorem, generated auxiliary	u_1,u_2,u_3	16809076174312909386	-
+TDA.Persistence.GradedFree.module._proof_2	theorem, generated auxiliary	u_1,u_2,u_3	1529321769462163713	-
+TDA.Persistence.GradedFree.module._proof_3	theorem, generated auxiliary	u_1,u_2,u_3	9361484496508303725	-
+TDA.Persistence.GradedFree.module._proof_4	theorem, generated auxiliary	u_1,u_2,u_3	11079601109471352358	-
+TDA.Persistence.GradedFree.module._proof_5	theorem, generated auxiliary	u_1,u_2,u_3	15971784253884705298	-
+TDA.Persistence.HasMultisetMatching	definition	u	17850951057701826807	11912954955232876339
+TDA.Persistence.Hook.module	definition	u,v	12560031002989404972	1799566687160739139
+TDA.Persistence.Hook.support	definition	v	13743866472279519364	5826046364652328772
+TDA.Persistence.Hook.support_ordConnected	theorem	v	11616440526135736514	-
+TDA.Persistence.HookInfinity.generators	definition	v	10899960522333786685	7911839275690571642
+TDA.Persistence.HookInfinity.module	definition	u,v	14293019605788595976	11714713178090854834
+TDA.Persistence.HookMatching.IsMatching	structure/inductive	u	12272194847797903591	-
+TDA.Persistence.HookMatching.IsMatching.mk	constructor	u	9330743314733659652	-
+TDA.Persistence.HookMatching.tagModule	definition	u	7500605730996354509	34220233757475322
+TDA.Persistence.IsPointwiseShortExact	structure/inductive	u,v,w	8859435669998766264	-
+TDA.Persistence.IsPointwiseShortExact.mk	constructor	u,v,w	15345915646900867651	-
+TDA.Persistence.IsRankExact	structure/inductive	u,v,w	8859435669998766264	-
+TDA.Persistence.IsRankExact.mk	constructor	u,v,w	4612688064919644096	-
+TDA.Persistence.IsRankProjective	definition	u	12902011866740460403	11064349748647094731
+TDA.Persistence.IsRankProjectiveCover	structure/inductive	u	13427125138502055731	-
+TDA.Persistence.IsRankProjectiveCover.mk	constructor	u	11523414180022534018	-
+TDA.Persistence.LocallyFiniteDecoratedDiagram	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.LocallyFiniteDecoratedDiagram.bottleneck	definition	-	282656744549438074	13139987028659569711
+TDA.Persistence.LocallyFiniteDecoratedDiagram.essentialBirth	definition	-	13363446268485977943	13875323630840716459
+TDA.Persistence.LocallyFiniteDecoratedDiagram.essentialOccurrences	definition	-	7815615303074013695	17937098715983467738
+TDA.Persistence.LocallyFiniteDecoratedDiagram.finiteOccurrences	definition	-	7815615303074013695	9132181337567652127
+TDA.Persistence.LocallyFiniteDecoratedDiagram.finitePoint	definition	-	7038869470687507863	5314781892667824358
+TDA.Persistence.LocallyFiniteDecoratedDiagram.matchingCost	definition	-	6626011413418133866	3540975663868467273
+TDA.Persistence.LocallyFiniteDecoratedDiagram.matchingCost.match_1	definition, generated auxiliary	u_1	8644628103901783054	16000290678219232279
+TDA.Persistence.LocallyFiniteDecoratedDiagram.mk	constructor	-	2280971089429402180	-
+TDA.Persistence.LocallyFiniteDecoratedDiagram.multiplicity	definition	-	4248355053685924207	852446233815065895
+TDA.Persistence.LocallyFiniteDecoratedDiagram.ofQModule	definition	u,w	7165214040224804293	7898615664398666462
+TDA.Persistence.LocallyFiniteDecoratedDiagram.ofQModule._proof_1	theorem, generated auxiliary	u_1,u_2	1964262297816543416	-
+TDA.Persistence.LocallyFiniteDecoratedDiagram.ofQModule._proof_2	theorem, generated auxiliary	u_1,u_2	11174013618396989114	-
+TDA.Persistence.LocallyFiniteDecoratedDiagram.ofQModule._proof_3	theorem, generated auxiliary	u_1,u_2	5825651995358264141	-
+TDA.Persistence.LocallyFiniteDecoratedDiagram.ofQModule._proof_4	theorem, generated auxiliary	u_1,u_2	4862508442608077702	-
+TDA.Persistence.MinimalFiniteRankProjectiveResolution	structure/inductive	u	3557482009559387473	-
+TDA.Persistence.MinimalFiniteRankProjectiveResolution.evenHookBetti	definition	u	12560484645782178285	2151972646678177966
+TDA.Persistence.MinimalFiniteRankProjectiveResolution.exists_hook_sum_presentation	theorem	u	1518923588425559284	-
+TDA.Persistence.MinimalFiniteRankProjectiveResolution.hookBettiMultiset	definition	u	13393615574636789383	12158069000761924766
+TDA.Persistence.MinimalFiniteRankProjectiveResolution.mk	constructor	u	14154571238885647500	-
+TDA.Persistence.MinimalFiniteRankProjectiveResolution.oddHookBetti	definition	u	12560484645782178285	8349793136746195185
+TDA.Persistence.MinimalFiniteRankProjectiveResolution.resolution	definition	u	2937117722603811213	3575624461866998589
+TDA.Persistence.MinimalFiniteRankProjectiveResolution.signedHookBarcode	definition	u	7764539091079717137	6884957503222508674
+TDA.Persistence.MinimalFiniteRankProjectiveResolution.termAt	definition	u	10880021980457876104	7942082553694847010
+TDA.Persistence.MinimalFiniteRankProjectiveResolution.termAt._proof_1	theorem, generated auxiliary	u_1	823520582616675404	-
+TDA.Persistence.NormalizedAffineLine	definition	-	3689751377411961612	12892544538513284883
+TDA.Persistence.OccurrenceMatching	structure/inductive	u_1,u_2,u_3,u_4	15708834277860087996	-
+TDA.Persistence.OccurrenceMatching.cost	definition	u_1,u_2,u_3,u_4	14898958065818859954	3437242069089322523
+TDA.Persistence.OccurrenceMatching.cost.match_1	definition, generated auxiliary	u_1,u_2	17188951974144627014	1993757640080065820
+TDA.Persistence.OccurrenceMatching.essential	definition	u_1,u_2,u_3,u_4	10129570083190555015	1576781390089586325
+TDA.Persistence.OccurrenceMatching.finite	definition	u_1,u_2,u_3,u_4	826066259862817642	448717429851857919
+TDA.Persistence.OccurrenceMatching.mk	constructor	u_1,u_2,u_3,u_4	14164088825136814617	-
+TDA.Persistence.PModule	definition	u,v,w	9401234286208902322	8215323105894353331
+TDA.Persistence.PModule.QTame	definition	u,w	11659331881475842820	1976762662116257311
+TDA.Persistence.PModule.QTame._proof_1	theorem, generated auxiliary	u_1	4525205282121835871	-
+TDA.Persistence.PersistenceMeasureSpace	definition	u,w	10099468621523523340	3531534704052996920
+TDA.Persistence.PersistenceTailSpace	definition	u,w	18104089720110639291	13139431336707041365
+TDA.Persistence.PositiveAffineLine	structure/inductive	-	1787195174951527250	-
+TDA.Persistence.PositiveAffineLine.IsNormalized	definition	-	6484540730872423495	6885480856825024932
+TDA.Persistence.PositiveAffineLine.IsNormalized._proof_1	theorem, generated auxiliary	-	17757810828394561274	-
+TDA.Persistence.PositiveAffineLine.entrance._proof_1	theorem, generated auxiliary	-	17757810828394561274	-
+TDA.Persistence.PositiveAffineLine.minSlope	definition	-	4403284686534826108	13888418446588834734
+TDA.Persistence.PositiveAffineLine.minSlope._proof_1	theorem, generated auxiliary	-	18065665744507773880	-
+TDA.Persistence.PositiveAffineLine.mk	constructor	-	4009375392263097932	-
+TDA.Persistence.PositiveAffineLine.offset	definition	-	3108447636773976448	7157339695889821085
+TDA.Persistence.PositiveAffineLine.orderHom	definition	-	18070168547721526896	13981971708973235783
+TDA.Persistence.PositiveAffineLine.orderHom._proof_1	theorem, generated auxiliary	-	13988028769982762532	-
+TDA.Persistence.PositiveAffineLine.ordinarySliceBarcode	definition	u	10702293361120475101	15045229977048768437
+TDA.Persistence.PositiveAffineLine.ordinarySliceBarcode._proof_1	theorem, generated auxiliary	u_1	15806874583089836356	-
+TDA.Persistence.PositiveAffineLine.slope	definition	-	3108447636773976448	7454656562567683998
+TDA.Persistence.PositiveAffineLine.weightedSliceBottleneck	definition	u	13725718696409523910	15273700328604448335
+TDA.Persistence.RealHookTag	definition	-	9009516535868440525	15712914102979903963
+TDA.Persistence.RealInterleaving	structure/inductive	u,w	7325234169679740583	-
+TDA.Persistence.RealInterleaving.mk	constructor	u,w	11753891971417269571	-
+TDA.Persistence.RealShift.compIso	definition	u,w	10166965741050488381	4631557055690498686
+TDA.Persistence.RealShift.compIso._proof_1	theorem, generated auxiliary	-	8352004653046619226	-
+TDA.Persistence.RealShift.reindexIso	definition	u,w	10597289198318280503	8582443352975491323
+TDA.Persistence.RealShift.reindexIso._proof_1	theorem, generated auxiliary	-	14054251985904648484	-
+TDA.Persistence.RealShift.shift	definition	u,w	15085936059565170809	3178336487553896251
+TDA.Persistence.RealShift.shift._proof_1	theorem, generated auxiliary	u_1,u_2	2828854146147062310	-
+TDA.Persistence.RealShift.shift._proof_2	theorem, generated auxiliary	u_1,u_2	416062324657629530	-
+TDA.Persistence.RealShift.transition	definition	u,w	13042257318894834986	16987079392686872902
+TDA.Persistence.RealShift.transition._proof_1	theorem, generated auxiliary	-	16358578257569249089	-
+TDA.Persistence.RealShift.transition._proof_2	theorem, generated auxiliary	u_1,u_2	477335680439475241	-
+TDA.Persistence.RealShift.translation	definition	-	14867957020070683176	16164572047841988142
+TDA.Persistence.RealShift.translation._proof_1	theorem, generated auxiliary	-	3931393326824859449	-
+TDA.Persistence.RectangleMeasure.boxRectangleCell	definition	-	10561217468736864510	1342981500945332752
+TDA.Persistence.RectangleMeasure.contentMultiplicity	definition	v	12332409199775221266	8530626381443091869
+TDA.Persistence.RectangleMeasure.cutCell	definition	v	9226926974114530377	5227950919495077063
+TDA.Persistence.RectangleMeasure.cutCells	definition	v	18378768372301947046	17661001857963279915
+TDA.Persistence.RectangleMeasure.cutEndpoint	definition	-	12641473766719484899	7229564172374161562
+TDA.Persistence.RectangleMeasure.cutOfLowerSet	definition	v	9691209280919796683	9131822432901819792
+TDA.Persistence.RectangleMeasure.cutOfLowerSet._proof_1	theorem, generated auxiliary	u_1	13612864715612055472	-
+TDA.Persistence.RectangleMeasure.cutOfLowerSet._proof_2	theorem, generated auxiliary	u_1	12418569620915553487	-
+TDA.Persistence.RectangleMeasure.essentialCutContent	definition	u,w	12307219370752002090	10976969025525755808
+TDA.Persistence.RectangleMeasure.essentialSignedContent	definition	u,w	18205613166636070011	5457220165372654151
+TDA.Persistence.RectangleMeasure.essentialSignedContent_nonneg	theorem	u,w	7369655469610946421	-
+TDA.Persistence.RectangleMeasure.essentialSignedPrimitive	definition	u,w	4078500591356414605	15645562910095649464
+TDA.Persistence.RectangleMeasure.essentialSignedPrimitive._proof_1	theorem, generated auxiliary	-	9613853788084567014	-
+TDA.Persistence.RectangleMeasure.infinityCut	definition	-	16077018638675182766	10836035897532275648
+TDA.Persistence.RectangleMeasure.minusCut	definition	v	14160911855726057095	3864053601920596968
+TDA.Persistence.RectangleMeasure.minusCut._proof_1	theorem, generated auxiliary	u_1	6659265283113422677	-
+TDA.Persistence.RectangleMeasure.minusCutPair._proof_1	theorem, generated auxiliary	-	5243498032199695169	-
+TDA.Persistence.RectangleMeasure.moduleDiagramMultiplicity	definition	u,w	7225300307805386748	10911702792848623808
+TDA.Persistence.RectangleMeasure.moduleEssentialMultiplicity	definition	u,w	955817263998798056	2867100495264851462
+TDA.Persistence.RectangleMeasure.moduleExtendedDiagramMultiplicity	definition	u,w	7225300307805386748	11925299325695746829
+TDA.Persistence.RectangleMeasure.moduleExtendedDiagramMultiplicity_countable_support	theorem	u,w	18118677708507641102	-
+TDA.Persistence.RectangleMeasure.moduleExtendedDiagramMultiplicity_tail_locally_finite	theorem	u,w	4596366036281259615	-
+TDA.Persistence.RectangleMeasure.moduleRectangleContent	definition	u,w	17392142337507047863	5071854700051139251
+TDA.Persistence.RectangleMeasure.moduleRectangleContent._proof_1	theorem, generated auxiliary	u_1,u_2	7759818270161861488	-
+TDA.Persistence.RectangleMeasure.moduleRectangleValue	definition	u,w	9076911890017242200	6735125894282945587
+TDA.Persistence.RectangleMeasure.moduleRectangleValue_empty	theorem	u,w	2436170015516647698	-
+TDA.Persistence.RectangleMeasure.naturalContentOfNonnegative	definition	v	7158431876416053140	11089853155315892481
+TDA.Persistence.RectangleMeasure.naturalContentOfNonnegative._proof_1	theorem, generated auxiliary	u_1	4607207289322533347	-
+TDA.Persistence.RectangleMeasure.naturalContentOfNonnegative._proof_2	theorem, generated auxiliary	u_1	4362506488444574639	-
+TDA.Persistence.RectangleMeasure.persistenceBoxValue	definition	u,w	9119644070087697416	18383645438195630
+TDA.Persistence.RectangleMeasure.persistenceBoxValue._proof_1	theorem, generated auxiliary	-	5243498032199695169	-
+TDA.Persistence.RectangleMeasure.persistenceBoxValue._proof_2	theorem, generated auxiliary	-	10496520420277594937	-
+TDA.Persistence.RectangleMeasure.persistenceBoxValue._proof_3	theorem, generated auxiliary	-	12647332110077636530	-
+TDA.Persistence.RectangleMeasure.persistenceBoxValue._proof_4	theorem, generated auxiliary	-	7788738100504584049	-
+TDA.Persistence.RectangleMeasure.preimageContent	definition	v,w,u_1	5400926758148934503	12356614876711186902
+TDA.Persistence.RectangleMeasure.preimageContent._proof_1	theorem, generated auxiliary	u_1,u_2,u_3	11088871153303850263	-
+TDA.Persistence.RectangleMeasure.preimageContent._proof_2	theorem, generated auxiliary	u_1,u_2,u_3	17081572755200591874	-
+TDA.Persistence.RectangleMeasure.rectangleCell	definition	v	14991948427871219245	164717143325376786
+TDA.Persistence.RectangleMeasure.rectangleCellBox	definition	-	2978931677667565059	6361786086806403290
+TDA.Persistence.RectangleMeasure.separatedRectangleCells	definition	v	16795087976552225673	5197328006511339242
+TDA.Persistence.RectangleMeasure.tailRectangleCell	definition	-	8044767199847615987	1301479933061306842
+TDA.Persistence.Reduction.EarlierColumnOp	definition	u_1	3572459407352350299	848710282183714519
+TDA.Persistence.Reduction.FiniteInput.Death	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.Reduction.FiniteInput.Death.casesOn	definition	u	11265822082625480535	12039607361763875821
+TDA.Persistence.Reduction.FiniteInput.Death.essential	constructor	-	15845316250493260486	-
+TDA.Persistence.Reduction.FiniteInput.Death.finite	constructor	-	5864543704460170797	-
+TDA.Persistence.Reduction.FiniteInput.Death.rec	recursor	u	15520155481721883077	-
+TDA.Persistence.Reduction.FiniteInput.Entry	definition	-	13787700963599611948	6342398604723631245
+TDA.Persistence.Reduction.FiniteInput.Input	definition	-	13787700963599611948	13768310893844781679
+TDA.Persistence.Reduction.FiniteInput.Occurrence	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.Reduction.FiniteInput.Occurrence.birth	definition	-	1696113588940440672	2366823300254686309
+TDA.Persistence.Reduction.FiniteInput.Occurrence.death	definition	-	4293774176751563611	2138913822059436007
+TDA.Persistence.Reduction.FiniteInput.Occurrence.degree	definition	-	13821768247358399228	14751790209513964847
+TDA.Persistence.Reduction.FiniteInput.Occurrence.mk	constructor	-	930939372737821890	-
+TDA.Persistence.Reduction.FiniteInput.Occurrence.point	definition	-	10955687894064029930	15924814051306726840
+TDA.Persistence.Reduction.FiniteInput.Valid	definition	-	3351338733523574670	11408506423117178349
+TDA.Persistence.Reduction.FiniteInput.boundary	definition	-	3633177544817675660	11997835664343090485
+TDA.Persistence.Reduction.FiniteInput.complex	definition	-	7126806436863256524	4128385808364923962
+TDA.Persistence.Reduction.FiniteInput.complex._proof_1	theorem, generated auxiliary	-	16517276710171215537	-
+TDA.Persistence.Reduction.FiniteInput.degree	definition	-	11200222012137350024	2161762934162873787
+TDA.Persistence.Reduction.FiniteInput.essentialIndices	definition	-	15586581349095723897	3263548389753450418
+TDA.Persistence.Reduction.FiniteInput.essentialOccurrences	definition	-	16397464582955441	2288913250887792675
+TDA.Persistence.Reduction.FiniteInput.faceFintype	definition	-	10117021475120812341	5050341679202457099
+TDA.Persistence.Reduction.FiniteInput.faces	definition	-	295904664573012478	13914875531140505247
+TDA.Persistence.Reduction.FiniteInput.finiteOccurrences	definition	-	16397464582955441	15820655619144033500
+TDA.Persistence.Reduction.FiniteInput.gradeFilter	definition	-	14136412750813652177	7452118414711409188
+TDA.Persistence.Reduction.FiniteInput.gradeFilter._proof_1	theorem, generated auxiliary	-	9560231830692987206	-
+TDA.Persistence.Reduction.FiniteInput.instReprDeath.repr.match_1	definition, generated auxiliary	u_1	10950869920036574659	13038464625404155450
+TDA.Persistence.Reduction.FiniteInput.listEquiv	definition	-	10021157947047145974	5829029515200755673
+TDA.Persistence.Reduction.FiniteInput.listEquiv._proof_1	theorem, generated auxiliary	-	5870786906660645636	-
+TDA.Persistence.Reduction.FiniteInput.listEquiv._proof_2	theorem, generated auxiliary	-	8547422996297525604	-
+TDA.Persistence.Reduction.FiniteInput.listFace	definition	-	4045675542445424588	17959185474464769433
+TDA.Persistence.Reduction.FiniteInput.listFace._proof_1	theorem, generated auxiliary	-	9656209174055768018	-
+TDA.Persistence.Reduction.FiniteInput.occurrences	definition	-	16397464582955441	2684709646201578065
+TDA.Persistence.Reduction.FiniteInput.outputDiagram	definition	-	16504765296062746198	10148866727583769810
+TDA.Persistence.Reduction.FiniteInput.outputDiagram._proof_1	theorem, generated auxiliary	-	1831934593917042090	-
+TDA.Persistence.Reduction.FiniteInput.pairOccurrence	definition	-	1835334269034994584	12486508948310033045
+TDA.Persistence.Reduction.FiniteInput.pivotPairs	definition	-	12788514224891372275	16321924987304646573
+TDA.Persistence.Reduction.FiniteInput.reduced	definition	-	3633177544817675660	17057390414387345617
+TDA.Persistence.Reduction.FiniteInput.trace	definition	-	16392579274706436921	17461672119110306979
+TDA.Persistence.Reduction.columnPivot	definition	u_1	11017648500412191555	14441401262383063389
+TDA.Persistence.Reduction.columnReductionTrace	definition	u_1	7740847657465262327	593468026722972665
+TDA.Persistence.Reduction.matrixReductionTrace	definition	u_1	10970168070306363013	6489536748591361098
+TDA.Persistence.Reduction.pivotHeight	definition	-	17048236466925990798	1320578485671682144
+TDA.Persistence.Reduction.pivotHeight.match_1	definition, generated auxiliary	u_1	13677085696118758669	9627517088664760077
+TDA.Persistence.Reduction.replay	definition	u_1	7831151086794783900	16219778910868748758
+TDA.Persistence.Rips.Sample	definition	u	15165028072521571604	10219888211268548854
+TDA.Persistence.Rips.diagram	definition	u,v	15481984860727804221	9523902341019867132
+TDA.Persistence.Rips.qTameCompactCarrierDiagram	definition	u,v	12510981207105429208	6305953539040467834
+TDA.Persistence.Rips.qTameCompactCarrierDiagram._proof_1	theorem, generated auxiliary	u_1	15161681616029134079	-
+TDA.Persistence.Rips.qTameLocallyFiniteDiagram	definition	u,v	10131455174044344640	13845072093679747885
+TDA.Persistence.Rips.qTameSampleDiagram	definition	u,v	5665260836485154331	17343792643793171094
+TDA.Persistence.Rips.qTameSampleDiagram._proof_1	theorem, generated auxiliary	u_1	7078667147218900561	-
+TDA.Persistence.Rips.qTame_of_totallyBounded	theorem	u,v	12818855395226026316	-
+TDA.Persistence.Rips.sampleDiagram	definition	u,w	11027459809940175677	4405408639433240521
+TDA.Persistence.Rips.sampleFintype	definition	u	9782118773699654957	18283218089724581828
+TDA.Persistence.Rips.sampleFintype._proof_1	theorem, generated auxiliary	u_1	5133171386141160887	-
+TDA.Persistence.Rips.sampleLaw	definition	u,w	10171407318770065173	65586717487231556
+TDA.Persistence.SignedHookBarcode	structure/inductive	-	1787195174951527250	-
+TDA.Persistence.SignedHookBarcode.mk	constructor	-	13659595988460998184	-
+TDA.Persistence.SignedHookBarcode.negative	definition	-	15022575716607705702	137164561645520540
+TDA.Persistence.SignedHookBarcode.positive	definition	-	15022575716607705702	4949495492346055100
+TDA.Persistence.SupportInterval.fiber	definition	u,v	2408492097732296581	8866729422874554135
+TDA.Persistence.SupportInterval.map	definition	u,v	15315999906540460318	1865614314809022805
+TDA.Persistence.SupportInterval.map._proof_1	theorem, generated auxiliary	u_1,u_2	14024573596523422698	-
+TDA.Persistence.SupportInterval.module	definition	u,v	10718849903230669245	13307869313802682208
+TDA.Persistence.SupportInterval.module._proof_1	theorem, generated auxiliary	u_1,u_2	6433098849942479807	-
+TDA.Persistence.SupportInterval.module._proof_2	theorem, generated auxiliary	u_1,u_2	15531171308452987927	-
+TDA.Persistence.birthValue	definition	u,w,u_1	1278320736856384941	15626035346963258510
+TDA.Persistence.bottleneck	definition	-	2962915885486854632	8084333588237368756
+TDA.Persistence.coordinateInterleavingDistance	definition	u,w	4833452454457485954	8712108013603506057
+TDA.Persistence.dgm	definition	u,w	1019087252375763019	17469109946190798224
+TDA.Persistence.dgm._proof_1	theorem, generated auxiliary	u_1,u_2	7804674774765729756	-
+TDA.Persistence.diagonalCost	definition	-	12727935283966918	7083303079075639182
+TDA.Persistence.diagonalCost._proof_1	theorem, generated auxiliary	-	10310238303861431274	-
+TDA.Persistence.essentialMeasureValue	definition	u,w	1034509521146697399	16364626668961474345
+TDA.Persistence.essentialPairCost	definition	-	673533744460263327	669192215046028970
+TDA.Persistence.essentialPart	definition	u	17675655992221096239	9558765332559524153
+TDA.Persistence.evenHookDegrees	definition	-	14825995849331464110	14590745498016433690
+TDA.Persistence.faceCount	definition	u	295866772944093577	4036909840080640776
+TDA.Persistence.faceLiftCounts	definition	u,v	2794224314353674594	590210242885045490
+TDA.Persistence.faceLossCoefficient	definition	u,v	11426923334027079040	15031829241187402887
+TDA.Persistence.faceLossSlotCoefficient	definition	u,v	11502263731149316138	11451772742970087575
+TDA.Persistence.faceLossSlotFace	definition	u,v	16344665589192400776	1802804185047536152
+TDA.Persistence.faceLossSlotIndex	definition	u,v	6941122956342752954	6864463157205339103
+TDA.Persistence.faceLossSlotIndex.match_1	definition, generated auxiliary	u_1,u_2,u_3	9706118395478563867	9756789974187630614
+TDA.Persistence.faceLossSlotPack	definition	u,v	12172884760827834439	12887726644891475610
+TDA.Persistence.faceLossUnit	definition	u,v	2190435225037121809	7607620418475590848
+TDA.Persistence.facePrefixBarcode	definition	u,w	5435552504097032144	17766888398372532161
+TDA.Persistence.facePrefixModule	definition	u,w	3392583919162045736	12686827380252439659
+TDA.Persistence.facePrefix_finiteDimensional	theorem, instance	u,w	16523710503806368513	-
+TDA.Persistence.faceSupDifference	definition	u	1928983975081227367	14725426288422594079
+TDA.Persistence.faceTemplateEssential	definition	u,w	4822222653359402254	16805475882093186853
+TDA.Persistence.faceTemplatePairs	definition	u,w	4346020383161393283	5036637160950990359
+TDA.Persistence.finitePairCost	definition	-	2968181940260769024	15851266397106858969
+TDA.Persistence.finitePart	definition	u	15541256369863870625	13503626476234165388
+TDA.Persistence.finitePart.match_1	definition, generated auxiliary	u_1,u_2	12693005026508575148	16815414331429811949
+TDA.Persistence.finitelyPresentedOneDimensionalBarcodeDiagram	definition	u	621585998257680996	12076336431047375527
+TDA.Persistence.finitelyPresentedOneDimensionalBarcodeDiagram._proof_2	theorem, generated auxiliary	-	5548375951570620292	-
+TDA.Persistence.finitelyPresentedSignedHookBarcode	definition	u	14809673892221701677	14280141056808663929
+TDA.Persistence.fixedFaceLift	definition	u,v	5084717616229606797	6917638600430168636
+TDA.Persistence.gradeHomologyBarcode	definition	u,w	17902900366222529551	7052804391258897077
+TDA.Persistence.gradeHomology_finiteDimensional	theorem, instance	u,w	7624048556278652300	-
+TDA.Persistence.hookMultisetBottleneckDistance	definition	u	12587603964859580779	3863591179749125339
+TDA.Persistence.hookTagMultiset	definition	-	15865255573935507045	2293385504602856967
+TDA.Persistence.hookTagMultiset._f	definition, generated auxiliary	-	9947325397592194987	17752336827587434323
+TDA.Persistence.hookTagMultiset.match_1	definition, generated auxiliary	u_1	9816050868720127272	7782793450754211733
+TDA.Persistence.indexPoint	definition	u	15896072814744651275	14398398122378211330
+TDA.Persistence.indexPoint._proof_1	theorem, generated auxiliary	-	4581056023957447013	-
+TDA.Persistence.instFintypeEssentialOccurrences	definition, instance	-	11564522768733196759	5466609558146366373
+TDA.Persistence.instFintypeFiniteOccurrences	definition, instance	-	7615898895953435621	8908470763030036716
+TDA.Persistence.moduleMultiplicityInteger	definition	u	8881357719025741328	18237474750895651180
+TDA.Persistence.moduleRankInteger	definition	u	2318509613092561680	8405620122189619072
+TDA.Persistence.moduleRankInteger._proof_1	theorem, generated auxiliary	-	18045470818894369476	-
+TDA.Persistence.moduleRankInteger._proof_2	theorem, generated auxiliary	-	12951790312006915651	-
+TDA.Persistence.moduleRankInteger._proof_3	theorem, generated auxiliary	-	10171753632067463655	-
+TDA.Persistence.moduleRankInteger._proof_4	theorem, generated auxiliary	-	15087015849662875730	-
+TDA.Persistence.moduleRankInteger._proof_5	theorem, generated auxiliary	-	3174307962137146212	-
+TDA.Persistence.oddHookDegrees	definition	-	14825995849331464110	11625775060777084382
+TDA.Persistence.ofIndexBars	definition	u	1654391890638320306	4199195607309638679
+TDA.Persistence.ofIndexBars._proof_1	theorem, generated auxiliary	u_1	17184953226267283806	-
+TDA.Persistence.oneDimensionalHookEndpoints	definition	-	8484687580964609300	17142809606548576553
+TDA.Persistence.oneDimensionalHookEndpoints._proof_1	theorem, generated auxiliary	-	6243802310894122867	-
+TDA.Persistence.oneDimensionalHookEndpoints.match_1	definition, generated auxiliary	u_1	2766231632903757712	4819552056795647972
+TDA.Persistence.oneDimensionalPositiveBarcodeDiagram	definition	-	2132659260172799408	4404847968046207233
+TDA.Persistence.oneDimensionalPositiveBarcodeDiagram._proof_1	theorem, generated auxiliary	-	5627222488545073081	-
+TDA.Persistence.orderedQ	definition	u	1102289346005397219	12313544014662603112
+TDA.Persistence.orderedQ._proof_1	theorem, generated auxiliary	u_1	10964011342560864096	-
+TDA.Persistence.pairValues	definition	u,w,u_1	17500103211442574528	11135185730182151651
+TDA.Persistence.persistenceImage	definition	u,w	10540794306015668685	8604283531322754299
+TDA.Persistence.persistenceImage._proof_1	theorem, generated auxiliary	u_1	4525205282121835871	-
+TDA.Persistence.persistenceKernel	definition	u,w	7455007854459738841	17122917413397270353
+TDA.Persistence.persistenceMeasureValue	definition	u,w	17486266286811875154	16488068089616644677
+TDA.Persistence.persistenceTailMeasureValue	definition	u,w	5292481235655975164	497634933960527749
+TDA.Persistence.presentationBottleneck	definition	u_1,u_2,u_3,u_4	12700647374459353582	15610347179070175351
+TDA.Persistence.rankBarcode	definition	u	1264239290508808732	7495158032425337841
+TDA.Persistence.rankBarcode._proof_2	theorem, generated auxiliary	-	11224663767408008405	-
+TDA.Persistence.realCoordinatePreorderCategory	definition	-	6905520863293719576	7712697102033606375
+TDA.Persistence.reindex	definition	u,v,w,x	389375783933318869	10328957825568107071
+TDA.Persistence.reindexNatTrans	definition	u,v,w,x	10749901863517268986	13684161850619452127
+TDA.Persistence.signedHookBottleneckDissimilarity	definition	u	505772950591125039	5964937145986006851
+TDA.Persistence.simplicialHomologyPModule	definition	u,v,w	262692620634025694	10197978600265377931
+TDA.Persistence.simplicialHomologyPModule._proof_1	theorem, generated auxiliary	u_1,u_2	14750152298249221921	-
+TDA.Persistence.simplicialHomologyPModule._proof_2	theorem, generated auxiliary	u_1,u_2	1512453783827152079	-
+TDA.Persistence.simplicialHomologyPModule._proof_3	theorem, generated auxiliary	u_1,u_2,u_3	11646906798550713450	-
+TDA.Persistence.simplicialHomologyPModule._proof_4	theorem, generated auxiliary	u_1,u_2	9070632874551167389	-
+TDA.Persistence.simplicialHomologyPModule._proof_5	theorem, generated auxiliary	u_1,u_2,u_3	3976957384544653634	-
+TDA.Persistence.sliceMatchingDistance	definition	u	4397780912763977757	10136718350362514025
+TDA.Persistence.structureMap	definition	u,v,w	8638462116688886298	18406725895084573118
+TDA.Persistence.structureMapLinear	definition	u,v,w	16756177349090489090	16394697327423552633
+TDA.Persistence.structureMapRank	definition	u	2772737863850753310	14205664444590455119
+TDA.Persistence.structureMapRank._proof_1	theorem, generated auxiliary	u_1	4525205282121835871	-
+TDA.Persistence.sublevelModule	definition	u,v,w	10555051523732463555	5312729895538606677
+TDA.Probability.Coupling	structure/inductive	u,v	12151201224995066798	-
+TDA.Probability.Coupling.cost	definition	u,v	16875973634560087395	11431255223328366239
+TDA.Probability.Coupling.distortionMoment	definition	u,v	17446087755200339325	17253489707456500797
+TDA.Probability.Coupling.joint	definition	u,v	12092911112608170638	3494092795585141750
+TDA.Probability.Coupling.mk	constructor	u,v	18256826754720565136	-
+TDA.Probability.distortion	definition	u,v	12576594472289551243	3652723354969955318
+TDA.Probability.expectation	definition	u	13036081222851906665	16046705040121888970
+TDA.Probability.finiteCoverMass	definition	u,v	15883918304489349381	15250267319035223056
+TDA.Probability.gromovWasserstein	definition	u,v	9207806807248861778	4864294299639087804
+TDA.Probability.gromovWasserstein._proof_1	theorem, generated auxiliary	-	10310238303861431274	-
+TDA.Probability.iid	definition	u	3549670885108538037	3840066114387151946
+TDA.Probability.iid._f	definition, generated auxiliary	u	5395091635140379426	9394508855154937764
+TDA.Probability.iid.match_1	definition, generated auxiliary	u_1	9680233995108485849	4094979073072989429
+TDA.Probability.iidMeasure	definition	u	9975852313838014318	11245685194147682122
+TDA.Probability.transportCost	definition	u,v	6244270213847370912	6093958717180512842
+TDA.Probability.wasserstein	definition	u,v	13191412144499151250	1492287247119708624
+TDA.Reeb.ConstructibleCosheafCat	definition	u	18241281872332854876	17464707329468951832
+TDA.Reeb.ConstructibleSpaceCat	definition	-	6149414145174237159	16160649824005287730
+TDA.Reeb.CriticalValues	structure/inductive	-	1787195174951527250	-
+TDA.Reeb.CriticalValues.ClampData	structure/inductive	-	14388314097460181037	-
+TDA.Reeb.CriticalValues.ClampData.clampHeight	definition	-	9004986553290712286	12888495511865564066
+TDA.Reeb.CriticalValues.ClampData.hi	definition	-	15783346434461125355	255179615823676420
+TDA.Reeb.CriticalValues.ClampData.interp	definition	-	4014518255354615553	6283751502337115697
+TDA.Reeb.CriticalValues.ClampData.lo	definition	-	15783346434461125355	10445734348674928353
+TDA.Reeb.CriticalValues.ClampData.mk	constructor	-	8934464109410711094	-
+TDA.Reeb.CriticalValues.IsConstructibleAt	structure/inductive	u	16701520453706764181	-
+TDA.Reeb.CriticalValues.IsConstructibleAt.finite	theorem	u	17159807850148787098	-
+TDA.Reeb.CriticalValues.IsConstructibleAt.mk	constructor	u	11939020426018828841	-
+TDA.Reeb.CriticalValues.J	definition	-	3856736239726442887	3502089952918995274
+TDA.Reeb.CriticalValues.K	definition	-	14204902266194980986	2903405387048943258
+TDA.Reeb.CriticalValues.K_le_J_castSucc	theorem	-	15501730180009917852	-
+TDA.Reeb.CriticalValues.K_le_J_succ	theorem	-	5757280455121822606	-
+TDA.Reeb.CriticalValues.Piece	structure/inductive	-	1787195174951527250	-
+TDA.Reeb.CriticalValues.Piece.casesOn	definition	u	16531895184585829994	13793350155932847163
+TDA.Reeb.CriticalValues.Piece.gap	constructor	-	13269105954319884848	-
+TDA.Reeb.CriticalValues.Piece.lowerTail	constructor	-	15944188501289810504	-
+TDA.Reeb.CriticalValues.Piece.rec	recursor	u	16769104851263761108	-
+TDA.Reeb.CriticalValues.Piece.star	constructor	-	17134660067271158813	-
+TDA.Reeb.CriticalValues.Piece.upperTail	constructor	-	15944188501289810504	-
+TDA.Reeb.CriticalValues.ShortMaps	structure/inductive	u	9341379237239450615	-
+TDA.Reeb.CriticalValues.ShortMaps.envelopeExtension	definition	u	13577228089822634962	9204264682354419438
+TDA.Reeb.CriticalValues.ShortMaps.envelopeExtension._proof_1	theorem, generated auxiliary	u_1	5462365520010777865	-
+TDA.Reeb.CriticalValues.ShortMaps.extend	definition	u	3627592488797291520	14058100202848476919
+TDA.Reeb.CriticalValues.ShortMaps.extendNormal	definition	u	17415862385557263788	6651633750550497010
+TDA.Reeb.CriticalValues.ShortMaps.gap	definition	u	8499726257370576838	3875341469544232538
+TDA.Reeb.CriticalValues.ShortMaps.mk	constructor	u	14432795724207079599	-
+TDA.Reeb.CriticalValues.ShortMaps.ofHom	definition	u	6011720309854493554	16588955009429410487
+TDA.Reeb.CriticalValues.ShortMaps.ofHom._proof_1	theorem, generated auxiliary	u_1	4161315113283759665	-
+TDA.Reeb.CriticalValues.ShortMaps.ofHom._proof_2	theorem, generated auxiliary	u_1	5277842384343701759	-
+TDA.Reeb.CriticalValues.ShortMaps.onPiece	definition	u	16472613024523053729	9875688342901555821
+TDA.Reeb.CriticalValues.ShortMaps.onPiece._proof_1	theorem, generated auxiliary	u_1	9390369677604356132	-
+TDA.Reeb.CriticalValues.ShortMaps.onPiece._proof_2	theorem, generated auxiliary	u_1	8376690344080372661	-
+TDA.Reeb.CriticalValues.ShortMaps.onPiece.match_1	definition, generated auxiliary	u_1	3051302674314359903	10684834567037007692
+TDA.Reeb.CriticalValues.ShortMaps.pieceFamily	definition	u	14529175517340753395	12002234352507538848
+TDA.Reeb.CriticalValues.ShortMaps.pieceFamily._proof_1	theorem, generated auxiliary	-	3081077664962212874	-
+TDA.Reeb.CriticalValues.ShortMaps.pieceFamily_compat	theorem	u	9094818438957168384	-
+TDA.Reeb.CriticalValues.ShortMaps.star	definition	u	2093500344637463059	13898408075101354757
+TDA.Reeb.CriticalValues.bijective_map_envelopeUnit	theorem	u,w	8778879971194824997	-
+TDA.Reeb.CriticalValues.envLower	definition	-	15353955877162438904	3026797220427162771
+TDA.Reeb.CriticalValues.envUpper	definition	-	15353955877162438904	153710786105940099
+TDA.Reeb.CriticalValues.envelope	definition	-	15033215790312663561	5538764398126146649
+TDA.Reeb.CriticalValues.envelopeFunctor	definition	-	16442832059607276117	16666488144382273024
+TDA.Reeb.CriticalValues.envelopeUnit	definition	-	7328294641969288532	611782491871339227
+TDA.Reeb.CriticalValues.envelopeUnit._proof_1	theorem, generated auxiliary	-	10490536825482163839	-
+TDA.Reeb.CriticalValues.envelope_envelope	theorem	-	9632859821855477085	-
+TDA.Reeb.CriticalValues.envelope_monotone	theorem	-	3871355143731579942	-
+TDA.Reeb.CriticalValues.extract	definition	u	10351339326154158879	4084410039311244702
+TDA.Reeb.CriticalValues.extract._proof_1	theorem, generated auxiliary	u_1	11530334587424632775	-
+TDA.Reeb.CriticalValues.extract._proof_2	theorem, generated auxiliary	u_1	6289340316859349169	-
+TDA.Reeb.CriticalValues.gapMidpoint	definition	-	11595533054141855959	11077441298988738972
+TDA.Reeb.CriticalValues.gapMidpoint._proof_1	theorem, generated auxiliary	-	10310238303861431274	-
+TDA.Reeb.CriticalValues.gapMidpoint._proof_2	theorem, generated auxiliary	-	15899934890472277904	-
+TDA.Reeb.CriticalValues.iUnion_piece_eq	theorem	-	15398920163269944152	-
+TDA.Reeb.CriticalValues.isIso_toCosheafLift_id	theorem	u	4033523404411642562	-
+TDA.Reeb.CriticalValues.le_envelope	theorem	-	18132096935330189813	-
+TDA.Reeb.CriticalValues.lowerCut	definition	-	18020359691803157787	10810600142411902078
+TDA.Reeb.CriticalValues.lowerTail	definition	-	738104610982723470	10336351619687127361
+TDA.Reeb.CriticalValues.lowerTail._proof_1	theorem, generated auxiliary	-	985758948526746312	-
+TDA.Reeb.CriticalValues.mk	constructor	-	14231704085311135672	-
+TDA.Reeb.CriticalValues.piece	definition	-	12289148519776583297	1894555101154353818
+TDA.Reeb.CriticalValues.piece.match_1	definition, generated auxiliary	u_1	3051302674314359903	10684834567037007692
+TDA.Reeb.CriticalValues.realizeExtractIso	definition	u	10395460712478694085	16692030607855649224
+TDA.Reeb.CriticalValues.upperCut	definition	-	18020359691803157787	9787621451342916296
+TDA.Reeb.CriticalValues.upperTail	definition	-	738104610982723470	9122980189953827723
+TDA.Reeb.CriticalValues.value	definition	-	12280725148467667687	11379716650626978694
+TDA.Reeb.CriticalValues.value_mem_J	theorem	-	1135404858480152384	-
+TDA.Reeb.CylinderPresentation	structure/inductive	u	11782603717593308917	-
+TDA.Reeb.CylinderPresentation.CompatibleMaps	structure/inductive	u,w	8993633980171817610	-
+TDA.Reeb.CylinderPresentation.CompatibleMaps.cylinder	definition	u,w	3915596671940687868	15002426647931099776
+TDA.Reeb.CylinderPresentation.CompatibleMaps.mk	constructor	u,w	13545937423656646214	-
+TDA.Reeb.CylinderPresentation.CompatibleMaps.raw	definition	u,w	13672047975763795548	18239574035111850067
+TDA.Reeb.CylinderPresentation.CompatibleMaps.vertex	definition	u,w	9915725355926178169	7908537071750553095
+TDA.Reeb.CylinderPresentation.Cylinder	definition	u	14015137069272351250	7463291322453045794
+TDA.Reeb.CylinderPresentation.CylinderPiece	definition	u	6532182870317430280	9488858946208489190
+TDA.Reeb.CylinderPresentation.E	definition	u	13258572458399347173	13899006181043034004
+TDA.Reeb.CylinderPresentation.EndpointRel	structure/inductive	u	16610420520576065775	-
+TDA.Reeb.CylinderPresentation.EndpointRel.left	constructor	u	9843191714845022867	-
+TDA.Reeb.CylinderPresentation.EndpointRel.right	constructor	u	3305444735441440300	-
+TDA.Reeb.CylinderPresentation.Raw	definition	u	15809626877978159658	16060934396984367492
+TDA.Reeb.CylinderPresentation.Realization	definition	u	15809626877978159658	1468022918842327989
+TDA.Reeb.CylinderPresentation.Seg	definition	-	11005900094701109984	2537240571195655527
+TDA.Reeb.CylinderPresentation.V	definition	u	4506053321612692487	12121744828778336862
+TDA.Reeb.CylinderPresentation.VertexPiece	definition	u	14200160074836676162	7036562041445346978
+TDA.Reeb.CylinderPresentation.clampCyl	definition	u	15019454580329475280	8047143141731210072
+TDA.Reeb.CylinderPresentation.clampCyl._proof_1	theorem, generated auxiliary	-	16047777353212930049	-
+TDA.Reeb.CylinderPresentation.clampCyl._proof_2	theorem, generated auxiliary	u_1	13526414390587944608	-
+TDA.Reeb.CylinderPresentation.clampFamily	definition	u	16348618139377024266	3716974280452901524
+TDA.Reeb.CylinderPresentation.clampRaw	definition	u	4040709115395016651	12463156210180108993
+TDA.Reeb.CylinderPresentation.clampRaw_nf	theorem	u	3357701471174493921	-
+TDA.Reeb.CylinderPresentation.clampVertex	definition	u	5653498459553559652	16659234493278384362
+TDA.Reeb.CylinderPresentation.clampVertex._proof_1	theorem, generated auxiliary	u_1	4401239967600198614	-
+TDA.Reeb.CylinderPresentation.componentData	definition	u	2256874163525672643	861916345639812355
+TDA.Reeb.CylinderPresentation.componentData._proof_1	theorem, generated auxiliary	u_1	4243405934219156982	-
+TDA.Reeb.CylinderPresentation.componentData._proof_2	theorem, generated auxiliary	u_1	12085667102852039827	-
+TDA.Reeb.CylinderPresentation.continuous_clampRaw	theorem	u	9504019815971436259	-
+TDA.Reeb.CylinderPresentation.criticalFiberHomeomorph	definition	u	5753203824560367155	5868134367947844849
+TDA.Reeb.CylinderPresentation.descend	definition	u,u_1	9834508850740029868	17423937522796135282
+TDA.Reeb.CylinderPresentation.descend._proof_1	theorem, generated auxiliary	u_1,u_2	13862281701653550300	-
+TDA.Reeb.CylinderPresentation.edgeComponentsEquiv	definition	u	7553517948596680915	7160524634692120246
+TDA.Reeb.CylinderPresentation.gapIncl	definition	-	15350789618790092631	7231750517885855798
+TDA.Reeb.CylinderPresentation.gapIncl._proof_1	theorem, generated auxiliary	-	2927525109308749133	-
+TDA.Reeb.CylinderPresentation.height	definition	u	13785830086362125068	5691667891999334810
+TDA.Reeb.CylinderPresentation.height._proof_1	theorem, generated auxiliary	u_1	3571612879621063374	-
+TDA.Reeb.CylinderPresentation.height._proof_2	theorem, generated auxiliary	u_1	9753011042268657407	-
+TDA.Reeb.CylinderPresentation.heightPreimage	definition	u	5175764108132706331	1614872861561604014
+TDA.Reeb.CylinderPresentation.instDiscreteTopologyEOfFiniteData	theorem, instance	u	7985003091966771783	-
+TDA.Reeb.CylinderPresentation.instDiscreteTopologyVOfFiniteData	theorem, instance	u	13794262241149876132	-
+TDA.Reeb.CylinderPresentation.instTopologicalSpaceRealization	definition, instance	u	3151722145297380333	8097086452967141324
+TDA.Reeb.CylinderPresentation.instTopologicalSpaceRealization._aux_1	definition, generated auxiliary	u_1	667407026264076383	6129145665642884731
+TDA.Reeb.CylinderPresentation.instTopologicalSpaceRealization._proof_3	theorem, generated auxiliary	u_1	533622646739194983	-
+TDA.Reeb.CylinderPresentation.instTopologicalSpaceRealization._proof_4	theorem, generated auxiliary	u_1	2724195849257075487	-
+TDA.Reeb.CylinderPresentation.instTopologicalSpaceRealization._proof_5	theorem, generated auxiliary	u_1	14922280459281518008	-
+TDA.Reeb.CylinderPresentation.isEmbedding_ofStrip_at	theorem	u	9110601012642327994	-
+TDA.Reeb.CylinderPresentation.isEmbedding_ofVertex	theorem	u	7036601372540246470	-
+TDA.Reeb.CylinderPresentation.left	definition	u	3001365832125932077	8727575841837371089
+TDA.Reeb.CylinderPresentation.lift	definition	u,w	4770590053486359632	16345915211824397062
+TDA.Reeb.CylinderPresentation.lift._proof_1	theorem, generated auxiliary	u_1,u_2	9904812341112677861	-
+TDA.Reeb.CylinderPresentation.lift._proof_2	theorem, generated auxiliary	u_1,u_2	12367017622658042071	-
+TDA.Reeb.CylinderPresentation.mk	constructor	u	3758855988472618225	-
+TDA.Reeb.CylinderPresentation.nf	definition	u	2120796451876205054	14191509670450861605
+TDA.Reeb.CylinderPresentation.nfCyl	definition	u	7923299652015971580	4898597820661619475
+TDA.Reeb.CylinderPresentation.ofCylinder	definition	u	10124214914115366417	18375492249634342380
+TDA.Reeb.CylinderPresentation.ofFiniteData	definition	u	2037801416073838352	4978115810660289769
+TDA.Reeb.CylinderPresentation.ofFiniteData._proof_1	theorem, generated auxiliary	u_1	317812641358837983	-
+TDA.Reeb.CylinderPresentation.ofFiniteData._proof_2	theorem, generated auxiliary	u_1	12095972115095138264	-
+TDA.Reeb.CylinderPresentation.ofStrip	definition	u	12663330338412879540	816902542680184277
+TDA.Reeb.CylinderPresentation.ofVertex	definition	u	17085890008916474101	17116407381121983716
+TDA.Reeb.CylinderPresentation.quotMk	definition	u	14713330956511109553	7377302951012648634
+TDA.Reeb.CylinderPresentation.range_ofStrip_at	theorem	u	1255068462226591320	-
+TDA.Reeb.CylinderPresentation.range_ofVertex	theorem	u	9053181872337050639	-
+TDA.Reeb.CylinderPresentation.rawHeight	definition	u	12450110431546690995	2267976229266250606
+TDA.Reeb.CylinderPresentation.rawStrip	definition	u	9178221755081519285	7760074322306763708
+TDA.Reeb.CylinderPresentation.realizeHom	definition	u	8527375089777778969	17582195156163742518
+TDA.Reeb.CylinderPresentation.realizeHom._proof_1	theorem, generated auxiliary	u_1	6793550021919604266	-
+TDA.Reeb.CylinderPresentation.realizeHom._proof_2	theorem, generated auxiliary	u_1	9604400718097237340	-
+TDA.Reeb.CylinderPresentation.realizeHom._proof_3	theorem, generated auxiliary	u_1	14043505726459809827	-
+TDA.Reeb.CylinderPresentation.realizeHom._proof_4	theorem, generated auxiliary	u_1	3921160835886315837	-
+TDA.Reeb.CylinderPresentation.realizeHom._proof_5	theorem, generated auxiliary	u_1	7935767815354253496	-
+TDA.Reeb.CylinderPresentation.realizeHom._proof_6	theorem, generated auxiliary	u_1	8473576584309563095	-
+TDA.Reeb.CylinderPresentation.regularClamp	definition	-	3853610783582344219	10219612471869138076
+TDA.Reeb.CylinderPresentation.regularClamp._proof_1	theorem, generated auxiliary	-	14996512677173969192	-
+TDA.Reeb.CylinderPresentation.regularClamp._proof_2	theorem, generated auxiliary	-	6654673960304354744	-
+TDA.Reeb.CylinderPresentation.regularClamp._proof_3	theorem, generated auxiliary	-	2641111218703961417	-
+TDA.Reeb.CylinderPresentation.regularClamp_one_mem	theorem	u	9523549149904654882	-
+TDA.Reeb.CylinderPresentation.regularFiberHomeomorph	definition	u	3081070151836140447	474094489683417930
+TDA.Reeb.CylinderPresentation.regularFiberInclusion	definition	u	18407909040732742007	15411734310936591218
+TDA.Reeb.CylinderPresentation.regularFiberInclusion._proof_1	theorem, generated auxiliary	-	2366809609268778215	-
+TDA.Reeb.CylinderPresentation.regularFiberInclusion._proof_2	theorem, generated auxiliary	u_1	3324296542260091895	-
+TDA.Reeb.CylinderPresentation.regularHomotopyEquiv	definition	u	11559848610030837034	2436752388959342506
+TDA.Reeb.CylinderPresentation.regularHomotopyEquiv._proof_1	theorem, generated auxiliary	u_1	14812669084997711207	-
+TDA.Reeb.CylinderPresentation.regularHomotopyEquiv._proof_2	theorem, generated auxiliary	u_1	14034676087656834180	-
+TDA.Reeb.CylinderPresentation.regularRetraction	definition	u	15873933390639154638	17318828676010112094
+TDA.Reeb.CylinderPresentation.regularRetraction._proof_1	theorem, generated auxiliary	u_1	5071489473125455602	-
+TDA.Reeb.CylinderPresentation.regularRetraction._proof_2	theorem, generated auxiliary	u_1	14057647161060667590	-
+TDA.Reeb.CylinderPresentation.right	definition	u	15542112226431540722	12161753544876630416
+TDA.Reeb.CylinderPresentation.segBot	definition	-	5459904838000322974	4114377565310580597
+TDA.Reeb.CylinderPresentation.segBot._proof_1	theorem, generated auxiliary	-	11795396241931745606	-
+TDA.Reeb.CylinderPresentation.segTop	definition	-	5459904838000322974	5706202995940334260
+TDA.Reeb.CylinderPresentation.segTop._proof_1	theorem, generated auxiliary	-	18322233975871596087	-
+TDA.Reeb.CylinderPresentation.setoid	definition	u	694967219173555063	16609980940049496848
+TDA.Reeb.CylinderPresentation.topE	definition, instance	u	14585357992288949470	9010200988768438543
+TDA.Reeb.CylinderPresentation.topV	definition, instance	u	5936845402575693486	3167709465838609984
+TDA.Reeb.CylinderPresentation.vertexClamp	definition	-	11764340717832324313	5413895176461621529
+TDA.Reeb.CylinderPresentation.vertexClamp._proof_1	theorem, generated auxiliary	-	15483444374754947576	-
+TDA.Reeb.CylinderPresentation.vertexClamp._proof_2	theorem, generated auxiliary	-	792579259538400620	-
+TDA.Reeb.CylinderPresentation.vertexClamp._proof_3	theorem, generated auxiliary	-	2778569025317579001	-
+TDA.Reeb.CylinderPresentation.vertexClamp_one_mem	theorem	u	12410104502165364949	-
+TDA.Reeb.CylinderPresentation.vertexComponentsEquiv	definition	u	9335813575864769523	8160832393547985971
+TDA.Reeb.CylinderPresentation.vertexFiberInclusion	definition	u	2662687718292872897	8875992012282133180
+TDA.Reeb.CylinderPresentation.vertexFiberInclusion._proof_1	theorem, generated auxiliary	u_1	14154828100381855127	-
+TDA.Reeb.CylinderPresentation.vertexHomotopyEquiv	definition	u	13289714178825973829	5449066460377831136
+TDA.Reeb.CylinderPresentation.vertexHomotopyEquiv._proof_1	theorem, generated auxiliary	u_1	6685441739563445231	-
+TDA.Reeb.CylinderPresentation.vertexHomotopyEquiv._proof_2	theorem, generated auxiliary	u_1	12820077297406527636	-
+TDA.Reeb.CylinderPresentation.vertexRetraction	definition	u	15360768168338249916	6511037629856784539
+TDA.Reeb.CylinderPresentation.vertexRetraction._proof_1	theorem, generated auxiliary	u_1	8939578391716034748	-
+TDA.Reeb.CylinderPresentation.vertexRetraction._proof_2	theorem, generated auxiliary	u_1	8120364197765552398	-
+TDA.Reeb.FiniteReebData	structure/inductive	u	11782603717593308917	-
+TDA.Reeb.FiniteReebData.E	definition	u	9027659010063469748	11191473766616412007
+TDA.Reeb.FiniteReebData.Hom	structure/inductive	u	17562877562717336578	-
+TDA.Reeb.FiniteReebData.Hom.comp	definition	u	17797487673911059694	8762577161956059188
+TDA.Reeb.FiniteReebData.Hom.comp._proof_1	theorem, generated auxiliary	u_1	16664020548632038479	-
+TDA.Reeb.FiniteReebData.Hom.comp._proof_2	theorem, generated auxiliary	u_1	4478337004302188516	-
+TDA.Reeb.FiniteReebData.Hom.e	definition	u	4949797605284082337	10923080319769292305
+TDA.Reeb.FiniteReebData.Hom.id	definition	u	15014906192563300667	6890702765880310564
+TDA.Reeb.FiniteReebData.Hom.id._proof_1	theorem, generated auxiliary	u_1	5421755870168496638	-
+TDA.Reeb.FiniteReebData.Hom.id._proof_2	theorem, generated auxiliary	u_1	1307373673944954652	-
+TDA.Reeb.FiniteReebData.Hom.inv	definition	u	14387773647865621535	17594272948661480209
+TDA.Reeb.FiniteReebData.Hom.inv._proof_1	theorem, generated auxiliary	u_1	1336981539375023134	-
+TDA.Reeb.FiniteReebData.Hom.inv._proof_2	theorem, generated auxiliary	u_1	5521815781248613443	-
+TDA.Reeb.FiniteReebData.Hom.inv._proof_3	theorem, generated auxiliary	u_1	12523049802936451084	-
+TDA.Reeb.FiniteReebData.Hom.inv._proof_4	theorem, generated auxiliary	u_1	12700080997481888891	-
+TDA.Reeb.FiniteReebData.Hom.mk	constructor	u	7308912051631783714	-
+TDA.Reeb.FiniteReebData.Hom.v	definition	u	3967915834809691954	5063120943837359183
+TDA.Reeb.FiniteReebData.V	definition	u	12849462459519960408	14074668058803136465
+TDA.Reeb.FiniteReebData.edgeLabel	definition	u	5832143733932001011	1335756552334665564
+TDA.Reeb.FiniteReebData.fromExtractHom	definition	u	12167811957994381938	1947379000303345838
+TDA.Reeb.FiniteReebData.instCategory	definition, instance	u	1665137806090359578	18003093538242181054
+TDA.Reeb.FiniteReebData.instCategory._proof_1	theorem, generated auxiliary	u_1	1505602362668907882	-
+TDA.Reeb.FiniteReebData.instCategory._proof_2	theorem, generated auxiliary	u_1	5647368016529876307	-
+TDA.Reeb.FiniteReebData.instCategory._proof_3	theorem, generated auxiliary	u_1	4471142028236152273	-
+TDA.Reeb.FiniteReebData.instFiniteE	theorem, instance	u	1836163271617628616	-
+TDA.Reeb.FiniteReebData.labelledShortMaps	definition	u	2775136649643378829	15190636861850289302
+TDA.Reeb.FiniteReebData.left	definition	u	17593196392147985870	16006237440121650205
+TDA.Reeb.FiniteReebData.map_K_le_J_castSucc_edgeLabel	theorem	u	15720282061181553766	-
+TDA.Reeb.FiniteReebData.map_K_le_J_succ_edgeLabel	theorem	u	2500566000906797187	-
+TDA.Reeb.FiniteReebData.mk	constructor	u	7165767090674802461	-
+TDA.Reeb.FiniteReebData.right	definition	u	9323454797362507032	3991089520297997940
+TDA.Reeb.FiniteReebData.shrink	definition	u	16472036736180064989	11128534773137147919
+TDA.Reeb.FiniteReebData.shrink._proof_1	theorem, generated auxiliary	u_1	1896989700571442714	-
+TDA.Reeb.FiniteReebData.shrink._proof_2	theorem, generated auxiliary	u_1	6346553518136672770	-
+TDA.Reeb.FiniteReebData.shrink._proof_3	theorem, generated auxiliary	u_1	3055482099306803425	-
+TDA.Reeb.FiniteReebData.shrink._proof_4	theorem, generated auxiliary	u_1	14545990037850897460	-
+TDA.Reeb.FiniteReebData.toCosheaf	definition	u	13692573272968976016	13352907450597839241
+TDA.Reeb.FiniteReebData.toCosheafLift	definition	u	14728558526277000840	16396801406858608747
+TDA.Reeb.FiniteReebData.toCosheaf_isConstructibleAt	theorem	u	15411690847378418244	-
+TDA.Reeb.FiniteReebData.toCosheaf_isIntervalCosheaf	theorem	u,w	2101713272838425632	-
+TDA.Reeb.FiniteReebData.toExtractHom	definition	u	4440986235759963335	2353088373177241774
+TDA.Reeb.FiniteReebData.toExtractHom._proof_1	theorem, generated auxiliary	u_1	5334583544398105127	-
+TDA.Reeb.FiniteReebData.toExtractHom_e_bijective	theorem	u	7898444208836774107	-
+TDA.Reeb.FiniteReebData.toExtractHom_v_bijective	theorem	u	9023164646677194872	-
+TDA.Reeb.FiniteReebData.vertexLabel	definition	u	13922077397884958238	18158206224089812773
+TDA.Reeb.GeometricThickening.Band	definition	-	1041774211007309265	15099212168891921677
+TDA.Reeb.GeometricThickening.addMap	definition	u	9858115855273157792	16964360496559758360
+TDA.Reeb.GeometricThickening.addMap._proof_1	theorem, generated auxiliary	u_1	1292796946969642276	-
+TDA.Reeb.GeometricThickening.addMap._proof_2	theorem, generated auxiliary	u_1	2430976794421504957	-
+TDA.Reeb.GeometricThickening.addNatTrans	definition	-	660357231458404860	15094021772848421626
+TDA.Reeb.GeometricThickening.addNatTrans._proof_1	theorem, generated auxiliary	-	9580072954164699274	-
+TDA.Reeb.GeometricThickening.addNatTrans._proof_2	theorem, generated auxiliary	-	15493086298326211928	-
+TDA.Reeb.GeometricThickening.functor	definition	-	3591790120258009022	14683330889656415041
+TDA.Reeb.GeometricThickening.functor._proof_1	theorem, generated auxiliary	-	14733672784148413490	-
+TDA.Reeb.GeometricThickening.functor._proof_2	theorem, generated auxiliary	-	6782483057683361365	-
+TDA.Reeb.GeometricThickening.functor._proof_3	theorem, generated auxiliary	-	497261436317015089	-
+TDA.Reeb.GeometricThickening.functor._proof_4	theorem, generated auxiliary	-	16121829250841603295	-
+TDA.Reeb.GeometricThickening.functor._proof_5	theorem, generated auxiliary	-	16917790474578579055	-
+TDA.Reeb.GeometricThickening.height	definition	u	8479368985104665623	13443016600913250052
+TDA.Reeb.GeometricThickening.height._proof_1	theorem, generated auxiliary	u_1	6892287860654243623	-
+TDA.Reeb.GeometricThickening.isIso_whiskerRight_addNatTrans	theorem, instance	-	13253618177031680231	-
+TDA.Reeb.GeometricThickening.map	definition	u,v	15667035550532705058	2831061738807762558
+TDA.Reeb.GeometricThickening.map._proof_1	theorem, generated auxiliary	u_1,u_2	12509549386221362209	-
+TDA.Reeb.GeometricThickening.reebAddIso	definition	-	14831908947654176682	7043216915975158356
+TDA.Reeb.GeometricThickening.zeroSection	definition	u	8003193372976798983	1265926651087976638
+TDA.Reeb.GeometricThickening.zeroSection._proof_1	theorem, generated auxiliary	u_1	906456961042538368	-
+TDA.Reeb.GeometricThickening.zeroSectionNatTrans	definition	-	15269263926649642228	4490685005994061283
+TDA.Reeb.GeometricThickening.zeroSectionNatTrans._proof_1	theorem, generated auxiliary	-	18008724079209645461	-
+TDA.Reeb.GeometricThickening.zeroSectionNatTrans._proof_2	theorem, generated auxiliary	-	5999378605304036606	-
+TDA.Reeb.GeometricThickening.zero_mem_band	theorem	-	18201556312359279709	-
+TDA.Reeb.GraphPL.continuous_dartHeight	theorem	u	141732509987861134	-
+TDA.Reeb.GraphPL.dartHeight	definition	u	4894456287136313003	13093084713426099825
+TDA.Reeb.GraphPL.dartHeight_symm	theorem	u	12939510830715246464	-
+TDA.Reeb.GraphPL.dartHeight_zero	theorem	u	16401965942027342865	-
+TDA.Reeb.GraphPL.plHeight	definition	u	17059641812125515319	15917927459500888827
+TDA.Reeb.GraphRealization.CellRel	structure/inductive	u	12908701587754064812	-
+TDA.Reeb.GraphRealization.CellRel.start	constructor	u	6113376135056101819	-
+TDA.Reeb.GraphRealization.CellRel.symm	constructor	u	17205123073692162755	-
+TDA.Reeb.GraphRealization.Cells	definition	u	4033658680175829782	1835045572875082788
+TDA.Reeb.GraphRealization.Realization	definition	u	4033658680175829782	12820563383684787807
+TDA.Reeb.GraphRealization.continuousLift	definition	u,u_1	1514364828796007015	16309278045945314579
+TDA.Reeb.GraphRealization.continuousLift._proof_1	theorem, generated auxiliary	u_1,u_2	14454868774855957640	-
+TDA.Reeb.GraphRealization.instTopologicalSpaceCells	definition, instance	u	5526659470325851788	13491827152366131241
+TDA.Reeb.GraphRealization.instTopologicalSpaceRealization	definition, instance	u	17124281258977545168	5873295692920821060
+TDA.Reeb.GraphRealization.instTopologicalSpaceRealization._aux_1	definition, generated auxiliary	u_1	14104806394298585213	5396621300807202696
+TDA.Reeb.GraphRealization.instTopologicalSpaceRealization._proof_3	theorem, generated auxiliary	u_1	6195053916185557144	-
+TDA.Reeb.GraphRealization.instTopologicalSpaceRealization._proof_4	theorem, generated auxiliary	u_1	11943036333252541787	-
+TDA.Reeb.GraphRealization.instTopologicalSpaceRealization._proof_5	theorem, generated auxiliary	u_1	12983708935757950946	-
+TDA.Reeb.GraphRealization.lift	definition	u,u_1	10360310810880614039	10147962880794840167
+TDA.Reeb.GraphRealization.lift._proof_1	theorem, generated auxiliary	u_1,u_2	14407751614297705612	-
+TDA.Reeb.Interleaving	structure/inductive	v,u	17373338055349404404	-
+TDA.Reeb.Interleaving.mk	constructor	v,u	8003640334082078495	-
+TDA.Reeb.IsConstructibleCosheaf	structure/inductive	u	16111450525723486727	-
+TDA.Reeb.IsConstructibleCosheaf.mk	constructor	u	725083866270520809	-
+TDA.Reeb.IsConstructibleSpace	definition	-	17198980944693653879	1439475080796844657
+TDA.Reeb.IsIntervalCosheaf	definition	wκ,wF	17654012270666939035	11354661878369996404
+TDA.Reeb.IsIntervalCosheaf.glue	definition	u,w,u_1	12440794835356685984	17967615409031645003
+TDA.Reeb.IsIntervalCosheaf.glue._proof_1	theorem, generated auxiliary	u_1	16125642165062760996	-
+TDA.Reeb.IsIntervalCosheaf.glue._proof_2	theorem, generated auxiliary	u_1	9088253039960399968	-
+TDA.Reeb.IsIntervalCosheaf.glue._proof_3	theorem, generated auxiliary	u_1,u_2,u_3	16481100307672138214	-
+TDA.Reeb.OpenInterval	structure/inductive	-	13787700963599611948	-
+TDA.Reeb.OpenInterval.carrier	definition	-	13780845774257612690	12234364246272484817
+TDA.Reeb.OpenInterval.iio	definition	-	14726764559871190177	15640082411515127961
+TDA.Reeb.OpenInterval.iio._proof_1	theorem, generated auxiliary	-	7880055474346004878	-
+TDA.Reeb.OpenInterval.instPartialOrder	definition, instance	-	12079932407633349049	17894577442626219848
+TDA.Reeb.OpenInterval.instSemilatticeInf	definition, instance	-	10787372705650190917	15688675655999993394
+TDA.Reeb.OpenInterval.instSemilatticeInf._proof_1	theorem, generated auxiliary	-	9185255724495905987	-
+TDA.Reeb.OpenInterval.instSemilatticeInf._proof_2	theorem, generated auxiliary	-	5116790024186984041	-
+TDA.Reeb.OpenInterval.instSemilatticeInf._proof_3	theorem, generated auxiliary	-	17688887280129988848	-
+TDA.Reeb.OpenInterval.instSemilatticeInf._proof_4	theorem, generated auxiliary	-	18312294722558573466	-
+TDA.Reeb.OpenInterval.instSemilatticeInf._proof_5	theorem, generated auxiliary	-	11023987253061579051	-
+TDA.Reeb.OpenInterval.instSetLikeReal	definition, instance	-	17186978463114370720	5725905975533902038
+TDA.Reeb.OpenInterval.instSetLikeReal._proof_1	theorem, generated auxiliary	-	360624240461250547	-
+TDA.Reeb.OpenInterval.ioi	definition	-	14726764559871190177	5931114484875875973
+TDA.Reeb.OpenInterval.ioi._proof_1	theorem, generated auxiliary	-	18223695641906615427	-
+TDA.Reeb.OpenInterval.ioo	definition	-	786542766611676730	10344167956060284189
+TDA.Reeb.OpenInterval.ioo._proof_1	theorem, generated auxiliary	-	13275311841017927435	-
+TDA.Reeb.OpenInterval.isOpen	theorem	-	13993820533129377802	-
+TDA.Reeb.OpenInterval.le_of_iUnion_eq	theorem	u_1	3146306726916708819	-
+TDA.Reeb.OpenInterval.le_thicken	theorem	-	10633302535288859714	-
+TDA.Reeb.OpenInterval.mk	constructor	-	7156952581997766272	-
+TDA.Reeb.OpenInterval.ofEReal	definition	-	6315820991377167312	6963700694664642599
+TDA.Reeb.OpenInterval.ofEReal._proof_1	theorem, generated auxiliary	-	4244122110849055923	-
+TDA.Reeb.OpenInterval.ofEReal._proof_2	theorem, generated auxiliary	-	18398155969942468039	-
+TDA.Reeb.OpenInterval.thicken	definition	-	9258107670186492920	16892163244505717094
+TDA.Reeb.OpenInterval.thicken._proof_1	theorem, generated auxiliary	-	1641821826559482660	-
+TDA.Reeb.OpenInterval.thicken._proof_2	theorem, generated auxiliary	-	6225034299356917008	-
+TDA.Reeb.OpenInterval.thickenCompIso	definition	-	3169856955301581263	5150775372887649342
+TDA.Reeb.OpenInterval.thickenCompIso._proof_1	theorem, generated auxiliary	-	13469117782293133252	-
+TDA.Reeb.OpenInterval.thickenFunctor	definition	-	8343199753553984461	16030893087551226814
+TDA.Reeb.OpenInterval.thickenSet	definition	-	5404498770352669427	15431911478469598381
+TDA.Reeb.OpenInterval.thickenUnit	definition	-	4724497554120211308	17685472172269563976
+TDA.Reeb.OpenInterval.thickenUnit._proof_1	theorem, generated auxiliary	-	13708840189895618812	-
+TDA.Reeb.OpenInterval.thicken_monotone	theorem	-	12447522572982918849	-
+TDA.Reeb.OpenInterval.thicken_thicken'	theorem	-	8896762148490327247	-
+TDA.Reeb.OpenInterval.toOpens	definition	-	14522463896339637065	12922106203483078024
+TDA.Reeb.OpenInterval.toOpensFunctor	definition	-	5910579656077337773	10301632681407247514
+TDA.Reeb.OpenInterval.toOpens_monotone	theorem	-	6773040375456681928	-
+TDA.Reeb.RGraph.ConstructibleInterleaving	structure/inductive	-	1643860949023013750	-
+TDA.Reeb.RGraph.ConstructibleInterleaving.mk	constructor	-	17485635763888637024	-
+TDA.Reeb.RGraph.GeometricInterleaving	structure/inductive	-	16898469041654627628	-
+TDA.Reeb.RGraph.GeometricInterleaving.mk	constructor	-	15404430415490768254	-
+TDA.Reeb.RGraph.HeightPresentation	structure/inductive	u	16753708931747958549	-
+TDA.Reeb.RGraph.HeightPresentation.P	definition	u	7038240260557041413	2983410098628934557
+TDA.Reeb.RGraph.HeightPresentation.S	definition	u	14324380717071435581	2392667503397377085
+TDA.Reeb.RGraph.HeightPresentation.data	definition	u	14468380341002000933	11285709830417273847
+TDA.Reeb.RGraph.HeightPresentation.data._proof_1	theorem, generated auxiliary	u_1	7481269815745390800	-
+TDA.Reeb.RGraph.HeightPresentation.data._proof_2	theorem, generated auxiliary	u_1	15797802993552418412	-
+TDA.Reeb.RGraph.HeightPresentation.graph	definition	u	9761559049526849626	13580246549788957339
+TDA.Reeb.RGraph.HeightPresentation.mk	constructor	u	15780316701292947932	-
+TDA.Reeb.RGraph.HeightPresentation.n	definition	u	16308663321423534479	16724742406351071413
+TDA.Reeb.RGraph.IsConstructibleHeight	definition	u	16666444542586882611	3453532392763921935
+TDA.Reeb.RGraph.IsConstructibleHeight.presentation	definition	u	17413502312992529764	14331225195989665290
+TDA.Reeb.RGraph.IsConstructibleHeight.presentation._proof_1	theorem, generated auxiliary	u_1	10206667318159439001	-
+TDA.Reeb.RGraph.IsRGraph	definition	-	17198980944693653879	1432167739959243613
+TDA.Reeb.RGraph.RGraphCat	definition	-	6149414145174237159	10829233337316454308
+TDA.Reeb.RGraph.absorptionHomeomorph	definition	-	1988288581590121190	3236523336809010337
+TDA.Reeb.RGraph.absorptionHomeomorph._proof_1	theorem, generated auxiliary	-	17250607221839001383	-
+TDA.Reeb.RGraph.absorptionOverIso	definition	-	7794090643806585325	8460527713082876853
+TDA.Reeb.RGraph.absorptionOverIso._proof_1	theorem, generated auxiliary	-	6174668351983976809	-
+TDA.Reeb.RGraph.bijective_quotientFunctor_map_functor_map_projNatTrans_app	theorem	-	1084767358938495949	-
+TDA.Reeb.RGraph.compactSpace_quotient_thickening	theorem	-	6347167931429485578	-
+TDA.Reeb.RGraph.constructibleHeightDistance	definition	u,u'	5793214417308408909	7517823824172474144
+TDA.Reeb.RGraph.constructibleInterleavingDistance	definition	-	11396375244132461307	2988185156507853576
+TDA.Reeb.RGraph.constructibleSmoothing	definition	-	16290493366773927230	13939450013793367446
+TDA.Reeb.RGraph.constructibleSmoothingCompIso	definition	-	3673979400232339685	14361406262624556573
+TDA.Reeb.RGraph.constructibleSmoothingCompIso._proof_1	theorem, generated auxiliary	-	8502133877645666821	-
+TDA.Reeb.RGraph.constructibleSmoothingUnit	definition	-	17001894663820400169	15764633701096289056
+TDA.Reeb.RGraph.constructibleSmoothingUnit._proof_1	theorem, generated auxiliary	-	12840335863613642031	-
+TDA.Reeb.RGraph.cosheafFullyFaithful	definition	-	14969809358013716190	5218169821401493209
+TDA.Reeb.RGraph.cosheafFunctor	definition	-	13106092691356824653	7436454770775051093
+TDA.Reeb.RGraph.cosheafFunctorObjIso	definition	-	2463258557513726472	10209742765554199994
+TDA.Reeb.RGraph.cosheafFunctor_faithful	theorem, instance	-	15016606707298202023	-
+TDA.Reeb.RGraph.cosheafFunctor_full	theorem, instance	-	2592359489288983587	-
+TDA.Reeb.RGraph.doubleThickeningQuotient	definition	-	7675377260629270830	14305924889177707402
+TDA.Reeb.RGraph.doubleThickeningQuotient._proof_1	theorem, generated auxiliary	-	7678611453266865854	-
+TDA.Reeb.RGraph.geometricInterleavingDistance	definition	-	13704369021886362507	4183096893360761717
+TDA.Reeb.RGraph.geometricSmoothing	definition	-	6058051091288310513	17549960517589853506
+TDA.Reeb.RGraph.geometricSmoothingAbsorptionIso	definition	-	18028374916487655941	16278526717282034594
+TDA.Reeb.RGraph.geometricSmoothingAbsorptionIso._proof_1	theorem, generated auxiliary	-	11934916615036303093	-
+TDA.Reeb.RGraph.geometricSmoothingAddIso	definition	-	14874489355423388918	3612230773361518918
+TDA.Reeb.RGraph.geometricSmoothingAddIso._proof_1	theorem, generated auxiliary	-	2130512439564561699	-
+TDA.Reeb.RGraph.geometricSmoothingCompIso	definition	-	2614894014752247328	1616412579036991060
+TDA.Reeb.RGraph.geometricSmoothingUnit	definition	-	5897137091581305960	14261062066547914454
+TDA.Reeb.RGraph.geometricSmoothingUnit._proof_1	theorem, generated auxiliary	-	11849797844886411363	-
+TDA.Reeb.RGraph.isConstructibleAt_witness	theorem	-	8677145797037243361	-
+TDA.Reeb.RGraph.isConstructibleCosheaf_intervalComponentsOver	theorem	-	2268282361574123622	-
+TDA.Reeb.RGraph.isIso_quotientFunctor_map_functor_map_projNatTrans_app_thickening	theorem, instance	-	456396585803986988	-
+TDA.Reeb.RGraph.ofCosheaf	definition	-	889146736314961506	10477276622881480924
+TDA.Reeb.RGraph.ofCosheafFunctor	definition	-	4907265287562461520	3987467743567942527
+TDA.Reeb.RGraph.ofCosheafFunctor._proof_1	theorem, generated auxiliary	-	6211295214778225451	-
+TDA.Reeb.RGraph.ofCosheafFunctor._proof_2	theorem, generated auxiliary	-	13532149397558028694	-
+TDA.Reeb.RGraph.ofCosheafObjIso	definition	-	11923923036117472772	15103273332164375612
+TDA.Reeb.RGraph.ofCosheafObjIso._proof_1	theorem, generated auxiliary	-	1805005220814336376	-
+TDA.Reeb.RGraph.ofCosheafObjIso._proof_2	theorem, generated auxiliary	-	13210677444124631065	-
+TDA.Reeb.RGraph.realizationFunctor	definition	-	12899589068254553613	14402626177069024239
+TDA.Reeb.RGraph.realizationFunctor._proof_1	theorem, generated auxiliary	-	2414689141751942906	-
+TDA.Reeb.RGraph.realizationFunctor._proof_2	theorem, generated auxiliary	-	8466404175802050306	-
+TDA.Reeb.RGraph.realizationFunctor._proof_3	theorem, generated auxiliary	-	16427218027532255265	-
+TDA.Reeb.RGraph.realizationFunctor._proof_4	theorem, generated auxiliary	-	1181455308000303787	-
+TDA.Reeb.RGraph.realizationFunctor._proof_5	theorem, generated auxiliary	-	1970973694763229707	-
+TDA.Reeb.RGraph.reebGraphOfHeight	definition	u	3831937016941765644	12605278739295795326
+TDA.Reeb.RGraph.rgraphToConstructible	definition	-	16042927751930786902	7953854082103294103
+TDA.Reeb.RGraph.t2Space_quotient_thickening_quotient	theorem	-	3603585948903631109	-
+TDA.Reeb.RGraph.thickeningQuotient	definition	-	5601729638059201088	653915654091593110
+TDA.Reeb.RGraph.thickeningQuotient._proof_1	theorem, generated auxiliary	-	11740771948930095188	-
+TDA.Reeb.RGraph.thickeningQuotientAbsorptionIso	definition	-	10765155858214494711	10518658769402633131
+TDA.Reeb.RGraph.thickeningQuotientAbsorptionIso._proof_1	theorem, generated auxiliary	-	3694058047894599300	-
+TDA.Reeb.RGraph.thickeningQuotientAbsorptionIso._proof_2	theorem, generated auxiliary	-	871653869723792480	-
+TDA.Reeb.RGraph.thickeningQuotientCompIso	definition	-	12787899056721910746	15094501860713108301
+TDA.Reeb.RGraph.thickeningToConstructible	definition	-	18300720934008968386	13120383453336993447
+TDA.Reeb.RGraph.thickeningToConstructible._proof_1	theorem, generated auxiliary	-	14403825054625778595	-
+TDA.Reeb.RGraph.toOver	definition	-	2655080641632805524	9255001191446220660
+TDA.Reeb.RGraph.toRGraph	definition	-	4182969883685084811	14226680019427675961
+TDA.Reeb.RGraph.toRGraph._proof_1	theorem, generated auxiliary	-	17111757141389291006	-
+TDA.Reeb.RGraph.witness	definition	-	13415424639835235006	16506555506075823775
+TDA.Reeb.RGraph.witness._proof_1	theorem, generated auxiliary	-	12824854244487900831	-
+TDA.Reeb.RGraph.witnessLength	definition	-	15110549032676106962	15639331393685553504
+TDA.Reeb.RGraph.witnessLength._proof_1	theorem, generated auxiliary	-	15193707902891661387	-
+TDA.Reeb.ReebQuotient	definition	u,v	893170228956012551	3662737107345906191
+TDA.Reeb.ReebQuotient.componentFunctorOver	definition	u	17347527913105230078	16377155712518188752
+TDA.Reeb.ReebQuotient.componentFunctorOver._proof_1	theorem, generated auxiliary	u_1	7480771057902239818	-
+TDA.Reeb.ReebQuotient.componentFunctorOver._proof_2	theorem, generated auxiliary	u_1	14970271005139295458	-
+TDA.Reeb.ReebQuotient.continuous_mk	theorem	u,v	13397722222204966724	-
+TDA.Reeb.ReebQuotient.height	definition	u,v	9282616485323748926	4093653292642256634
+TDA.Reeb.ReebQuotient.height._proof_1	theorem, generated auxiliary	u_1,u_2	15050604598958422754	-
+TDA.Reeb.ReebQuotient.lift	definition	u,v,w	3903270019383089540	8032856765283174428
+TDA.Reeb.ReebQuotient.lift._proof_1	theorem, generated auxiliary	u_1,u_2,u_3	10247066271672161037	-
+TDA.Reeb.ReebQuotient.map	definition	u,v,w	16047826147750142365	15866190095536457389
+TDA.Reeb.ReebQuotient.map._proof_1	theorem, generated auxiliary	u_1,u_2,u_3	12002961205951547868	-
+TDA.Reeb.ReebQuotient.mk	definition	u,v	18243749510004792027	11562990998408815699
+TDA.Reeb.ReebQuotient.proj	definition	u,v	13779409542666529784	2080195403695401694
+TDA.Reeb.ReebQuotient.projNatTrans	definition	u	3392279934480460294	14655739117180869409
+TDA.Reeb.ReebQuotient.projNatTrans._proof_1	theorem, generated auxiliary	u_1	18390554012521789102	-
+TDA.Reeb.ReebQuotient.projNatTrans._proof_2	theorem, generated auxiliary	u_1	3681196125509749340	-
+TDA.Reeb.ReebQuotient.quotientFunctor	definition	u	13109261989584101779	6444721142351534240
+TDA.Reeb.ReebQuotient.quotientFunctor._proof_1	theorem, generated auxiliary	u_1	7090838814436434634	-
+TDA.Reeb.ReebQuotient.quotientFunctor._proof_2	theorem, generated auxiliary	u_1	9642696168892946666	-
+TDA.Reeb.ReebQuotient.quotientFunctor._proof_3	theorem, generated auxiliary	u_1	13319706451934767159	-
+TDA.Reeb.ReebQuotient.quotientFunctor._proof_4	theorem, generated auxiliary	u_1	12011265788614265849	-
+TDA.Reeb.ReebQuotient.quotientFunctor._proof_5	theorem, generated auxiliary	u_1	4497939648807956909	-
+TDA.Reeb.ReebQuotient.quotientFunctor._proof_6	theorem, generated auxiliary	u_1	2297789052500636209	-
+TDA.Reeb.ReebQuotient.quotientFunctor._proof_7	theorem, generated auxiliary	u_1	11869886230098749341	-
+TDA.Reeb.ReebQuotient.toOver	definition	u	2918812921836619895	9876713286272262669
+TDA.Reeb.ReebRel	definition	u,v	5471554854152773746	17431133884980124848
+TDA.Reeb.componentEquivOfHomotopyEquiv	definition	u_1,u_2	4125856202581419146	13617330651519135916
+TDA.Reeb.componentEquivOfHomotopyEquiv._proof_1	theorem, generated auxiliary	u_1,u_2	3473310218012759554	-
+TDA.Reeb.componentEquivOfHomotopyEquiv._proof_2	theorem, generated auxiliary	u_1,u_2	5226787144506373742	-
+TDA.Reeb.componentFunctor	definition	u,v	9014587290508658056	3567544189065128755
+TDA.Reeb.componentFunctor._proof_1	theorem, generated auxiliary	u_1	3405841071226064931	-
+TDA.Reeb.componentFunctor._proof_2	theorem, generated auxiliary	u_1	14723637809306977748	-
+TDA.Reeb.componentFunctor._proof_3	theorem, generated auxiliary	u_1,u_2	5789341845425043019	-
+TDA.Reeb.componentFunctor._proof_4	theorem, generated auxiliary	u_1	3217396137999250465	-
+TDA.Reeb.componentFunctor._proof_5	theorem, generated auxiliary	u_1,u_2	6169802081129206764	-
+TDA.Reeb.componentNatTrans	definition	u,v	6709552900142161306	17614419444010894844
+TDA.Reeb.componentNatTrans._proof_1	theorem, generated auxiliary	u_1,u_2	968429624648545461	-
+TDA.Reeb.instTopologicalSpaceReebQuotient	definition, instance	u,v	15319779365705882412	16327194723733528954
+TDA.Reeb.instTopologicalSpaceReebQuotient._aux_1	definition, generated auxiliary	u_1,u_2	7543358936116443693	16138865900134560587
+TDA.Reeb.instTopologicalSpaceReebQuotient._proof_3	theorem, generated auxiliary	u_1,u_2	13577363736717432366	-
+TDA.Reeb.instTopologicalSpaceReebQuotient._proof_4	theorem, generated auxiliary	u_1,u_2	8742854579833205460	-
+TDA.Reeb.instTopologicalSpaceReebQuotient._proof_5	theorem, generated auxiliary	u_1,u_2	2715228239990636062	-
+TDA.Reeb.interleavingDistance	definition	v,u	12433727780713052762	2523054115892369339
+TDA.Reeb.intervalComponents	definition	u	824345477871168151	2690794004752132572
+TDA.Reeb.intervalComponentsOver	definition	-	14276300049191953804	8586712389790631462
+TDA.Reeb.isConstructibleSpace_of_isRGraph	theorem	-	11446829953818943548	-
+TDA.Reeb.isIso_unitTo	theorem	u	13087560629919606027	-
+TDA.Reeb.overBaseMap	definition	u	16879418696396442332	5507358811788630842
+TDA.Reeb.overBaseMap_comm	theorem	u	4233168297838798082	-
+TDA.Reeb.preimageInclusion	definition	u,v	10919317329707569994	6408692420331217646
+TDA.Reeb.preimageRestrict	definition	u,v	754497348070104716	2610678509569036163
+TDA.Reeb.preimageRestrict._proof_1	theorem, generated auxiliary	u_1,u_2	14387539930053624700	-
+TDA.Reeb.preimageRestrict._proof_2	theorem, generated auxiliary	u_1,u_2	15061256552855619520	-
+TDA.Reeb.quotientRGraphFunctor	definition	-	6322467971000807153	9841761316465312290
+TDA.Reeb.quotientRGraphFunctor._proof_1	theorem, generated auxiliary	-	4837444671811509242	-
+TDA.Reeb.reebSetoid	definition	u,v	11910009669499781020	17154478552988808412
+TDA.Reeb.reebSetoid._proof_1	theorem, generated auxiliary	u_1,u_2	15034807398087524866	-
+TDA.Reeb.smoothing	definition	v,u	15072325515417743740	10059876960087225639
+TDA.Reeb.smoothing._proof_1	theorem, generated auxiliary	u_1,u_2	9171467354896051100	-
+TDA.Reeb.smoothing._proof_2	theorem, generated auxiliary	u_1,u_2	10144097662800788137	-
+TDA.Reeb.smoothing._proof_3	theorem, generated auxiliary	u_1,u_2	8083239222936647707	-
+TDA.Reeb.smoothing._proof_4	theorem, generated auxiliary	u_1,u_2	16014095531492167074	-
+TDA.Reeb.smoothing._proof_5	theorem, generated auxiliary	u_1,u_2	8974893822488340219	-
+TDA.Reeb.smoothing._proof_6	theorem, generated auxiliary	u_1,u_2	14308397374740888743	-
+TDA.Reeb.smoothing._proof_7	theorem, generated auxiliary	u_1,u_2	9946173918429246575	-
+TDA.Reeb.smoothingCompIso	definition	v,u	14796911275598128771	12431596844044386597
+TDA.Reeb.smoothingCompIso._proof_1	theorem, generated auxiliary	u_1,u_2	3237717458214456169	-
+TDA.Reeb.smoothingUnit	definition	v,u	16214270791617413225	12362623036559780225
+TDA.Reeb.smoothingUnit._proof_1	theorem, generated auxiliary	u_1,u_2	9095138476135344339	-
+TDA.Reeb.transport	definition	u	16650088709244602438	14408073491964145448
+TDA.Reeb.unitTo	definition	u	11175758959092683877	7686137430231733000
+TDA.Reeb.zerothHomotopyEquivOfDiscrete	definition	u_2	18256780873143587693	4744490424056445064
+TDA.Reeb.zerothHomotopyEquivOfDiscrete._proof_1	theorem, generated auxiliary	u_1	8127482801839139660	-
+TDA.Sheaf.AlternatingDiagram.Arrow	definition	-	7492164405845579416	10618701969403631599
+TDA.Sheaf.AlternatingDiagram.Diagram	definition	u	12865173471369184438	6772044114344279193
+TDA.Sheaf.AlternatingDiagram.Vertex	definition	-	17947714473591991546	6629823816089984355
+TDA.Sheaf.AlternatingDiagram.fiberMap	definition	u	1613605410872142448	325486914698176023
+TDA.Sheaf.AlternatingDiagram.fiberMap._proof_1	theorem, generated auxiliary	u_1	15184688224252312189	-
+TDA.Sheaf.AlternatingDiagram.gen	definition	-	15364375380006809139	17997997302263103941
+TDA.Sheaf.AlternatingDiagram.interval	definition	u	14930651996624668902	14824631246335048020
+TDA.Sheaf.AlternatingDiagram.ofArrows	definition	u	1042034695428343943	4435814552248222388
+TDA.Sheaf.AlternatingDiagram.ofArrows._proof_1	theorem, generated auxiliary	-	14789565453222947573	-
+TDA.Sheaf.AlternatingDiagram.src	definition	-	11191547578042392836	3339260690983688661
+TDA.Sheaf.AlternatingDiagram.tgt	definition	-	11191547578042392836	11295769823668148046
+TDA.Sheaf.AlternatingDiagram.vertexQuiver	definition, instance	-	14399251381181279504	4700091250199876334
+TDA.Sheaf.AlternatingDiagram.vtx	definition	-	11319004211749329806	5527785842878566962
+TDA.Sheaf.BandConvolution.D	definition	-	8978186314618529438	12529786631635132825
+TDA.Sheaf.BandConvolution.GradedInterval	structure/inductive	-	1787195174951527250	-
+TDA.Sheaf.BandConvolution.GradedInterval.degree	definition	-	10117716478065187525	12188016174320613639
+TDA.Sheaf.BandConvolution.GradedInterval.interval	definition	-	16150245145651527522	17799911678867909436
+TDA.Sheaf.BandConvolution.GradedInterval.mk	constructor	-	17865883315388680534	-
+TDA.Sheaf.BandConvolution.GradedInterval.obj	definition	u_1	2499589768283073797	3254746795072893890
+TDA.Sheaf.BandConvolution.GradedInterval.objB	definition	u_1	4459401240842894512	383629145889976552
+TDA.Sheaf.BandConvolution.GradedInterval.objB._proof_1	theorem, generated auxiliary	-	596439317526777677	-
+TDA.Sheaf.BandConvolution.GradedInterval.objB._proof_2	theorem, generated auxiliary	u_1	16795879066255982738	-
+TDA.Sheaf.BandConvolution.GradedInterval.objB._proof_3	theorem, generated auxiliary	u_1	8178948593356070069	-
+TDA.Sheaf.BandConvolution.GradedInterval.objB._proof_4	theorem, generated auxiliary	u_1	10668352046197181556	-
+TDA.Sheaf.BandConvolution.GradedMatching	definition	-	11885236625626094056	3597740123812454214
+TDA.Sheaf.BandConvolution.GradedMatching.cost	definition	u_1,u_2,u_3,u_4,u_5	16252285736069744109	8930772993843889484
+TDA.Sheaf.BandConvolution.GradedMatching.cost._proof_1	theorem, generated auxiliary	-	12452725765028637514	-
+TDA.Sheaf.BandConvolution.GradedMatching.cost._proof_2	theorem, generated auxiliary	-	10961515264616199010	-
+TDA.Sheaf.BandConvolution.GradedMatching.cost._proof_3	theorem, generated auxiliary	-	10007730143666264993	-
+TDA.Sheaf.BandConvolution.GradedMatching.cost._proof_4	theorem, generated auxiliary	-	10786883963873783179	-
+TDA.Sheaf.BandConvolution.GradedMatching.cost._proof_5	theorem, generated auxiliary	-	14705607617439701190	-
+TDA.Sheaf.BandConvolution.GradedMatching.cost._proof_6	theorem, generated auxiliary	u_1	7234390862745148371	-
+TDA.Sheaf.BandConvolution.GradedMatching.cost._proof_7	theorem, generated auxiliary	u_1	16674327878321116878	-
+TDA.Sheaf.BandConvolution.GradedMatching.cost._proof_8	theorem, generated auxiliary	u_1	2169994309502173974	-
+TDA.Sheaf.BandConvolution.T	definition	u_1,u_2	18363375823245913760	910031943492346337
+TDA.Sheaf.BandConvolution.T._proof_1	theorem, generated auxiliary	-	13064455483223032483	-
+TDA.Sheaf.BandConvolution.T._proof_2	theorem, generated auxiliary	-	10960405653601138972	-
+TDA.Sheaf.BandConvolution.T._proof_3	theorem, generated auxiliary	u_1	4742547105565698697	-
+TDA.Sheaf.BandConvolution.T._proof_4	theorem, generated auxiliary	u_1	1903421295768161501	-
+TDA.Sheaf.BandConvolution.T._proof_5	theorem, generated auxiliary	u_1	7651484518557303258	-
+TDA.Sheaf.BandConvolution.T._proof_6	theorem, generated auxiliary	u_1	2073630261635484881	-
+TDA.Sheaf.BandConvolution.T0Iso	definition	u_1,u_2	3882066621177329044	15246427322826694832
+TDA.Sheaf.BandConvolution.T0Iso._proof_1	theorem, generated auxiliary	-	2443631059787607695	-
+TDA.Sheaf.BandConvolution.T0Iso._proof_2	theorem, generated auxiliary	u_1	4276240968821234158	-
+TDA.Sheaf.BandConvolution.T0Iso._proof_3	theorem, generated auxiliary	u_1	6691372378998531754	-
+TDA.Sheaf.BandConvolution.TComp	definition	u_1,u_2,u_3,u_4,u_5	14768668067705553868	11477489742545044627
+TDA.Sheaf.BandConvolution.TComp._proof_1	theorem, generated auxiliary	-	12884742731333460466	-
+TDA.Sheaf.BandConvolution.TComp._proof_2	theorem, generated auxiliary	-	2726980477466713031	-
+TDA.Sheaf.BandConvolution.TComp._proof_3	theorem, generated auxiliary	u_1	12247126084582209442	-
+TDA.Sheaf.BandConvolution.TComp._proof_4	theorem, generated auxiliary	u_1	12024230845150213583	-
+TDA.Sheaf.BandConvolution.TComp._proof_5	theorem, generated auxiliary	u_1	8854973021349536669	-
+TDA.Sheaf.BandConvolution.TComp._proof_6	theorem, generated auxiliary	u_1	6395026807318323906	-
+TDA.Sheaf.BandConvolution.TComp._proof_7	theorem, generated auxiliary	u_1	1455371288251334679	-
+TDA.Sheaf.BandConvolution.TComp._proof_8	theorem, generated auxiliary	u_1	3885993788477279681	-
+TDA.Sheaf.BandConvolution.TCompCounit._proof_1	theorem, generated auxiliary	-	13064455483223032483	-
+TDA.Sheaf.BandConvolution.TCompCounit._proof_2	theorem, generated auxiliary	-	10960405653601138972	-
+TDA.Sheaf.BandConvolution.TCompCounit._proof_3	theorem, generated auxiliary	-	10374510803183607186	-
+TDA.Sheaf.BandConvolution.TCompCounit._proof_6	theorem, generated auxiliary	u_1	6662954928973124578	-
+TDA.Sheaf.BandConvolution.TCompCounit._proof_7	theorem, generated auxiliary	u_1	6784954823867192417	-
+TDA.Sheaf.BandConvolution.TCompOfEq	definition	u_1,u_2,u_3,u_4,u_5	3357129236444759530	11767976111638366332
+TDA.Sheaf.BandConvolution.TCompOfEq._proof_1	theorem, generated auxiliary	-	12884742731333460466	-
+TDA.Sheaf.BandConvolution.TCompOfEq._proof_2	theorem, generated auxiliary	-	2726980477466713031	-
+TDA.Sheaf.BandConvolution.TCompRestr	definition	u_1,u_2,u_3	3805865400904663720	9296432320998883240
+TDA.Sheaf.BandConvolution.TCompRestr._proof_1	theorem, generated auxiliary	-	10960405653601138972	-
+TDA.Sheaf.BandConvolution.TCompRestr._proof_2	theorem, generated auxiliary	-	10374510803183607186	-
+TDA.Sheaf.BandConvolution.TCompRestr._proof_3	theorem, generated auxiliary	-	13064455483223032483	-
+TDA.Sheaf.BandConvolution.Witness	structure/inductive	u_1,u_2,u_3,u_4,u_5	10358507345421350703	-
+TDA.Sheaf.BandConvolution.Witness.mk	constructor	u_1,u_2,u_3,u_4,u_5	10599972327547326809	-
+TDA.Sheaf.BandConvolution.Witness.symm._proof_1	theorem, generated auxiliary	-	12452725765028637514	-
+TDA.Sheaf.BandConvolution.Witness.symm._proof_2	theorem, generated auxiliary	-	10961515264616199010	-
+TDA.Sheaf.BandConvolution.Witness.symm._proof_3	theorem, generated auxiliary	-	10007730143666264993	-
+TDA.Sheaf.BandConvolution.Witness.symm._proof_4	theorem, generated auxiliary	-	10786883963873783179	-
+TDA.Sheaf.BandConvolution.Witness.symm._proof_5	theorem, generated auxiliary	-	14705607617439701190	-
+TDA.Sheaf.BandConvolution.Z	definition	-	4179167670390290634	7186090144150920563
+TDA.Sheaf.BandConvolution.aug	definition	u_1,u_2	6566773088106694222	109918348525742623
+TDA.Sheaf.BandConvolution.band	definition	-	13768592204509407876	8557245947961927312
+TDA.Sheaf.BandConvolution.bandChain	definition	-	12589169814911494832	16585949407061463270
+TDA.Sheaf.BandConvolution.bandOpFlow	definition	u_1,u_2,u_3,u_4,u_5	6960648172622418615	6158644337894869753
+TDA.Sheaf.BandConvolution.bandOpFlow._proof_1	theorem, generated auxiliary	u_1	7568532615338193648	-
+TDA.Sheaf.BandConvolution.bandOpFlow._proof_2	theorem, generated auxiliary	u_1	7938863874916776129	-
+TDA.Sheaf.BandConvolution.dist_le_add_of_mem_bandChain	theorem	-	1045517976852967136	-
+TDA.Sheaf.BandConvolution.distance	definition	u_1,u_2,u_3,u_4,u_5	10049578491992217508	8290308966424733534
+TDA.Sheaf.BandConvolution.incl	definition	-	7458772529678116132	5433047340155553706
+TDA.Sheaf.BandConvolution.incl._proof_1	theorem, generated auxiliary	-	9282151660610423389	-
+TDA.Sheaf.BandConvolution.incl._proof_2	theorem, generated auxiliary	-	357544715186376434	-
+TDA.Sheaf.BandConvolution.isIso_TCompRestr	theorem	u_1,u_2,u_3,u_4,u_5	17996957680510745299	-
+TDA.Sheaf.BandConvolution.isIso_baseChange_pr₁₂_q	theorem, instance	u_1,u_2,u_3,u_4,u_5	6764818645625980576	-
+TDA.Sheaf.BandConvolution.matchingDistance	definition	u_1,u_2,u_3,u_4,u_5	4426778061658517606	1959639994590539850
+TDA.Sheaf.BandConvolution.p	definition	-	3461288322323211989	14446293112564406816
+TDA.Sheaf.BandConvolution.p._proof_1	theorem, generated auxiliary	-	12873353200900847574	-
+TDA.Sheaf.BandConvolution.p_zero_eq_q_zero	theorem	-	11274532580690620976	-
+TDA.Sheaf.BandConvolution.pr₁₂	definition	-	3238668384123833728	15270874848749290776
+TDA.Sheaf.BandConvolution.pr₁₂._proof_1	theorem, generated auxiliary	-	1538393174345563175	-
+TDA.Sheaf.BandConvolution.pr₁₂._proof_2	theorem, generated auxiliary	-	8786814628711959703	-
+TDA.Sheaf.BandConvolution.pr₁₂_q	theorem	-	4805586569495966503	-
+TDA.Sheaf.BandConvolution.pr₁₃	definition	-	2124965996254196185	15634234991180419885
+TDA.Sheaf.BandConvolution.pr₁₃._proof_1	theorem, generated auxiliary	-	6419905790920646754	-
+TDA.Sheaf.BandConvolution.pr₂₃	definition	-	13239759932104967238	8380191600407201821
+TDA.Sheaf.BandConvolution.pr₂₃._proof_1	theorem, generated auxiliary	-	17528204504393787313	-
+TDA.Sheaf.BandConvolution.pr₂₃._proof_2	theorem, generated auxiliary	-	1871084721496312731	-
+TDA.Sheaf.BandConvolution.q	definition	-	3461288322323211989	3286715144514876964
+TDA.Sheaf.BandConvolution.q._proof_1	theorem, generated auxiliary	-	9992061195482492897	-
+TDA.Sheaf.BandConvolution.restr	definition	u_1,u_2	12274877012458295798	8699027429666707898
+TDA.Sheaf.BandConvolution.restr_refl	theorem	u_1,u_2	9784529806006808301	-
+TDA.Sheaf.BandConvolution.restr_trans	theorem	u_1,u_2	4225396764546223208	-
+TDA.Sheaf.RealConstructible.basisSheaf	definition	-	7716904257525014660	2122196018600655271
+TDA.Sheaf.RealConstructible.basisSheaf._proof_1	theorem, generated auxiliary	-	9508356947954600430	-
+TDA.Sheaf.RealConstructible.extension	definition	-	9944613403238991961	12209679625755764571
+TDA.Sheaf.RealStratification.Basic	definition	-	13680634740929274370	839936174044602260
+TDA.Sheaf.RealStratification.BasicCat	definition	-	13680634740929274370	10699592413423879411
+TDA.Sheaf.RealStratification.IsBasicOpen	definition	-	10410543335423995472	6982957748431254771
+TDA.Sheaf.RealStratification.basicIncl	definition	-	1683497857072588552	11189932754173932576
+TDA.Sheaf.RealStratification.basicIncl_isCoverDense	theorem, instance	-	18126950668435589580	-
+TDA.Sheaf.RealStratification.basicTopology	definition	-	15833413715101498146	13955044444938415401
+TDA.Sheaf.RealStratification.basisEquiv	definition	-	9199095412505172927	14728503828513866992
+TDA.Sheaf.RealStratification.basisEquiv._proof_1	theorem, generated auxiliary	-	2117259938936415003	-
+TDA.Sheaf.RealStratification.basisEquiv._proof_2	theorem, generated auxiliary	-	11073420347065719733	-
+TDA.Sheaf.RealStratification.basisEquiv._proof_3	theorem, generated auxiliary	-	14002218249608275223	-
+TDA.Sheaf.RealStratification.basisEquiv._proof_4	theorem, generated auxiliary	-	10681567826433012106	-
+TDA.Sheaf.RealStratification.breakpoints	definition	-	14124597784461568097	11440525153026896186
+TDA.Sheaf.RealStratification.orient	definition	-	6210966153576435160	9129594514539575059
+TDA.Sheaf.RealStratification.star	definition	-	1132646050244900803	538295847638927195
+TDA.Sheaf.RealStratification.star._proof_1	theorem, generated auxiliary	-	11981581756094835472	-
+TDA.Sheaf.RealStratification.tau	definition	-	7229277567563826482	13651535836612607838
+TDA.Sheaf.RealStratification.tau._proof_1	theorem, generated auxiliary	-	10212998591868188463	-
+TDA.Sheaf.RealStratification.tauFunctor	definition	-	1362074135363198276	1432203034890970411
+TDA.Sheaf.RealStratification.tauFunctor._proof_1	theorem, generated auxiliary	-	5623061538127449680	-
+TDA.Sheaf.RealStratification.tauFunctor._proof_2	theorem, generated auxiliary	-	4904506278038370134	-
+TDA.Sheaf.RealStratification.tauFunctor._proof_3	theorem, generated auxiliary	-	11687368074594136663	-
+TDA.Sheaf.RealStratification.tauFunctor._proof_4	theorem, generated auxiliary	-	1123287825349870633	-
+TDA.Sheaf.RealStratification.tauFunctor._proof_5	theorem, generated auxiliary	-	4954203386113856348	-
+TDA.Sheaf.RealStratification.tauFunctor._proof_6	theorem, generated auxiliary	-	18038602865255976570	-
+TDA.Sheaf.RealStratification.tauFunctor._proof_7	theorem, generated auxiliary	-	6102205758754682493	-
+TDA.Sheaf.TopologicalSheaf	definition	u,v,w	18235285009514834345	5759544816587726713
+TDA.Sheaf.TopologicalSheaf.asTarget	definition	u,v,w,u_1,u_2	17239032383252519829	15603794645691053492
+TDA.Sheaf.TopologicalSheaf.instAbelianOfSheaf	definition, instance	u,v,w	4263120970648123274	5296324231732145387
+TDA.Sheaf.TopologicalSheaf.instAbelianOfSheaf._aux_1	definition, generated auxiliary	u_1,u_2,u_3	12315291293188176778	4220158122338249708
+TDA.Sheaf.TopologicalSheaf.instAbelianOfSheaf._proof_3	theorem, generated auxiliary	u_1,u_2,u_3	15675483804327182563	-
+TDA.Sheaf.TopologicalSheaf.instAbelianOfSheaf._proof_4	theorem, generated auxiliary	u_1,u_2,u_3	10775105918277944875	-
+TDA.Sheaf.TopologicalSheaf.instAbelianOfSheaf._proof_5	theorem, generated auxiliary	u_1,u_2,u_3	14671570032182029891	-
+TDA.Sheaf.TopologicalSheaf.instAbelianOfSheaf._proof_6	theorem, generated auxiliary	u_1,u_2,u_3	13234105876662089065	-
+TDA.Sheaf.TopologicalSheaf.instAbelianOfSheaf._proof_7	theorem, generated auxiliary	u_1,u_2,u_3	6106379516981832631	-
+TDA.Sheaf.TopologicalSheaf.instAbelianOfSheaf._proof_8	theorem, generated auxiliary	u_1,u_2,u_3	13614353382513300262	-
+TDA.Sheaf.TopologicalSheaf.instAbelianOfSheaf._proof_9	theorem, generated auxiliary	u_1,u_2,u_3	4969619254678910992	-
+TDA.Sheaf.TopologicalSheaf.instCategory	definition, instance	u,v,w	18313129597653299956	11044856019120096115
+TDA.Sheaf.TopologicalSheaf.instCategory._aux_1	definition, generated auxiliary	u_1,u_2,u_3	3004255172550983132	8818134957778085810
+TDA.Sheaf.TopologicalSheaf.instCategory._aux_3	definition, generated auxiliary	u_1,u_2,u_3	7416190359475998933	8916000879488056053
+TDA.Sheaf.TopologicalSheaf.instCategory._aux_5	definition, generated auxiliary	u_1,u_2,u_3	17499181628975419912	12875637630271648476
+TDA.Sheaf.TopologicalSheaf.instCategory._proof_7	theorem, generated auxiliary	u_1,u_2,u_3	17020864057727656440	-
+TDA.Sheaf.TopologicalSheaf.instCategory._proof_8	theorem, generated auxiliary	u_1,u_2,u_3	4648084305674067483	-
+TDA.Sheaf.TopologicalSheaf.instCategory._proof_9	theorem, generated auxiliary	u_1,u_2,u_3	1565731315869951379	-
+TDA.Sheaf.TopologicalSheaf.instEnoughInjectivesOfSheaf	theorem, instance	u,v,w	4811258286304128619	-
+TDA.Sheaf.TopologicalSheaf.instIsLeftAdjointPullback	theorem, instance	w,u_1,u_2	7994810520079614597	-
+TDA.Sheaf.TopologicalSheaf.pullback	definition	w,u_1,u_2	14349343869990396503	13842123353234027012
+TDA.Sheaf.TopologicalSheaf.pullbackPushforwardAdjunction	definition	w,u_1,u_2	16161631002970652665	7487452941353064709
+TDA.Sheaf.TopologicalSheaf.pushforward	definition	u,v,w	14847435326783826948	4703224718428945052
+TDA.Sheaf.baseChange	definition	u_1,u_2,u_3,u_4	10195994368680878641	10896530678079931205
+TDA.Sheaf.boundedToPlus	definition	v_1,u_1,u_4	3998953072470204668	15933121353793720219
+TDA.Sheaf.boundedToPlus._proof_1	theorem, generated auxiliary	u_1,u_2,u_3	17110566398571856325	-
+TDA.Sheaf.congrIsoOfEq	definition	u_1,v_1,u_2	12561672123539456026	17347747430620048870
+TDA.Sheaf.corrRestr	definition	u,u_1,u_2,u_3,u_4	1627397784025414913	13395863090889320499
+TDA.Sheaf.derivedAdjunction	definition	u_1,u_2	1087790823503663093	11016349285945460130
+TDA.Sheaf.derivedAdjunction._proof_1	theorem, generated auxiliary	u_1,u_2	10552659116376216366	-
+TDA.Sheaf.derivedAdjunction._proof_2	theorem, generated auxiliary	u_1,u_2	17433258803937224516	-
+TDA.Sheaf.derivedAdjunction._proof_3	theorem, generated auxiliary	u_1,u_2	7686162285092613399	-
+TDA.Sheaf.derivedCounit	definition	u_1,u_2	5757404998342052672	16614442136966723547
+TDA.Sheaf.derivedCounit._proof_1	theorem, generated auxiliary	u_1	1979441817794266837	-
+TDA.Sheaf.derivedCounit._proof_10	theorem, generated auxiliary	-	8277443951494312504	-
+TDA.Sheaf.derivedCounit._proof_11	theorem, generated auxiliary	u_1	11716331601110774711	-
+TDA.Sheaf.derivedCounit._proof_12	theorem, generated auxiliary	u_1,u_2	4445824410868059005	-
+TDA.Sheaf.derivedCounit._proof_2	theorem, generated auxiliary	u_1	12876706662172378442	-
+TDA.Sheaf.derivedCounit._proof_3	theorem, generated auxiliary	-	8887611058173879589	-
+TDA.Sheaf.derivedCounit._proof_4	theorem, generated auxiliary	u_1	154013581757020231	-
+TDA.Sheaf.derivedCounit._proof_5	theorem, generated auxiliary	-	14295388718671172184	-
+TDA.Sheaf.derivedCounit._proof_6	theorem, generated auxiliary	u_1,u_2	1314719458857369719	-
+TDA.Sheaf.derivedCounit._proof_7	theorem, generated auxiliary	u_1	13171187753481777914	-
+TDA.Sheaf.derivedCounit._proof_8	theorem, generated auxiliary	u_1	4745045394760183622	-
+TDA.Sheaf.derivedCounit._proof_9	theorem, generated auxiliary	-	5554233748981281431	-
+TDA.Sheaf.derivedUnit	definition	u,u_1,u_2	11226441723263841482	17521684844845841247
+TDA.Sheaf.isIso_pullbackPlusCompHom	theorem, instance	u,u_1,u_2,u_3	7050617458311334670	-
+TDA.Sheaf.isIso_pushforwardPlusComp	theorem, instance	u,u_1,u_2,u_3	5466711586270007466	-
+TDA.Sheaf.isIso_rightDerivedFunctorPlusUnit_of_exact	theorem, instance	v_1,u_1,v_2,u_2,u_3,u_4	4106006715821458726	-
+TDA.Sheaf.isLeftDerivedFunctor_pullbackPlus	theorem, instance	u_1,u_2	11640286609303312295	-
+TDA.Sheaf.isRightDerivedFunctor_id	theorem, instance	u,u_1	13515012921905368608	-
+TDA.Sheaf.mapCochainComplexPlusCompIso	definition	v_1,u_1,v_2,u_2,v_3,u_3	15953195484474833163	9873813565889337129
+TDA.Sheaf.mapCochainComplexPlusCompIso._proof_1	theorem, generated auxiliary	u_1,u_2,u_3,u_4,u_5,u_6	1655847153004297393	-
+TDA.Sheaf.mapCochainComplexPlusCompIso._proof_2	theorem, generated auxiliary	u_1,u_2,u_3,u_4,u_5,u_6	12582780617462950752	-
+TDA.Sheaf.pt	definition	-	10666291166984171868	6257483599669606004
+TDA.Sheaf.pullbackCompIso	definition	u	875154577918558940	15585115281084996899
+TDA.Sheaf.pullbackPlus	definition	u,u_1,u_2	7178624739186499295	3766713429944560105
+TDA.Sheaf.pullbackPlus._proof_1	theorem, generated auxiliary	u_1	6209339939513805993	-
+TDA.Sheaf.pullbackPlus._proof_2	theorem, generated auxiliary	u_1	15316465218184852162	-
+TDA.Sheaf.pullbackPlus._proof_3	theorem, generated auxiliary	u_1	6694070211296032684	-
+TDA.Sheaf.pullbackPlusCompHom	definition	u,u_1,u_2,u_3	9673154102235119859	6780710309106193817
+TDA.Sheaf.pullbackPlusCompHom._proof_1	theorem, generated auxiliary	u_1	3439797006539412130	-
+TDA.Sheaf.pullbackPlusCompHom._proof_2	theorem, generated auxiliary	u_1	1165254756328344288	-
+TDA.Sheaf.pullbackPlusCompHom._proof_3	theorem, generated auxiliary	u_1	5635235150961842300	-
+TDA.Sheaf.pullbackPlusCompHom._proof_4	theorem, generated auxiliary	u_1,u_2,u_3	4058292852063546779	-
+TDA.Sheaf.pullbackPlusCompIso	definition	u,u_1,u_2,u_3	3840447632026500956	3188590524764738523
+TDA.Sheaf.pullbackPlusCongrIso	definition	u,u_1,u_2	11634453847881938949	4621994159502054065
+TDA.Sheaf.pullbackPlusCongrIso._proof_1	theorem, generated auxiliary	u_1,u_2	7853807321231721542	-
+TDA.Sheaf.pullbackPlusCongrIso._proof_2	theorem, generated auxiliary	u_1,u_2	2346985969984540504	-
+TDA.Sheaf.pullbackPlusSquare	definition	u_1,u_2,u_3,u_4	1317764702422055844	10602767797020301406
+TDA.Sheaf.pullbackPlusSquare._proof_1	theorem, generated auxiliary	-	2337772484586150634	-
+TDA.Sheaf.pullbackPushforwardAdjunctionPlus	definition	-	10715362828340295050	13304335480552369125
+TDA.Sheaf.pullbackPushforwardAdjunctionPlus._proof_1	theorem, generated auxiliary	-	10550366766614982484	-
+TDA.Sheaf.pullbackPushforwardAdjunctionPlus._proof_2	theorem, generated auxiliary	-	17735034805069966895	-
+TDA.Sheaf.pullbackPushforwardAdjunctionPlus._proof_3	theorem, generated auxiliary	-	12514544259520219414	-
+TDA.Sheaf.pullbackPushforwardAdjunctionPlus._proof_4	theorem, generated auxiliary	-	4879423106573260718	-
+TDA.Sheaf.pullbackPushforwardAdjunctionPlus._proof_5	theorem, generated auxiliary	-	4704042602789170673	-
+TDA.Sheaf.pullbackPushforwardAdjunctionPlus._proof_6	theorem, generated auxiliary	-	11846693707578197837	-
+TDA.Sheaf.pullbackPushforwardAdjunctionPlus._proof_7	theorem, generated auxiliary	-	16588133513556367876	-
+TDA.Sheaf.pullbackPushforwardAdjunctionPlus._proof_8	theorem, generated auxiliary	-	12486871904454310075	-
+TDA.Sheaf.pullback_additive	theorem, instance	u	14213735241763922893	-
+TDA.Sheaf.pullback_preservesFiniteLimits	theorem, instance	u	18023104611969764368	-
+TDA.Sheaf.pushforwardCompIso	definition	u	2230786987902984254	4157339824734556137
+TDA.Sheaf.pushforwardPlus	definition	u,u_1,u_2	2157903255661000946	15917273837936942044
+TDA.Sheaf.pushforwardPlusComp	definition	u,u_1,u_2,u_3	11668463560972261851	3105150422774669562
+TDA.Sheaf.pushforwardPlusComp._proof_1	theorem, generated auxiliary	u_1	9254769611004890023	-
+TDA.Sheaf.pushforwardPlusComp._proof_2	theorem, generated auxiliary	u_1	11777231915767782200	-
+TDA.Sheaf.pushforwardPlusComp._proof_3	theorem, generated auxiliary	u_1	95429062637766372	-
+TDA.Sheaf.pushforwardPlusComp._proof_4	theorem, generated auxiliary	u_1	4003146444387332453	-
+TDA.Sheaf.pushforwardPlusComp._proof_5	theorem, generated auxiliary	u_1,u_2	4984361888384088383	-
+TDA.Sheaf.pushforwardPlusComp._proof_6	theorem, generated auxiliary	u_1,u_2,u_3	8430433619472049354	-
+TDA.Sheaf.pushforwardPlusCompIso	definition	u,u_1,u_2,u_3	7858724425124043679	7104787984818518656
+TDA.Sheaf.pushforward_additive	theorem, instance	u	3852967002269569665	-
+TDA.Sheaf.realLine	definition	-	10666291166984171868	7119499365256577244
+TDA.Sheaf.unitCochain	definition	u	1379256635985129167	18293371568257919314
+TDA.Sheaf.unitCochain._proof_1	theorem, generated auxiliary	u_1	9039658868917372574	-
+TDA.Sheaf.unitCochain._proof_2	theorem, generated auxiliary	u_1	6013682637152667919	-
+TDA.Simplicial.Chain	definition	u,u_1	1909325376124872111	8049944218406976172
+TDA.Simplicial.Face	definition	u	2241751345745881980	14480985240254659269
+TDA.Simplicial.TotalFace	definition	u	17060070815030631832	6926266548997448611
+TDA.Simplicial.VertexMap	structure/inductive	u,v	1489615332212442920	-
+TDA.Simplicial.VertexMap.mk	constructor	u,v	8801840146196402564	-
+TDA.Simplicial.VertexMap.toFun	definition	u,v	16471704319172092541	12263814933169267360
+TDA.Simplicial.arbitraryApexConeFill	definition	u,v	17385831615602577750	11932699503071747974
+TDA.Simplicial.barycentricChainHomotopyEquiv	definition	u,v	18279944958650922587	15904518937821198719
+TDA.Simplicial.barycentricHomologyIso	definition	u,v	5642330284530031749	13322839973336977424
+TDA.Simplicial.barycentricHomologyIso._proof_1	theorem, generated auxiliary	u_1,u_2	17154188477377795421	-
+TDA.Simplicial.barycentricHomologyIso._proof_2	theorem, generated auxiliary	u_1,u_2	5528825182910981219	-
+TDA.Simplicial.barycentricSubdivision	definition	u	16314196768353392151	11992161462000324875
+TDA.Simplicial.barycentricSubdivisionChainMap	definition	u,v	17665897356259853426	9498389167873437378
+TDA.Simplicial.barycentricSubdivisionChainMap._proof_1	theorem, generated auxiliary	-	5978666517921595486	-
+TDA.Simplicial.barycentricSubdivisionChainMap._proof_2	theorem, generated auxiliary	u_1,u_2	11212920774144101182	-
+TDA.Simplicial.barycentricSubdivisionChainMap_lastVertex_eq_id	theorem	u,v	5955195162132711001	-
+TDA.Simplicial.barycentricSubdivisionHomotopy	definition	u,v	4994425920192691207	3294862171941487927
+TDA.Simplicial.barycentricSubdivisionHomotopy._proof_1	theorem, generated auxiliary	u_1,u_2	16058115800725796143	-
+TDA.Simplicial.barycentricSubdivisionHomotopy._proof_2	theorem, generated auxiliary	u_1,u_2	14024562812141949683	-
+TDA.Simplicial.boundary	definition	u,v	15587048383039022342	16680729284832659711
+TDA.Simplicial.chainIncl	definition	u,u_1	14425335829219290802	17688889906516267790
+TDA.Simplicial.deletedFace	definition	u	15378058715677260637	18116764808037376538
+TDA.Simplicial.deletedFace._proof_3	theorem, generated auxiliary	u_1	529696934505267023	-
+TDA.Simplicial.deletedFace._proof_4	theorem, generated auxiliary	u_1	15024316504125180527	-
+TDA.Simplicial.deletedFace._proof_5	theorem, generated auxiliary	u_1	16227494033769591194	-
+TDA.Simplicial.deletedFace._proof_6	theorem, generated auxiliary	u_1	12890244853294981696	-
+TDA.Simplicial.deletedFace._proof_7	theorem, generated auxiliary	u_1	15142421930522864087	-
+TDA.Simplicial.deletedFace._proof_8	theorem, generated auxiliary	u_1	16383949323261572920	-
+TDA.Simplicial.faceIncl	definition	u	2771876240538698835	16405818577573587102
+TDA.Simplicial.faceIncl._proof_1	theorem, generated auxiliary	u_1	5169967675172713176	-
+TDA.Simplicial.lastVertex	definition	u	6717284239241624872	10180814664748638037
+TDA.Simplicial.lastVertexChainMap	definition	u,v	579854540109382195	3002987002751521859
+TDA.Simplicial.lastVertexMap	definition	u	4681983320521673543	11675663079777892490
+TDA.Simplicial.lastVertexMap._proof_1	theorem, generated auxiliary	u_1	8283758363974514612	-
+TDA.Simplicial.orientedTuple	definition	u,v	1142270404774490308	18360706064607958069
+TDA.Simplicial.simplexOn	definition	u	8834327506244615083	3555172209365935974
+TDA.Simplicial.simplexOn._proof_1	theorem, generated auxiliary	u_1	13337238745759483982	-
+TDA.Simplicial.simplicialChainComplex	definition	u,v	11575882127903556758	16548599866028466805
+TDA.Simplicial.simplicialChainComplex._proof_1	theorem, generated auxiliary	u_1,u_2	12775564329397346630	-
+TDA.Simplicial.simplicialChainIncl	definition	u,v	12755964885548491391	13145839856757329088
+TDA.Simplicial.simplicialChainIncl._proof_1	theorem, generated auxiliary	-	5978666517921595486	-
+TDA.Simplicial.simplicialChainIncl._proof_2	theorem, generated auxiliary	u_1,u_2	15307244883384289744	-
+TDA.Simplicial.simplicialChainMap	definition	u,v	778401605513323874	18067495743874728323
+TDA.Simplicial.simplicialChainMap._proof_1	theorem, generated auxiliary	-	5978666517921595486	-
+TDA.Simplicial.simplicialChainMap._proof_2	theorem, generated auxiliary	u_1,u_2	8236469300941594179	-
+TDA.Simplicial.simplicialHomology	definition	u,v	12992484826437594645	11129877618082621612
+TDA.Simplicial.simplicialHomology._proof_1	theorem, generated auxiliary	-	5978666517921595486	-
+TDA.Simplicial.simplicialHomology._proof_2	theorem, generated auxiliary	u_1,u_2	10704234690197361121	-
+TDA.Simplicial.simplicialHomologyIncl	definition	u,v	6898772361558344560	4157726788549240639
+TDA.Simplicial.simplicialHomologyIncl._proof_1	theorem, generated auxiliary	u_1,u_2	13611570349241728022	-
+TDA.Simplicial.tupleFace	definition	u	18215946041486248842	16086635502944304455
+TDA.Simplicial.tupleFace._proof_1	theorem, generated auxiliary	u_1	10689367157564315060	-
+TDA.Simplicial.vertexChainMap	definition	u,v	662461824814592862	11609339029730776174
+TDA.Simplicial.vertexChainMap._proof_1	theorem, generated auxiliary	u_1	5279231969934431439	-
+TDA.Stability.Flow	structure/inductive	v,u	3202287506123104988	-
+TDA.Stability.Flow.Interleaving	structure/inductive	v,u	4352561160739192437	-
+TDA.Stability.Flow.Interleaving.mk	constructor	v,u	16902012769326304778	-
+TDA.Stability.Flow.compIso	definition	v,u	13223296185616553274	16730896977954051059
+TDA.Stability.Flow.interleavingDist	definition	v,u	2771429923136584422	7036834410388332368
+TDA.Stability.Flow.le	definition	v,u	16463962140976640608	1051353859745285154
+TDA.Stability.Flow.mk	constructor	v,u	17633991495199468165	-
+TDA.Stability.Flow.obj	definition	v,u	6031304930947380394	17400070610785451407
+TDA.Stability.Flow.unit	definition	v,u	9999233285397001640	8783094828724017839
+TDA.Stability.Flow.unit._proof_1	theorem, generated auxiliary	-	13950827156397241512	-
+TDA.Stability.Flow.zeroIso	definition	v,u	16769754352290762235	4688665158329748736
+TDA.Topology.componentMap	definition	u,w	6178402941620244603	5575001346123829058
+TDA.Topology.componentMap._proof_1	theorem, generated auxiliary	u_1,u_2	16172746677532345041	-
+TDA.Topology.coverCocone	definition	w,u_1	16893123455808100377	7014582394807002740
+TDA.Topology.coverCocone._proof_1	theorem, generated auxiliary	u_1,u_2	18137390926562590066	-
+TDA.Topology.coverCocone._proof_2	theorem, generated auxiliary	u_1,u_2	1770953830770104973	-
+TDA.Topology.coverCocone.match_1	definition, generated auxiliary	u_1,u_2	5269619076398239620	4575368244149501596
+TDA.Topology.preimageSetInclusion	definition	u,v	15057998911236795925	6774831967854022030
+TDA.Topology.preimageSetInclusion._proof_1	theorem, generated auxiliary	u_1,u_2	4619424155572251268	-
+TDA.Topology.preimageSetInclusion._proof_2	theorem, generated auxiliary	u_1,u_2	16833228816296156927	-
+TDA.finitePositivePartMax	definition	u_1	1915040631799926675	8564460503269343567
+_private.TDA.Persistence.FaceOrderTemplate.0.TDA.Persistence.birthFaceIndex	definition, private	u	6381691522511232881	12435070891183432299
+_private.TDA.Persistence.FaceOrderTemplate.0.TDA.Persistence.birthFaceIndex._proof_2	theorem, generated auxiliary, private	u_1	17258653979483431849	-
+_private.TDA.Persistence.FaceOrderTemplate.0.TDA.Persistence.deathFaceIndex	definition, private	u	4558598825611771406	12175428247215311329
+_private.TDA.Persistence.FaceOrderTemplate.0.TDA.Persistence.deathFaceIndex._proof_2	theorem, generated auxiliary, private	u_1	6755982867688479436	-
+_private.TDA.Persistence.FiniteRankProjectiveResolution.0.TDA.Persistence.instHasFiniteBiproductsPModuleForallFinReal	theorem, instance, private	u	297810305698014149	-
+_private.TDA.Persistence.PersistenceMeasureEssentialContent.0.TDA.Persistence.RectangleMeasure.preimage_mem_intervals	theorem, private	-	2820613272073514194	-
+_private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.columnReductionTraceAux	definition, private	u_1	11290078385302858491	8061786028791573739
+_private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.columnReductionTraceAux._f	definition, generated auxiliary, private	u_1	5504070960659791960	6312309579616338844
+_private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.columnReductionTraceAux.match_1	definition, generated auxiliary, private	u_1,u_2	11985771234677266603	8617566596072050236
+_private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.columnReductionTraceAux.match_3	definition, generated auxiliary, private	u_1,u_2	3339106252201305899	8550440933873200843
+_private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.earlierPivotSources	definition, private	u_1	15768042181062745904	12249513668976204679
+_private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.nextColumnOp	definition, private	u_1	10927842885793574020	13648438759470267701
+_private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.nextColumnOp._proof_1	theorem, generated auxiliary, private	u_1	13709428405454609820	-
+_private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.nextColumnOp._proof_2	theorem, generated auxiliary, private	u_1	7723548091202515774	-
+_private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.nextColumnOp.match_1	definition, generated auxiliary, private	u_1	13677085696118758669	9627517088664760077
+_private.TDA.Persistence.Reduction.FiniteInput.0.TDA.Persistence.Reduction.FiniteInput.faceListEquiv	definition, private	-	18307338854545507218	14019621158270113956
+_private.TDA.Persistence.Reduction.FiniteInput.0.TDA.Persistence.Reduction.FiniteInput.faceListEquiv._proof_1	theorem, generated auxiliary, private	-	4889750242934060673	-
+_private.TDA.Persistence.Reduction.FiniteInput.0.TDA.Persistence.Reduction.FiniteInput.faceListEquiv._proof_2	theorem, generated auxiliary, private	-	13486221378898928759	-
+_private.TDA.Persistence.Reduction.MatrixReduction.0.TDA.Persistence.Reduction.matrixReductionTraceAux	definition, private	u_1	15808691867228776926	11511918847227418408
+_private.TDA.Persistence.Reduction.MatrixReduction.0.TDA.Persistence.Reduction.matrixReductionTraceAux._f	definition, generated auxiliary, private	u_1	3119422594503489595	2612131374412171471
+_private.TDA.Persistence.Reduction.MatrixReduction.0.TDA.Persistence.Reduction.matrixReductionTraceAux.match_1	definition, generated auxiliary, private	u_1,u_2	10169012440226821945	1736116521624255715
+_private.TDA.Persistence.RipsGromovHausdorff.0.TDA.Persistence.Rips.FiniteLabels	definition, private	u,v	13390765668904075413	7569076497437027648
+_private.TDA.Persistence.RipsGromovHausdorff.0.TDA.Persistence.Rips.labelsEquiv	definition, private	u,v	15458898512230793723	10661409853592300995
+_private.TDA.Persistence.RipsGromovHausdorff.0.TDA.Persistence.Rips.labelsMetric	definition, private	u,v	17002996687156467466	18441428734207127024
+_private.TDA.Persistence.RipsGromovHausdorff.0.TDA.Persistence.Rips.labelsMetric._proof_1	theorem, generated auxiliary, private	u_1,u_2	17894416089162599987	-
+_private.TDA.Sheaf.BandConvolution.0.TDA.Sheaf.BandConvolution.isIso_derivedUnit_q_zero	theorem, private	u_1,u_2	17742758621178061304	-
+_private.TDA.Sheaf.DerivedPlus.0.TDA.Sheaf.derivedUnitAux	definition, private	u,u_1,u_2	12629831295017676688	16883287865713995695
+_private.TDA.Simplicial.ArbitraryApexCone.0.TDA.Simplicial.apexConsTuple	definition, private	u	3101419035110049957	886196020197117332
+_private.TDA.Simplicial.ArbitraryApexCone.0.TDA.Simplicial.apexConsTuple._proof_1	theorem, generated auxiliary, private	u_1	9852572668515751630	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.barycentricApproximation	definition, private	u,v	17888064121529587563	13839801931676405418
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.barycentricApproximation._proof_1	theorem, generated auxiliary, private	u_1	8662939603888282106	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.barycentricChainMap	definition, private	u,v	5066674448901608013	10782805392877192778
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.barycentricHomotopyBasis	definition, private	u,v	2111166900755778101	9325531233025099228
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.barycentricHomotopyBasis._proof_1	theorem, generated auxiliary, private	u_1	7780235610256978565	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.barycentricHomotopyBasis._proof_2	theorem, generated auxiliary, private	u_1	5385834211540587690	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.barycentricHomotopyComponent	definition, private	u,v	7425133873887780072	12456132664206183805
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.barycentricHomotopyHom	definition, private	u,v	333880909676712193	15583242458766022640
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.barycentricHomotopyHom._proof_1	theorem, generated auxiliary, private	u_1,u_2	8669549485364827908	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.face_nonempty	theorem, private	u	3647754249131415288	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.flagLocalFace	definition, private	u	395458580647709631	10720113991327052483
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.flagLocalFace._proof_1	theorem, generated auxiliary, private	u_1	14009093648726408110	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.flagTopFace	definition, private	u	9538978108089348048	9118323280129901665
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.simplexFace	definition, private	u	4238181587635855507	15149114930044177765
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.simplexFace._proof_1	theorem, generated auxiliary, private	u_1	15260177019102221327	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.subdividedFace	definition, private	u,v	15276610803783441074	5604463111512345289
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.subdividedFace._proof_1	theorem, generated auxiliary, private	u_1	11967065788726092062	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.subdividedFace._proof_2	theorem, generated auxiliary, private	u_1	593290350439638638	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.subdivisionSimplex	definition, private	u,v	16814484135119677558	11312035478106706084
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.subdivisionSimplex._proof_1	theorem, generated auxiliary, private	u_1	12810204077787116457	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.subdivisionSimplex._proof_2	theorem, generated auxiliary, private	u_1	10374512260113082515	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.subdivisionSimplex._proof_3	theorem, generated auxiliary, private	u_1	4857705057171754829	-
+_private.TDA.Simplicial.BarycentricHomology.0.TDA.Simplicial.subdivisionSimplex._proof_4	theorem, generated auxiliary, private	u_1	15852180735419936504	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp	definition, private	u_1,u_2,u_3,u_4,u_5	1300220344966166464	3334398908192511855
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp._proof_1	theorem, generated auxiliary, private	-	13064455483223032483	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp._proof_2	theorem, generated auxiliary, private	-	10960405653601138972	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp._proof_3	theorem, generated auxiliary, private	-	10374510803183607186	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp._proof_4	theorem, generated auxiliary, private	-	12884742731333460466	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp._proof_5	theorem, generated auxiliary, private	-	2726980477466713031	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp._proof_6	theorem, generated auxiliary, private	-	3825318937628166969	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp_assoc_inv	theorem, private	u_1,u_2,u_3,u_4,u_5	9551707341489175834	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp_order_left_inv	theorem, private	u_1,u_2,u_3,u_4,u_5	7355034256048618689	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp_order_right_inv	theorem, private	u_1,u_2,u_3,u_4,u_5	10695651258336505390	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp_zero_left_inv	theorem, private	u_1,u_2,u_3,u_4,u_5	10295920263232024703	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.bandComp_zero_right_inv	theorem, private	u_1,u_2,u_3,u_4,u_5	7203486385130924452	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow	definition, private	v_1,u_1	6513812921431963347	9355918368417608303
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_1	theorem, generated auxiliary, private	-	5207289583846251954	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_10	theorem, generated auxiliary, private	u_1,u_2	9002469127300336931	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_11	theorem, generated auxiliary, private	-	3090141877312104887	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_12	theorem, generated auxiliary, private	u_1,u_2	16322510981889614174	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_13	theorem, generated auxiliary, private	-	2142671325621003023	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_14	theorem, generated auxiliary, private	u_1,u_2	717390151538883127	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_15	theorem, generated auxiliary, private	-	2575000207296182828	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_16	theorem, generated auxiliary, private	u_1,u_2	10374862908654426002	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_17	theorem, generated auxiliary, private	-	18092173025963860252	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_18	theorem, generated auxiliary, private	-	16498370597967676390	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_19	theorem, generated auxiliary, private	u_1,u_2	7455360463516827509	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_2	theorem, generated auxiliary, private	-	4710636063274749745	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_20	theorem, generated auxiliary, private	-	17821240502977960513	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_21	theorem, generated auxiliary, private	-	4556412450546453938	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_22	theorem, generated auxiliary, private	u_1,u_2	7568642015695723782	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_23	theorem, generated auxiliary, private	-	836766425098963974	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_24	theorem, generated auxiliary, private	u_1,u_2	16073860749035678412	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_3	theorem, generated auxiliary, private	-	13101312918695063845	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_4	theorem, generated auxiliary, private	-	15927035393681573221	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_5	theorem, generated auxiliary, private	-	5335201653081721249	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_6	theorem, generated auxiliary, private	-	1379372034370386252	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_7	theorem, generated auxiliary, private	-	12856981296189526348	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_8	theorem, generated auxiliary, private	-	10998272849345206984	-
+_private.TDA.Stability.FlowBandOpposite.0.TDA.Sheaf.BandConvolution.oppositeFlow._proof_9	theorem, generated auxiliary, private	-	18333970655294232517	-

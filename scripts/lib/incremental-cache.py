@@ -72,6 +72,10 @@ AUDIT_TOOL_SOURCES = (
     "scripts/check_axiom_coverage.lean",
     "scripts/lib/comparator-coverage-body.lean",
     "scripts/lib/comparator-coverage.py",
+    "scripts/lib/comparator-closure-record-body.lean",
+    "scripts/lib/comparator-closure-pretty-body.lean",
+    "scripts/lib/comparator-closure-record.py",
+    "scripts/check-comparator-closure.sh",
     "scripts/check.sh",
 )
 
@@ -442,7 +446,8 @@ def cmd_comparator_key(args: list[str]) -> int:
     try:
         digest = hashlib.sha256()
         digest.update(DOMAIN_COMPARATOR)
-        for name in ("comparator.json", "lakefile.toml", "scripts/check-comparator.sh"):
+        for name in ("comparator.json", "comparator-statements.json", "lakefile.toml",
+                     "scripts/check-comparator.sh"):
             framed(digest, name, read_nonempty(ROOT / name, name))
         framed(digest, "solution-module-key", solution_key.encode("ascii"))
         challenge_root = ROOT / "ComparatorChallenge"
@@ -450,6 +455,15 @@ def cmd_comparator_key(args: list[str]) -> int:
             [ROOT / "ComparatorChallenge.lean"] + list(challenge_root.rglob("*.lean"))
         )
         for path in challenge_files:
+            rel = path.relative_to(ROOT).as_posix()
+            framed(digest, rel, read_nonempty(path, rel))
+        statement_root = ROOT / "ComparatorStatements"
+        statement_files = sorted(
+            [path for path in statement_root.rglob("*.lean") if path.is_file()]
+        )
+        if not statement_files:
+            raise KeyError_("ComparatorStatements has no Lean source files")
+        for path in statement_files:
             rel = path.relative_to(ROOT).as_posix()
             framed(digest, rel, read_nonempty(path, rel))
         sys.stdout.write(digest.hexdigest() + "\n")
@@ -466,6 +480,7 @@ def snapshot_names(snapshot_path: str) -> list[str]:
         snap = json.loads(Path(snapshot_path).read_text(encoding="utf-8"))
         names = set(snap["headlines"]) | set(snap["targets"])
         names |= {name for name, _ in snap["exemptions"]}
+        names |= {production for _alias, production in snap.get("statement_targets", [])}
     except (OSError, UnicodeError, ValueError, KeyError, TypeError) as error:
         raise KeyError_(f"cannot read the coverage snapshot {snapshot_path}: {error}") from None
     if not all(isinstance(n, str) for n in names):
@@ -565,6 +580,16 @@ def cmd_coverage_key(args: list[str]) -> int:
             if module not in keys:
                 raise KeyError_(f"no audit key for module {module}")
             framed(digest, module, keys[module].encode("ascii"))
+        framed(digest, "comparator-statements.json",
+               read_nonempty(ROOT / "comparator-statements.json", "comparator-statements.json"))
+        statement_root = ROOT / "ComparatorStatements/Challenge"
+        statement_files = sorted(path for path in statement_root.rglob("*.lean") if path.is_file())
+        for path in statement_files:
+            rel = path.relative_to(ROOT).as_posix()
+            framed(digest, rel, read_nonempty(path, rel))
+        challenge_root_module = ROOT / "ComparatorStatements/Challenge.lean"
+        framed(digest, "ComparatorStatements/Challenge.lean",
+               read_nonempty(challenge_root_module, "ComparatorStatements/Challenge.lean"))
         sys.stdout.write(digest.hexdigest() + "\n")
         return 0
     except (KeyError_, OSError, UnicodeError, ValueError) as error:

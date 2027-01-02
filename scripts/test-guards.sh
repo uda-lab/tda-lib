@@ -339,17 +339,17 @@ comparator_sorry_guard_case target_explicit_universe_binders 0 <<'EOF'
 theorem TDA.Fixture.target.{u_1, u_2, u_3} : True := by sorry
 EOF
 comparator_sorry_guard_case target_private_preceding_explicit_universes 1 \
-  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+  TDA.Fixture.target 'ComparatorChallenge contract target TDA.Fixture.target is not declared as a public theorem in ComparatorChallenge.Reference' <<'EOF'
 private
 theorem TDA.Fixture.target.{u_1, u_2, u_3} : True := by sorry
 EOF
 comparator_sorry_guard_case target_private_preceding_no_universes 1 \
-  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+  TDA.Fixture.target 'ComparatorChallenge contract target TDA.Fixture.target is not declared as a public theorem in ComparatorChallenge.Reference' <<'EOF'
 private
 theorem TDA.Fixture.target : True := by sorry
 EOF
 comparator_sorry_guard_case target_private_multiline_modifiers 1 \
-  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+  TDA.Fixture.target 'ComparatorChallenge contract target TDA.Fixture.target is not declared as a public theorem in ComparatorChallenge.Reference' <<'EOF'
 private
 /-- A doc comment does not detach the visibility modifier. -/
 noncomputable
@@ -361,12 +361,12 @@ private unexpected
 theorem TDA.Fixture.target : True := by sorry
 EOF
 comparator_sorry_guard_case target_private_nonrec_prefix 1 \
-  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+  TDA.Fixture.target 'ComparatorChallenge contract target TDA.Fixture.target is not declared as a public theorem in ComparatorChallenge.Reference' <<'EOF'
 private nonrec
 theorem TDA.Fixture.target : True := by sorry
 EOF
 comparator_sorry_guard_case target_private_nonrec_same_line 1 \
-  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+  TDA.Fixture.target 'ComparatorChallenge contract target TDA.Fixture.target is not declared as a public theorem in ComparatorChallenge.Reference' <<'EOF'
 private nonrec theorem TDA.Fixture.target : True := by sorry
 EOF
 comparator_sorry_guard_case target_nested_attribute_modifier_unexpected 1 \
@@ -376,7 +376,7 @@ comparator_sorry_guard_case target_nested_attribute_modifier_unexpected 1 \
 theorem TDA.Fixture.target : True := by sorry
 EOF
 comparator_sorry_guard_case target_nested_attribute_private_nonrec 1 \
-  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+  TDA.Fixture.target 'ComparatorChallenge contract target TDA.Fixture.target is not declared as a public theorem in ComparatorChallenge.Reference' <<'EOF'
 @[aesop safe (rule_sets := [rules])] private nonrec
 theorem TDA.Fixture.target : True := by sorry
 EOF
@@ -419,7 +419,7 @@ def helper := false
 theorem TDA.Fixture.target : True := by sorry
 EOF
 comparator_sorry_guard_case target_private_after_multiline_attribute 1 TDA.Fixture.target \
-  'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+  'ComparatorChallenge contract target TDA.Fixture.target is not declared as a public theorem in ComparatorChallenge.Reference' <<'EOF'
 @[
   simp
 ] private
@@ -433,7 +433,7 @@ comparator_sorry_guard_case private_inside_multiline_attribute 1 TDA.Fixture.tar
 theorem TDA.Fixture.target : True := by sorry
 EOF
 comparator_sorry_guard_case target_protected_preceding 1 \
-  TDA.Fixture.target 'Comparator contract target TDA.Fixture.target is not declared as a public theorem' <<'EOF'
+  TDA.Fixture.target 'ComparatorChallenge contract target TDA.Fixture.target is not declared as a public theorem in ComparatorChallenge.Reference' <<'EOF'
 protected
 theorem TDA.Fixture.target : True := by sorry
 EOF
@@ -976,6 +976,77 @@ comparator_sorry_guard_two_file_case nonprivate_name_in_two_files 1 TDA.Fixture.
 theorem TDA.Fixture.target : True := by sorry
 theorem helper : True := trivial
 EOF
+statement_sorry_guard_case() {  # statement_sorry_guard_case <name> <want> [solution source]
+  local name="$1" want="$2" solution_source="${3:-}" d="$tmp/statement-sorry-$1" got mode out
+  cscases=$((cscases + 1))
+  mkdir -p "$d/scripts/lib" "$d/ComparatorStatements/Challenge" \
+    "$d/ComparatorStatements/Solution"
+  cp scripts/check-no-sorry.sh scripts/lean-code-scan.awk "$d/scripts/"
+  cp scripts/lib/check-comparator-sorry.py "$d/scripts/lib/"
+  printf '%s\n' '{"challenge_module":"ComparatorStatements.Challenge",' \
+    '"solution_module":"ComparatorStatements.Solution",' \
+    '"theorem_names":["ComparatorStatement.TDA.Fixture.target"],' \
+    '"definition_names":[],"permitted_axioms":["propext","Classical.choice","Quot.sound"]}' \
+    > "$d/comparator-statements.json"
+  printf 'import ComparatorStatements.Challenge.Target\n' \
+    > "$d/ComparatorStatements/Challenge.lean"
+  printf 'import ComparatorStatements.Solution.Target\n' \
+    > "$d/ComparatorStatements/Solution.lean"
+  cat > "$d/ComparatorStatements/Challenge/Target.lean"
+  printf '%s\n' 'import Lean' 'namespace ComparatorStatement.TDA.Fixture' \
+    'theorem target : True := by trivial' 'end ComparatorStatement.TDA.Fixture' \
+    > "$d/ComparatorStatements/Solution/Target.lean"
+  if [ -n "$solution_source" ]; then
+    printf '%s\n' "$solution_source" > "$d/ComparatorStatements/Solution/Other.lean"
+  fi
+  for mode in default --stable; do
+    got=0; out=""
+    if [ "$mode" = default ]; then
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh 2>&1)" || got=$?
+    else
+      out="$(cd "$d" && bash scripts/check-no-sorry.sh --stable 2>&1)" || got=$?
+    fi
+    csn=$((csn + 1))
+    if { [ "$want" -eq 0 ] && [ "$got" -ne 0 ]; } || \
+       { [ "$want" -eq 1 ] && [ "$got" -eq 0 ]; }; then
+      echo "FAIL [statement-sorry:$name:$mode]: want $want got $got: $out"
+      csfail=1
+    fi
+  done
+}
+statement_sorry_guard_case statement_target_whole_proof 0 <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := by sorry
+end ComparatorStatement.TDA.Fixture
+EOF
+statement_sorry_guard_case statement_target_let_statement 0 <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : (let n := 1; n = 1) := by sorry
+end ComparatorStatement.TDA.Fixture
+EOF
+statement_sorry_guard_case statement_target_without_sorry 1 <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := by trivial
+end ComparatorStatement.TDA.Fixture
+EOF
+statement_sorry_guard_case statement_non_target_declaration 1 <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := by sorry
+theorem helper : True := by trivial
+end ComparatorStatement.TDA.Fixture
+EOF
+statement_sorry_guard_case statement_non_target_definition 1 <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := by sorry
+def helper : Nat := 1
+end ComparatorStatement.TDA.Fixture
+EOF
+statement_sorry_guard_case statement_solution_sorry 1 \
+  'namespace ComparatorStatements.Solution; theorem target : True := by sorry; end ComparatorStatements.Solution' <<'EOF'
+namespace ComparatorStatement.TDA.Fixture
+theorem target : True := by sorry
+end ComparatorStatement.TDA.Fixture
+EOF
 if [ "$csfail" -eq 0 ]; then
   echo "Comparator sorry guard self-test OK ($csn mode checks across $cscases fixtures)"
 else
@@ -1227,24 +1298,29 @@ fixture() {  # fixture <dir>: a minimal repository with the current library layo
     '"theorem_names":["TDA.Fixture.target"],"definition_names":[],' \
     '"permitted_axioms":["propext","Classical.choice","Quot.sound"]}' > "$1/comparator.json"
   printf 'namespace %s\ntheorem basic_ok : True := trivial\nend %s\n' "$root_lib" "$root_lib" > "$1/$root_lib/Basic.lean"
-  # Every OTHER declared [[lean_lib]] (e.g. ComparatorChallenge) needs its own valid root
-  # aggregator too, or the real guard — which reads every library from the copied
-  # lakefile.toml, not just $root_lib — fails on a fixture that only ever modelled a single
-  # library. $root_lib itself is excluded here: callers create and overwrite its own root
-  # file for the case under test. Local, and named away from a caller's own `lib`: bash locals
-  # are dynamically scoped, so an unqualified loop variable here would clobber root_case's
-  # `lib` for the rest of its body (reproduced directly: it silently redirected the case's own
-  # heredoc into the extra library's root file instead of $root_lib.lean, leaving $root_lib.lean
-  # missing and the guard failing with "root module ... not found" for every case).
-  local extra_lib
-  while IFS= read -r extra_lib; do
-    [ -n "$extra_lib" ] && [ "$extra_lib" != "$root_lib" ] || continue
-    mkdir -p "$1/$extra_lib"
-    printf 'namespace %s\ntheorem basic_ok : True := trivial\nend %s\n' "$extra_lib" "$extra_lib" > "$1/$extra_lib/Basic.lean"
-    if [ "$extra_lib" = ComparatorChallenge ]; then
-      printf 'theorem TDA.Fixture.target : True := trivial\n' >> "$1/$extra_lib/Basic.lean"
+  # Every root of every other [[lean_lib]] needs its own imports-only aggregator. This includes
+  # ComparatorStatements, which has explicit Challenge and Solution roots rather than a
+  # ComparatorStatements.lean root. $root_lib itself is excluded because root_case creates and
+  # overwrites its root file for the current test. Keep loop variables local and distinct from
+  # root_case's dynamically scoped `lib`.
+  local extra_lib extra_root extra_root_path
+  while IFS=$'\t' read -r extra_lib extra_root; do
+    [ -n "$extra_lib" ] && [ -n "$extra_root" ] || continue
+    extra_root_path="${extra_root//./\/}"
+    [ "$extra_root_path" != "$root_lib" ] || continue
+    if [ "$extra_lib" = ComparatorStatements ]; then
+      mkdir -p "$(dirname "$1/$extra_root_path")"
+      : > "$1/$extra_root_path.lean"
+      continue
     fi
-    printf 'import %s.Basic\n' "$extra_lib" > "$1/$extra_lib.lean"
+    mkdir -p "$1/$extra_root_path"
+    printf 'namespace %s\ntheorem basic_ok : True := trivial\nend %s\n' \
+      "$extra_root" "$extra_root" > "$1/$extra_root_path/Basic.lean"
+    if [ "$extra_lib" = ComparatorChallenge ]; then
+      printf 'theorem TDA.Fixture.target : True := trivial\n' \
+        >> "$1/$extra_root_path/Basic.lean"
+    fi
+    printf 'import %s.Basic\n' "$extra_root" > "$1/$extra_root_path.lean"
   done < <(python3 -I -B -c '
 import tomllib
 with open("lakefile.toml", "rb") as f:
@@ -1252,7 +1328,11 @@ with open("lakefile.toml", "rb") as f:
 for entry in cfg.get("lean_lib", []):
     name = entry.get("name")
     if isinstance(name, str) and name:
-        print(name)
+        roots = entry.get("roots", [name])
+        if isinstance(roots, list):
+            for root in roots:
+                if isinstance(root, str) and root:
+                    print(f"{name}\t{root}")
 ')
 }
 root_case() {  # root_case <name> <want: 0 pass | 1 fail> [<lib>] <<'EOF' root module EOF
@@ -1409,7 +1489,7 @@ printf 'import %s.Basic\n' "$root_lib" > "$d/$root_lib.lean"
 if ! (cd "$d" && fenv bash scripts/rename-project.sh RenamedLib >/dev/null 2>&1); then
   echo "FAIL [root:renamed]: rename-project.sh failed in the fixture"; rfail=1
 # Capture the guard's stdout into a variable before grepping it, rather than piping directly
-# into `grep -q`: with two lean_lib entries the guard now prints two "OK:" lines, and `grep -q`
+# into `grep -q`: with three lean_lib entries the guard now prints three "OK:" lines, and `grep -q`
 # exits as soon as it matches the first one, closing its end of a live pipe while the guard
 # (an external `python3`/`awk` process per library) may still be writing its second line —
 # under `set -o pipefail` that SIGPIPE makes the whole pipeline register as failed even though
@@ -1428,17 +1508,36 @@ fi
 # scan the actual root, not the default <lib>.lean. The default root stays clean in each fixture.
 for key in 'roots' '"roots"' "'roots'" '"roots"'; do
   d="$tmp/root-roots-$rn"; rn=$((rn + 1)); fixture "$d"; printf 'import %s.Basic\n' "$root_lib" > "$d/$root_lib.lean"
-  printf '%s = ["Other.Top"]\n' "$key" >> "$d/lakefile.toml"
+  python3 -I -B - "$d/lakefile.toml" "$key" <<'PY_FIXTURE'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+key = sys.argv[2]
+text = p.read_text()
+needle = 'name = "ComparatorStatements"\n'
+position = text.find(needle)
+if position < 0:
+    raise SystemExit("could not find ComparatorStatements library table")
+root_start = text.find("roots =", position + len(needle))
+root_end = text.find("\n", root_start)
+if root_start < 0 or root_end < 0:
+    raise SystemExit("could not find ComparatorStatements roots field")
+p.write_text(text[:root_start] + f'{key} = ["Other.Top"]' + text[root_end:])
+PY_FIXTURE
   mkdir -p "$d/Other"; printf 'import A\ntheorem hidden : True := trivial\n' > "$d/Other/Top.lean"
   out="$(fenv bash "$d/scripts/check-root-aggregator.sh" 2>&1 || true)"
   if [[ "$out" != *'Other/Top.lean is the root aggregator'* ]]; then
     echo "FAIL [root:roots $key]: declared root Other/Top.lean not scanned"; rfail=1; fi
 done
 d="$tmp/root-srcdir"; rn=$((rn + 1)); fixture "$d"; printf 'import %s.Basic\n' "$root_lib" > "$d/$root_lib.lean"
-python3 -I -B - "$d/lakefile.toml" <<'PY_FIXTURE'
+python3 -I -B - "$d/lakefile.toml" "$root_lib" <<'PY_FIXTURE'
 import pathlib, sys
 p = pathlib.Path(sys.argv[1])
-p.write_text('srcDir = "src"\n' + p.read_text())
+root_lib = sys.argv[2]
+text = p.read_text()
+needle = f'name = "{root_lib}"\n'
+if needle not in text:
+    raise SystemExit(f"could not find first library name {root_lib}")
+p.write_text(text.replace(needle, needle + 'srcDir = "src"\n', 1))
 PY_FIXTURE
 mkdir -p "$d/src"; printf 'import A\ndef x := 0\n' > "$d/src/$root_lib.lean"
 out="$(fenv bash "$d/scripts/check-root-aggregator.sh" 2>&1 || true)"
@@ -2240,12 +2339,15 @@ include_str_case() {
   local name="$1" want="$2" source_path="${3:-TDA/Fixture.lean}" \
     fixture="$tmp/include-str-$1" got output expected
   mkdir -p "$fixture/TDA" "$fixture/Bench" "$fixture/ComparatorChallenge" \
+    "$fixture/ComparatorStatements/Challenge" "$fixture/ComparatorStatements/Solution" \
     "$fixture/frontier/TDAFrontier" \
     "$fixture/scripts/lib"
   mkdir -p "$fixture/$(dirname "$source_path")"
   : > "$fixture/TDA.lean"
   : > "$fixture/Bench/ErosionFixture.lean"
   : > "$fixture/ComparatorChallenge.lean"
+  : > "$fixture/ComparatorStatements/Challenge.lean"
+  : > "$fixture/ComparatorStatements/Solution.lean"
   : > "$fixture/frontier/TDAFrontier.lean"
   cp scripts/check-no-include-str.sh scripts/lean-code-scan.awk "$fixture/scripts/"
   cp scripts/lib/build-change-classifier.py "$fixture/scripts/lib/"

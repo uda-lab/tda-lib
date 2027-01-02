@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Fail-closed Comparator wrapper for the single root contract in comparator.json. Its solution
-# module is an imports-only aggregator so the contract can list targets from several modules.
+# Fail-closed Comparator wrapper for both root contracts. Their solution modules are imports-only
+# aggregators so each contract can list targets from several modules.
 # Called standalone and by scripts/check.sh after its coverage step (inside the same build lock);
 # the gate then reads the coverage inputs, this contract included, again. That coverage step
 # (scripts/lib/comparator-coverage-body.lean) requires every contract target to be a listed
@@ -31,6 +31,7 @@ trap 'rm -f "$pinned_targets_file"; rm -rf "$audit_dir"' EXIT
 [ "$#" -eq 0 ] || die "this wrapper accepts no command-line overrides; refusing sandbox bypass and externally supplied exports."
 
 CONFIG="$ROOT/comparator.json"
+STATEMENT_CONFIG="$ROOT/comparator-statements.json"
 
 # Comparator resolves dependencies inside its bubblewrap sandbox and cannot write a missing
 # manifest back into the project. It also needs the repository's selected Lean toolchain.
@@ -38,6 +39,7 @@ CONFIG="$ROOT/comparator.json"
 [ -s "$ROOT/lake-manifest.json" ] || die "lake-manifest.json is missing or empty; run the existing pinned build first."
 [ -d "$ROOT/scripts/print_axioms" ] || die "scripts/print_axioms/ is missing or unreadable."
 [ -s "$CONFIG" ] || die "comparator.json is missing or empty."
+[ -s "$STATEMENT_CONFIG" ] || die "comparator-statements.json is missing or empty."
 command -v jq >/dev/null 2>&1 || die "jq is required to validate the Comparator config."
 command -v awk >/dev/null 2>&1 || die "awk is required to verify the production/reference import boundary."
 command -v find >/dev/null 2>&1 || die "find is required to enumerate project Lean modules."
@@ -55,6 +57,25 @@ if ! find "$ROOT/scripts/print_axioms" -maxdepth 1 -type f -name '*.lean' -print
     | xargs -0 sed -nE 's/^[[:space:]]*#print[[:space:]]+axioms[[:space:]]+([^[:space:]]+).*$/\1/p' \
     | jq -R . | jq -s 'unique' > "$pinned_targets_file"; then
   die "could not read pinned theorem names from scripts/print_axioms/*.lean."
+fi
+
+# Statement-only targets are aliases whose production suffixes are pinned public theorems.
+if ! jq -e --slurpfile pinned_targets_wrapped "$pinned_targets_file" '
+  ($pinned_targets_wrapped[0]) as $pinned_targets |
+  type == "object" and
+  (keys | sort) == ["challenge_module", "definition_names", "permitted_axioms", "solution_module", "theorem_names"] and
+  .challenge_module == "ComparatorStatements.Challenge" and
+  .solution_module == "ComparatorStatements.Solution" and
+  (.theorem_names | type) == "array" and
+  (.theorem_names | length) > 0 and
+  (.theorem_names | all(type == "string" and startswith("ComparatorStatement.TDA."))) and
+  (.theorem_names | unique | length) == (.theorem_names | length) and
+  ([.theorem_names[] | sub("^ComparatorStatement\\."; "")] | unique | length) == (.theorem_names | length) and
+  ([.theorem_names[] | sub("^ComparatorStatement\\."; "")] - $pinned_targets) == [] and
+  .definition_names == [] and
+  .permitted_axioms == ["propext", "Classical.choice", "Quot.sound"]
+' "$STATEMENT_CONFIG" >/dev/null 2>&1; then
+  die "comparator-statements.json is malformed, has a target that is not pinned, or differs from the statement-only contract shape or exact axiom allowlist."
 fi
 [ "$(cat "$pinned_targets_file")" != "[]" ] || die "scripts/print_axioms/*.lean has no pinned theorem targets."
 
@@ -100,11 +121,20 @@ esac
   || die "the production TDA library root is missing or unreadable."
 [ -f "$ROOT/ComparatorChallenge.lean" ] && [ -d "$ROOT/ComparatorChallenge" ] \
   || die "the ComparatorChallenge library root is missing or unreadable."
+[ -f "$ROOT/ComparatorStatements/Challenge.lean" ] \
+  && [ -f "$ROOT/ComparatorStatements/Solution.lean" ] \
+  && [ -d "$ROOT/ComparatorStatements/Challenge" ] \
+  && [ -d "$ROOT/ComparatorStatements/Solution" ] \
+  || die "the ComparatorStatements Challenge and Solution roots are missing or unreadable."
 [ ! -L "$ROOT/TDA.lean" ] && [ ! -L "$ROOT/TDA" ] \
   || die "the production TDA roots must not be symlinks."
 [ ! -L "$ROOT/ComparatorChallenge.lean" ] && [ ! -L "$ROOT/ComparatorChallenge" ] \
   || die "the ComparatorChallenge roots must not be symlinks."
-
+[ ! -L "$ROOT/ComparatorStatements/Challenge.lean" ] \
+  && [ ! -L "$ROOT/ComparatorStatements/Solution.lean" ] \
+  && [ ! -L "$ROOT/ComparatorStatements/Challenge" ] \
+  && [ ! -L "$ROOT/ComparatorStatements/Solution" ] \
+  || die "the ComparatorStatements roots must not be symlinks."
 # Fail closed on any configured srcDir, in any spelling, for either lean_lib. Every
 # project_module_name computed below is a direct repo-root-relative path -> dotted-name
 # conversion (slashes to dots), which is only correct when every Lean target uses Lake's
@@ -229,6 +259,48 @@ done <<< "$project_sources"
 while IFS= read -r source; do
   [ -n "$source" ] || continue
   case "$source" in
+    "$ROOT/ComparatorStatements/Challenge.lean"|"$ROOT/ComparatorStatements/Challenge/"*)
+      statement_side=Challenge ;;
+    "$ROOT/ComparatorStatements/Solution.lean"|"$ROOT/ComparatorStatements/Solution/"*)
+      statement_side=Solution ;;
+    "$ROOT/ComparatorChallenge.lean"|"$ROOT/ComparatorChallenge/"*)
+      continue ;;
+    *)
+      statement_side=Production ;;
+  esac
+  if ! imported_modules="$(LC_ALL=C awk -v mode=imports -f "$ROOT/scripts/lean-code-scan.awk" "$source")"; then
+    die "could not enumerate imports in $source."
+  fi
+  while IFS= read -r imported_module; do
+    [ -n "$imported_module" ] || continue
+    case "$statement_side" in
+      Production)
+        case "$imported_module" in
+          ComparatorStatements|ComparatorStatements.*)
+            die "production, Frontier and auxiliary modules must not import ComparatorStatements: $source imports $imported_module" ;;
+        esac ;;
+      Challenge|Solution)
+        case "$statement_side:$imported_module" in
+          Challenge:ComparatorStatements.Solution|Challenge:ComparatorStatements.Solution.*)
+            die "ComparatorStatements subtrees must not import each other: $source imports $imported_module" ;;
+          Solution:ComparatorStatements.Challenge|Solution:ComparatorStatements.Challenge.*)
+            die "ComparatorStatements subtrees must not import each other: $source imports $imported_module" ;;
+        esac
+        for index in "${!project_module_names[@]}"; do
+          [ "${project_module_names[$index]}" = "$imported_module" ] || continue
+          candidate_source="${project_module_sources[$index]}"
+          case "$candidate_source" in
+            "$ROOT/TDA.lean"|"$ROOT/TDA/"*) continue ;;
+            "$ROOT/ComparatorStatements/$statement_side.lean"|"$ROOT/ComparatorStatements/$statement_side/"*) continue ;;
+          esac
+          die "ComparatorStatements $statement_side may import only its own subtree and production TDA modules: $source imports $imported_module from $candidate_source"
+        done ;;
+    esac
+  done <<< "$imported_modules"
+done <<< "$project_sources"
+while IFS= read -r source; do
+  [ -n "$source" ] || continue
+  case "$source" in
     "$ROOT/ComparatorChallenge.lean"|"$ROOT/ComparatorChallenge/"*) ;;
     *) continue ;;
   esac
@@ -247,6 +319,11 @@ while IFS= read -r source; do
     done
   done <<< "$imported_modules"
 done <<< "$project_sources"
+
+# Check source-form holes after the import-boundary scan so decorated imports are rejected by
+# the boundary that governs them, before the narrower challenge-source grammar is applied.
+python3 -I -B "$ROOT/scripts/lib/check-comparator-sorry.py" "$ROOT" \
+  || die "Comparator challenge source-form sorry guard failed."
 
 # Audit every declaration in ComparatorChallenge itself. The shared Lean pass checks direct
 # sorryAx uses and permits one only when comparator.json names that exact theorem and its whole
@@ -286,6 +363,44 @@ if ! TDA_SORRY_AUDIT_LIBRARY=ComparatorChallenge \
   die "ComparatorChallenge all-declarations sorryAx audit failed."
 fi
 
+# The statement-only challenge has the same whole-proof sorry exception, but no declaration
+# outside its target theorem names. Its solution subtree is checked by the textual guard above.
+"$ROOT/scripts/lean.sh" lake build ComparatorStatements.Challenge ComparatorStatements.Solution \
+  || die "could not build ComparatorStatements for the all-declarations audit."
+statement_targets_file="$audit_dir/comparator-statement-targets.txt"
+statement_modules_file="$audit_dir/comparator-statement-source-modules.txt"
+statement_markers_file="$audit_dir/comparator-statement-sorry-markers.tsv"
+statement_audit_script="$audit_dir/comparator-statement-sorry-audit.lean"
+jq -r '.theorem_names[]' "$STATEMENT_CONFIG" > "$statement_targets_file" \
+  || die "could not read statement-only Comparator targets for the all-declarations audit."
+while IFS= read -r source; do
+  [ -n "$source" ] || continue
+  case "$source" in
+    "$ROOT/ComparatorStatements/Challenge.lean"|"$ROOT/ComparatorStatements/Challenge/"*) ;;
+    *) continue ;;
+  esac
+  relative_source="${source#"$ROOT"/}"
+  module_name="${relative_source%.lean}"
+  module_name="${module_name//\//.}"
+  printf '%s\n' "$module_name" >> "$statement_modules_file"
+done <<< "$project_sources"
+LC_ALL=C sort -u "$statement_modules_file" -o "$statement_modules_file" \
+  || die "could not sort statement-only source modules for the all-declarations audit."
+bash "$ROOT/scripts/lib/write-sorry-markers.sh" "$ROOT" ComparatorStatements/Challenge \
+  "$statement_markers_file" \
+  || die "could not map ALLOW_SORRY markers in ComparatorStatements/Challenge."
+{
+  printf '%s\n' 'import ComparatorStatements.Challenge' 'import Lean.Util.CollectAxioms'
+  cat "$ROOT/scripts/lib/all-declarations-sorry-audit.lean"
+} > "$statement_audit_script" || die "could not create the statement-only all-declarations audit."
+if ! TDA_SORRY_AUDIT_LIBRARY=ComparatorStatements.Challenge \
+  TDA_SORRY_AUDIT_MARKERS_FILE="$statement_markers_file" \
+  TDA_SORRY_AUDIT_COMPARATOR_TARGETS_FILE="$statement_targets_file" \
+  TDA_SORRY_AUDIT_EXPECTED_MODULES_FILE="$statement_modules_file" \
+  "$ROOT/scripts/lean.sh" lake env lean "$statement_audit_script"; then
+  die "ComparatorStatements.Challenge all-declarations sorryAx audit failed."
+fi
+
 bwrap_path="$(command -v bwrap 2>/dev/null || true)"
 [ -n "$bwrap_path" ] || die "bubblewrap (bwrap) is unavailable; refusing to run Comparator without its sandbox."
 if [[ ${COMPARATOR_BWRAP+x} ]]; then
@@ -313,9 +428,9 @@ fi
 
 # Issue #951's incremental gate: every static check and the sandbox probe above have already
 # run unconditionally. Skip only the heavyweight sandboxed `lake comparator` invocation itself
-# when the caller (scripts/check-incremental.sh) has already established, from a content-hashed
-# key covering comparator.json, the ComparatorChallenge sources, the solution module's own
-# incremental-audit key and this script, that a prior run already passed with byte-identical
+# when the caller (scripts/check-incremental.sh) has already established, from content-hashed
+# keys covering both contracts, both statement subtrees, the ComparatorChallenge sources, and
+# the solution module's own incremental-audit key, that prior runs passed with byte-identical
 # inputs. Opt-in and additive: unset (the default, and always the case for the full gate), this
 # changes nothing.
 if [ "${TDA_COMPARATOR_SKIP_SANDBOXED_RUN:-}" = 1 ]; then
@@ -333,13 +448,36 @@ fi
 # scripts/check.sh pipeline provided when this step ran as part of it. No sandbox bypass,
 # export override, or stale-export input is accepted by this wrapper, and scripts/lean.sh
 # independently rejects -M/-j/--memory/--threads and a redirected Lake project/config.
+start="$(date +%s.%N)"
 if "$ROOT/scripts/lean.sh" lake comparator --config "$CONFIG"; then
-  exit 0
+  status=0
 else
   status=$?
 fi
-
+end="$(date +%s.%N)"
+awk -v start="$start" -v end="$end" \
+  'BEGIN { printf "COMPARATOR CONTRACT TIMING — comparator.json: %.3f s\n", end - start }'
 case "$status" in
+  0) ;;
+  1) exit 1 ;; # Comparator rejection or build failure.
+  2) exit 2 ;; # Comparator could not start (config, manifest, or sandbox prerequisite).
+  *)
+    printf 'ERROR: lake comparator returned unexpected exit status %s; refusing success.\n' "$status" >&2
+    exit 2
+    ;;
+esac
+
+start="$(date +%s.%N)"
+if "$ROOT/scripts/lean.sh" lake comparator --config "$STATEMENT_CONFIG"; then
+  status=0
+else
+  status=$?
+fi
+end="$(date +%s.%N)"
+awk -v start="$start" -v end="$end" \
+  'BEGIN { printf "COMPARATOR CONTRACT TIMING — comparator-statements.json: %.3f s\n", end - start }'
+case "$status" in
+  0) exit 0 ;;
   1) exit 1 ;; # Comparator rejection or build failure.
   2) exit 2 ;; # Comparator could not start (config, manifest, or sandbox prerequisite).
   *)

@@ -1,0 +1,28 @@
+{
+  "challenge_module": "ComparatorStatements.Challenge",
+  "solution_module": "ComparatorStatements.Solution",
+  "theorem_names": [
+    "ComparatorStatement.TDA.Persistence.bottleneck_dgm_le_faceSupDifference",
+    "ComparatorStatement.TDA.Persistence.Reduction.FiniteInput.outputDiagram_eq_dgm",
+    "ComparatorStatement.TDA.Persistence.sublevelDiagramScalarLoss_hasFDerivAt",
+    "ComparatorStatement.TDA.Persistence.qTame_bottleneck_le_of_realInterleaving",
+    "ComparatorStatement.TDA.Persistence.finitelyPresented_signedHookBottleneckDistance_le",
+    "ComparatorStatement.TDA.Persistence.sliceMatchingDistance_le_coordinateInterleavingDistance",
+    "ComparatorStatement.TDA.Persistence.Rips.bottleneck_diagram_le_two_mul_hausdorffDist",
+    "ComparatorStatement.TDA.Persistence.Rips.qTame_of_totallyBounded",
+    "ComparatorStatement.TDA.Persistence.Cech.bottleneck_dgm_le_hausdorffDist",
+    "ComparatorStatement.TDA.Persistence.Rips.wasserstein_sampleLaw_le_gromovWasserstein_allDegrees",
+    "ComparatorStatement.TDA.Persistence.Rips.measure_bottleneck_qTameSampleDiagram_support_gt_le",
+    "ComparatorStatement.TDA.Reeb.RGraph.geometricInterleavingDistance_eq_interleavingDistance",
+    "ComparatorStatement.TDA.Reeb.RGraph.constructibleInterleavingDistance_eq_interleavingDistance",
+    "ComparatorStatement.TDA.Reeb.RGraph.constructibleHeightDistance_le_edist",
+    "ComparatorStatement.TDA.Mapper.geometricInterleavingDistance_mapperReeb_le",
+    "ComparatorStatement.TDA.Mapper.tendsto_geometricInterleavingDistance_mapperReeb",
+    "ComparatorStatement.TDA.Simplicial.barycentricHomologyIso_naturality",
+    "ComparatorStatement.TDA.Sheaf.BandConvolution.distance_eq_matchingDistance_of_iso",
+    "ComparatorStatement.TDA.Sheaf.BandConvolution.distance_directImage_le",
+    "ComparatorStatement.TDA.Sheaf.BandConvolution.distance_eq_bandOpFlow"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

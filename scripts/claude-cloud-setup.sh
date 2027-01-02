@@ -437,6 +437,12 @@ root = "Bench.ErosionFixture"
 # import boundary).
 [[lean_lib]]
 name = "ComparatorChallenge"
+
+# Statement-only Comparator targets share production definitions; the two roots stay separate
+# so the reference challenge never imports its solution.
+[[lean_lib]]
+name = "ComparatorStatements"
+roots = ["ComparatorStatements.Challenge", "ComparatorStatements.Solution"]
 TDA_LAKEFILE
 cat > "$PROJECT_DIR/lake-manifest.json" <<'TDA_LAKE_MANIFEST'
 {"version": "1.3.0",

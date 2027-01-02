@@ -2,7 +2,7 @@
 # Fail if a disallowed `sorry`/`admit`/`sorryAx` appears in Lean source. In the Comparator
 # challenge library only, a contract target theorem may have `sorry` as its entire proof.
 #
-# Outside `ComparatorChallenge/`, a `sorry` is permitted only when its OWN line carries a marker citing the Issue
+# Outside the Comparator challenge subtrees, a `sorry` is permitted only when its OWN line carries a marker citing the Issue
 # that explicitly authorises the work to land incomplete:
 #     theorem foo : P := by sorry  -- ALLOW_SORRY: #<n> <reason>
 #
@@ -37,7 +37,7 @@ cd "$ROOT"
 # proof experiments and is never a source.
 list="$(mktemp)"
 trap 'rm -f "$list"' EXIT
-find . \( -name '.git' -o -name '.lake' -o -path './ComparatorChallenge' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
+find . \( -name '.git' -o -name '.lake' -o -path './ComparatorChallenge' -o -path './ComparatorStatements/Challenge' -o -path './.agents/worktrees' -o -path './.agents/scratch' -o -path './.claude/worktrees' -o -path './.claude/scratch' \) -prune \
      -o -type f -name '*.lean' -print0 > "$list"
 
 if [ ! -s "$list" ]; then

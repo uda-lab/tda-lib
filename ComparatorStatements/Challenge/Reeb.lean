@@ -1,0 +1,3 @@
+import ComparatorStatements.Challenge.Reeb.GeometricInterleavingEquivalence
+import ComparatorStatements.Challenge.Reeb.ConstructibleGeometricInterleaving
+import ComparatorStatements.Challenge.Reeb.ConstructibleHeightDistance

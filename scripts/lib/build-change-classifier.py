@@ -28,12 +28,16 @@ PROJECT_SOURCE_DIRS = (
     b"TDA/",
     b"Bench/",
     b"ComparatorChallenge/",
+    b"ComparatorStatements/Challenge/",
+    b"ComparatorStatements/Solution/",
     b"frontier/TDAFrontier/",
 )
 PROJECT_SOURCE_ROOTS = (
     b"TDA.lean",
     b"Bench/ErosionFixture.lean",
     b"ComparatorChallenge.lean",
+    b"ComparatorStatements/Challenge.lean",
+    b"ComparatorStatements/Solution.lean",
     b"frontier/TDAFrontier.lean",
 )
 FRONTIER_SOURCE_DIRS = (b"frontier/TDAFrontier/",)
@@ -47,7 +51,8 @@ def is_build_relevant(path: bytes) -> bool:
     if path.startswith(b"lakefile"):
         return True
     # docs/api.md holds the headline list of the Comparator coverage step.
-    if path in (b"lean-toolchain", b"lake-manifest.json", b"comparator.json", b"docs/api.md"):
+    if path in (b"lean-toolchain", b"lake-manifest.json", b"comparator.json",
+                b"comparator-statements.json", b"docs/api.md"):
         return True
     if path in (b"frontier/lean-toolchain", b"frontier/lakefile.toml",
                 b"frontier/lake-manifest.json"):

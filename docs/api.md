@@ -84,6 +84,14 @@ Mapper's `coverResolution` and Persistence's `finiteUpsetPairCost` use this maxi
 - `TDA.Stability.Flow.interleavingDist_triangle`
 <!-- headline-results:end -->
 
+Seventeen headline results named in `comparator.json` use independent references, which Comparator
+checks against the production theorems under the permitted axiom set. The twenty results named
+in `comparator-statements.json` use statement-only targets: coverage matches each challenge
+statement to its production theorem after position-wise universe matching, Comparator checks the
+solution theorem and permitted axioms, and `closure-record.tsv` hashes each reachable project
+declaration's type and each non-theorem value; theorem proof values are omitted. The remaining
+headlines have gate-checked exemptions.
+
 ## Areas and intended use
 
 | Import and namespace | Main definitions and theorem families | Requirements and scope |
