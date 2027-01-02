@@ -307,7 +307,7 @@ echo 'PASS [malformed input]: malformed marker map fails closed'
 
 # A marker-only edit must invalidate the audit record even when the compiled artifact digest
 # remains exactly the same.
-python3 - "$ROOT/scripts/lib/incremental-cache.py" <<'PY'
+python3 -B - "$ROOT/scripts/lib/incremental-cache.py" <<'PY'
 import hashlib
 import importlib.util
 import sys
