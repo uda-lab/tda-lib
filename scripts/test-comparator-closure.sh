@@ -2,6 +2,14 @@
 # Seeded test of the statement-closure record walk and its fail-closed comparison.
 set -euo pipefail
 unset TDA_COVERAGE_LIBRARY TDA_PIN_ADVISORY_BASE
+# Git acts on the repository each command names; no inherited variable may route it elsewhere.
+for name in $(compgen -e); do
+  case "$name" in
+    GIT_DIR|GIT_WORK_TREE|GIT_INDEX_FILE|GIT_OBJECT_DIRECTORY|GIT_ALTERNATE_OBJECT_DIRECTORIES|\
+    GIT_COMMON_DIR|GIT_NAMESPACE|GIT_PREFIX|GIT_CONFIG|GIT_CONFIG_PARAMETERS|GIT_CONFIG_COUNT|\
+    GIT_CONFIG_KEY_*|GIT_CONFIG_VALUE_*) unset "$name" ;;
+  esac
+done
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 if [ "$#" -ne 0 ]; then
@@ -364,52 +372,145 @@ else:
 print("PASS [base diff uses isolated local package checkouts and fails closed offline]")
 PY
 
-# TDA_COMPARATOR_CLOSURE_OUTPUT_FILE never replaces a tracked closure record of either package,
-# and a Frontier diff stops before any build when its base has no Frontier record. The copied
-# wrapper runs a stand-in scripts/lean.sh that logs each call and fails.
+# TDA_COMPARATOR_CLOSURE_OUTPUT_FILE, through a copy of the wrapper in its own directory. Its
+# stand-in scripts/lean.sh logs each call, lets the build succeed (or fail with
+# GUARD_BUILD_STATUS) and prints `raw closure output` for the closure walk, so the copy runs; the
+# `check` step after the copy then fails on that output.
 guard="$tmp/output-guard"
-mkdir -p "$guard/scripts/comparator" "$guard/frontier/scripts/comparator"
+mkdir -p "$guard/scripts/lib" "$guard/scripts/comparator" "$guard/frontier/scripts/comparator"
 cp scripts/check-comparator-closure.sh "$guard/scripts/"
-printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >>"%s/lean.log"\nexit 1\n' "$guard" >"$guard/scripts/lean.sh"
+cp scripts/lib/comparator-closure-record.py scripts/lib/comparator-closure-record-body.lean \
+  scripts/lib/comparator-closure-pretty-body.lean scripts/lib/comparator-coverage-body.lean \
+  "$guard/scripts/lib/"
+cp "$tmp/comparator-statements.json" "$guard/"
+cat > "$guard/frontier/comparator-statements.json" <<'JSON'
+{
+  "challenge_module": "FrontierComparatorStatements.Challenge",
+  "solution_module": "FrontierComparatorStatements.Solution",
+  "theorem_names": ["ComparatorStatement.TDA.FrontierFixture.frontierTarget"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}
+JSON
+cat > "$guard/scripts/lean.sh" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$(dirname "$0")/../lean.log"
+case "$1 ${2:-}" in
+  'lake build') exit "${GUARD_BUILD_STATUS:-0}" ;;
+  'lake env') echo 'raw closure output'; exit 0 ;;
+esac
+exit 97
+SH
 chmod +x "$guard/scripts/lean.sh"
 echo root >"$guard/scripts/comparator/closure-record.tsv"
 echo frontier >"$guard/frontier/scripts/comparator/closure-record.tsv"
-ln -s closure-record.tsv "$guard/frontier/scripts/comparator/alias.tsv"
-for case in ":$guard/frontier/scripts/comparator/closure-record.tsv" \
-    ":scripts/comparator/closure-record.tsv" "--frontier:../scripts/comparator/closure-record.tsv" \
-    "--frontier:scripts/comparator/alias.tsv"; do
-  option=("${case%%:*}"); [ -n "${option[0]}" ] || option=()
+records_intact() {
+  [ "$(cat "$guard/scripts/comparator/closure-record.tsv")" = root ] \
+    && [ "$(cat "$guard/frontier/scripts/comparator/closure-record.tsv")" = frontier ]
+}
+run_guarded() {  # run_guarded <wrapper directory> <output file> <wrapper arguments...>
+  rm -f "$1/lean.log"
   status=0
-  TDA_COMPARATOR_CLOSURE_OUTPUT_FILE="${case#*:}" bash "$guard/scripts/check-comparator-closure.sh" \
-    "${option[@]}" check >"$guard/out.log" 2>&1 || status=$?
-  if [ "$status" -ne 1 ] || ! grep -Fq 'names the tracked closure record' "$guard/out.log" \
-      || [ -e "$guard/lean.log" ] || [ "$(cat "$guard/scripts/comparator/closure-record.tsv")" != root ] \
-      || [ "$(cat "$guard/frontier/scripts/comparator/closure-record.tsv")" != frontier ]; then
+  TDA_COMPARATOR_CLOSURE_OUTPUT_FILE="$2" bash "$1/scripts/check-comparator-closure.sh" "${@:3}" \
+    >"$1/out.log" 2>&1 || status=$?
+}
+expect_refused() {  # expect_refused <output file> <message> <wrapper arguments...>
+  run_guarded "$guard" "$1" "${@:3}"
+  if [ "$status" -ne 1 ] || ! grep -Fq "$2" "$guard/out.log" || [ -e "$guard/lean.log" ] \
+      || ! records_intact; then
     cat "$guard/out.log" >&2
-    echo "FAIL [closure output guard]: $case was not refused before any build" >&2
+    echo "FAIL [closure output refused]: $(printf %q "$1") was not refused before any build" >&2
     exit 1
   fi
-done
-status=0
-TDA_COMPARATOR_CLOSURE_OUTPUT_FILE="$guard/raw.out" bash "$guard/scripts/check-comparator-closure.sh" \
-  check >"$guard/out.log" 2>&1 || status=$?
-if [ "$status" -ne 1 ] || ! grep -Fq 'could not build' "$guard/out.log" \
-    || [ "$(cat "$guard/lean.log")" != 'lake build TDA ComparatorStatements.Challenge' ]; then
-  cat "$guard/out.log" >&2
-  echo 'FAIL [closure output guard]: an ordinary output file did not reach the build' >&2
+}
+expect_copied() {  # expect_copied <absolute destination> <output file> <wrapper arguments...>
+  run_guarded "$guard" "$2" "${@:3}"
+  if ! grep -Fq 'Lean closure output has no consistent summary' "$guard/out.log" || [ -L "$1" ] \
+      || [ "$(cat -- "$1")" != 'raw closure output' ] || ! records_intact \
+      || [ -n "$(find "$guard" -name '.closure-output.*')" ]; then
+    cat "$guard/out.log" >&2
+    echo "FAIL [closure output copied]: $(printf %q "$2") did not receive the raw output" >&2
+    exit 1
+  fi
+}
+
+expect_refused scripts/comparator/closure-record.tsv \
+  'names the tracked closure record scripts/comparator/closure-record.tsv' check
+expect_refused "$guard/frontier/scripts/comparator/closure-record.tsv" \
+  'names the tracked closure record frontier/scripts/comparator/closure-record.tsv' check
+expect_refused ../scripts/comparator/closure-record.tsv \
+  'names the tracked closure record scripts/comparator/closure-record.tsv' --frontier check
+ln -s frontier/scripts/comparator "$guard/records-link"
+expect_refused "$guard/records-link/closure-record.tsv" \
+  'names the tracked closure record frontier/scripts/comparator/closure-record.tsv' check
+mkdir "$guard/output-directory"
+expect_refused "$guard/output-directory" 'names a directory' check
+expect_refused "$guard/output-directory/" 'names a directory (it ends in /)' check
+expect_refused "$guard/new-name/" 'names a directory (it ends in /)' check
+expect_refused "$guard/missing/raw.out" 'its directory does not exist' check
+echo 'PASS [closure output refuses a tracked record, a directory, a trailing slash and a missing directory before any build]'
+
+expect_copied "$guard/raw.out" "$guard/raw.out" check
+expect_copied "$guard/frontier/raw.out" raw.out --frontier check
+echo 'PASS [closure output copies the raw output to an ordinary file named relative to the package directory]'
+
+ln "$guard/scripts/comparator/closure-record.tsv" "$guard/hard.tsv"
+expect_copied "$guard/hard.tsv" "$guard/hard.tsv" check
+ln -s "$guard/frontier/scripts/comparator/closure-record.tsv" "$guard/soft.tsv"
+expect_copied "$guard/soft.tsv" "$guard/soft.tsv" --frontier check
+newline_name="$guard/newline.tsv"$'\n'
+ln "$guard/scripts/comparator/closure-record.tsv" "$newline_name"
+expect_copied "$newline_name" "$newline_name" check
+if [ -e "$guard/newline.tsv" ] || [ "$guard/hard.tsv" -ef "$guard/scripts/comparator/closure-record.tsv" ]; then
+  echo 'FAIL [closure output copied]: a link at the destination was written through or misnamed' >&2
   exit 1
 fi
-rm "$guard/lean.log"
-status=0
-bash "$guard/scripts/check-comparator-closure.sh" --frontier diff no-such-base-revision \
-  >"$guard/out.log" 2>&1 || status=$?
-if [ "$status" -ne 1 ] || ! grep -Fq 'diff requires a recorded base' "$guard/out.log" \
-    || [ -e "$guard/lean.log" ]; then
-  cat "$guard/out.log" >&2
-  echo 'FAIL [frontier recorded base]: a Frontier diff without a recorded base reached a build' >&2
+echo 'PASS [closure output replaces a hard link or symlink to a record, also one named with a final newline, and leaves the records unchanged]'
+
+# A Frontier diff checks that its base commit has a Frontier record before any build. The wrapper
+# copy gets its own throwaway repository; fixture git ignores global and system configuration
+# and never looks for a repository above the suite's temporary directory.
+based="$tmp/recorded-base"
+mkdir -p "$based/frontier"
+cp -R "$guard/scripts" "$based/"
+rm "$based/scripts/comparator/closure-record.tsv"
+fixture_git() {
+  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CEILING_DIRECTORIES="$tmp" \
+    git -C "$based" "$@"
+}
+fixture_commit() {
+  if [ "$(fixture_git rev-parse --show-toplevel)" != "$(cd "$based" && pwd -P)" ]; then
+    echo 'FAIL [frontier recorded base]: the fixture directory is not the root of its repository' >&2
+    exit 1
+  fi
+  case "$(fixture_git rev-parse --absolute-git-dir)" in
+    "$(cd "$tmp" && pwd -P)"/*) ;;
+    *) echo 'FAIL [frontier recorded base]: the fixture repository lies outside the suite' >&2; exit 1 ;;
+  esac
+  fixture_git -c user.name=fixture -c user.email=fixture@example.invalid add -A
+  fixture_git -c user.name=fixture -c user.email=fixture@example.invalid commit -qm fixture
+}
+printf '/.agents/\n/lean.log\n/out.log\n' >"$based/.gitignore"
+fixture_git init -q
+fixture_commit
+run_guarded "$based" "" --frontier diff HEAD
+if [ "$status" -ne 1 ] || ! grep -Fq 'diff requires a recorded base' "$based/out.log" \
+    || [ -e "$based/lean.log" ]; then
+  cat "$based/out.log" >&2
+  echo 'FAIL [frontier recorded base]: a base commit without a Frontier record reached a build' >&2
   exit 1
 fi
-echo 'PASS [closure output never replaces a tracked record; Frontier diff checks its base first]'
+mkdir -p "$based/frontier/scripts/comparator"
+echo frontier >"$based/frontier/scripts/comparator/closure-record.tsv"
+fixture_commit
+GUARD_BUILD_STATUS=1 run_guarded "$based" "" --frontier diff HEAD
+if [ "$status" -ne 1 ] || ! grep -Fq 'could not build' "$based/out.log" \
+    || [ "$(cat "$based/lean.log")" != 'lake build TDAFrontier FrontierComparatorStatements.Challenge' ]; then
+  cat "$based/out.log" >&2
+  echo 'FAIL [frontier recorded base]: a base commit with a Frontier record did not reach the build' >&2
+  exit 1
+fi
+echo 'PASS [Frontier diff refuses a base commit without a Frontier record before any build and builds for a recorded one]'
 
 # The Frontier package: its record contains the TDA and TDAFrontier declarations its targets
 # reach, and a changed TDAFrontier definition fails the check.

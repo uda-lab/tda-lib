@@ -20,6 +20,7 @@ ROOT_MODULE_BRANCH = "  | some moduleName => (`TDA).isPrefixOf moduleName"
 ROOT_TEXT_BRANCH = '    text == "TDA" || text.startsWith "TDA." || text.startsWith "_private.TDA."'
 PRETTY_BODY = ROOT / "scripts/lib/comparator-closure-pretty-body.lean"
 ALIAS_PREFIX = "ComparatorStatement."
+PACKAGE_NAME = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)|«([A-Za-z0-9_-]+)»")
 
 
 class Package:
@@ -263,12 +264,14 @@ def pretty_dump(repo: Path, package: Package, names: list[str], *,
 
 
 def package_directory(name: str) -> str:
-    """The directory below `.lake/packages` that Lake uses for a manifest package: the package
-    name without the `«»` escapes of a Lean name, so `«cslib-frontier»` is in `cslib-frontier`."""
-    directory = name.replace("«", "").replace("»", "")
-    if directory in ("", ".", "..") or "/" in directory or "\0" in directory:
-        raise ClosureError(f"base Lake manifest has a malformed package name: {name!r}")
-    return directory
+    """The directory below `.lake/packages` that Lake uses for a manifest package, for the two
+    name forms supported here: an identifier of ASCII letters, digits and `_` that does not start
+    with a digit, kept as it is, and one run of ASCII letters, digits, `_` and `-` in `«»`, kept
+    without the brackets (`«cslib-frontier»` is in `cslib-frontier`). Any other name is refused."""
+    match = PACKAGE_NAME.fullmatch(name)
+    if not match:
+        raise ClosureError(f"base Lake manifest has an unsupported package name: {name!r}")
+    return match.group(1) or match.group(2)
 
 
 def prepare_base_worktree(repo: Path, base_tree: Path, package: Package) -> None:
