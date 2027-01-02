@@ -141,10 +141,9 @@ The coverage pass also checks Comparator coverage in the same environment: each 
 result listed between the lines `<!-- headline-results:begin -->` and
 `<!-- headline-results:end -->` of `docs/api.md` (of `frontier/README.md` for `--frontier`) must
 be a target of a Comparator contract that the same gate runs, or have an entry in the
-package's `scripts/comparator/exemptions.json`. The header of
-`scripts/lib/comparator-coverage.py` states the inputs, the exemption reasons and the
-messages. The incremental gate reuses a recorded pass while the rendered inputs and the modules
-declaring their names are unchanged. `scripts/test-comparator-coverage.py` (run by
+package's `scripts/comparator/exemptions.json`. `scripts/lib/comparator-coverage.py` and
+`scripts/lib/comparator-coverage-body.lean` define the inputs, the exemption reasons and the
+messages. `scripts/test-comparator-coverage.py` (run by
 `scripts/test-guards.sh`) tests the reader, the record key and the CI routing;
 `scripts/test-comparator-coverage.sh` (on request; it needs the toolchain, not a library build)
 runs the step on a fixture package and requires its exact output lines.

@@ -67,7 +67,7 @@ None of the following substitutes for another (precedent: `lean-formalization-sc
   pinned subset of the union of `scripts/print_axioms/*.lean`, not equal to the whole
   inventory), `definition_names: []`, `permitted_axioms`
   `["propext", "Classical.choice", "Quot.sound"]`. `scripts/check-comparator.sh` refused a
-  config that drifted from this; the amendment below describes the contract now in force.
+  config that drifted from this; the amendments below extend it.
 - **Gate.** Measured wall time of the real contract on this container: a cold run 54.7s, an
   immediately repeated (warm) run 46.0s — both under the 60-second threshold set on the Issue,
   so `scripts/check-comparator.sh` is wired into `scripts/check.sh` (as its last step at the time of the pilot) and
@@ -155,10 +155,10 @@ closure for private declarations and universe names before relying on Comparator
 
 ## Amendment (2026-12-31, Issue #1931): statement-only targets with a closure record
 
-- **Two forms.** A headline result is a Comparator target in one of two forms: the independent
-  reference of the amendment above, usual for a result whose statement closure has at most 100
-  project declarations, or the statement-only form, usual for a larger one. The number is a
-  guideline; no check enforces it.
+- **Two forms.** A Comparator target takes one of two forms: the independent reference of the
+  amendment above, usual for a result whose statement closure has at most 100 project
+  declarations, or the statement-only form, usual for a larger one. The number is a guideline;
+  no check enforces it.
 - **Statement-only form.** The challenge states each target theorem with the production
   statement and `sorry` as its proof, and declares nothing else; the solution proves the same
   statement by applying the production theorem. No definition is restated and no production
@@ -169,10 +169,12 @@ closure for private declarations and universe names before relying on Comparator
   definitions, so Comparator does not detect a changed definition.
 - **Closure record.** A tracked record freezes, by structural hash, the type of every project
   declaration in the statement closure of a statement-only target, and the value of every one
-  that is not a theorem. The gate fails when a recorded declaration changes.
-- **Review.** A changed definition changes the meaning of every target that reaches it and
-  receives the independent source ↔ Lean review that a statement change receives. The first
-  record is reviewed once in full.
+  that is not a theorem. The gate recomputes the record and fails on a mismatch.
+- **Review.** A changed definition receives the independent source ↔ Lean review that a
+  statement change receives. When an update of the toolchain or of mathlib changes hashes,
+  only the declarations whose printed type or value differs need that review. The first record
+  is reviewed once in full: every definition, structure and instance it lists is read against
+  the digests of the targets that reach it.
 - **Limits.** The record detects a change, not an error present when the record was made.
-  Declarations of mathlib and of the toolchain are outside the record; the pinned manifest
-  fixes them.
+  Declarations of mathlib and of the toolchain are outside the record; their versions are
+  pinned.
