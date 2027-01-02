@@ -91,6 +91,9 @@ statement to its production theorem after position-wise universe matching, Compa
 solution theorem and permitted axioms, and `closure-record.tsv` hashes each reachable project
 declaration's type and each non-theorem value; theorem proof values are omitted. The remaining
 headlines have gate-checked exemptions.
+The Frontier package's nineteen headline results are statement-only targets in
+`frontier/comparator-statements.json`, with their reachable declarations recorded in
+`frontier/scripts/comparator/closure-record.tsv`; `scripts/check.sh --frontier` checks that package.
 
 ## Areas and intended use
 
