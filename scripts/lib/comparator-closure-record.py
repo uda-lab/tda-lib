@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 
@@ -284,30 +285,144 @@ def package_directory(name: str) -> str:
     return match.group(1) or match.group(2)
 
 
-def lean_files(directory: Path) -> set[str]:
-    """Relative Lean paths below `directory`, excluding Lake and Git metadata directories."""
-    found: set[str] = set()
-    for current, directories, files in os.walk(directory):
-        directories[:] = [name for name in directories if name not in {".lake", ".git"}]
-        relative = Path(current).relative_to(directory)
-        found.update((relative / name).as_posix() for name in files if name.endswith(".lean"))
-    return found
+def within(path: Path, directory: Path) -> bool:
+    return path == directory or directory in path.parents
 
 
-def provides(files: set[str], module: str) -> bool:
-    """Whether a file set holds the source of `module` under some source directory."""
-    relative = "/".join(module.split(".")) + ".lean"
-    return relative in files or any(path.endswith("/" + relative) for path in files)
+def declared_module_roots(base_tree: Path, package: Package) -> list[tuple[str, Path]]:
+    """Read module roots and source directories from the base project's in-tree Lake libraries."""
+    base_root = base_tree.resolve()
+    project = (base_root / package.project).resolve()
+    if not within(project, base_root):
+        raise ClosureError("base Lake project is outside the base worktree")
+    manifest_path = project / "lake-manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ClosureError(f"cannot read base Lake manifest {manifest_path}: {error}") from None
+    entries = manifest.get("packages") if isinstance(manifest, dict) else None
+    if not isinstance(entries, list):
+        raise ClosureError(f"base Lake manifest has no package list: {manifest_path}")
+
+    configs: list[tuple[Path, str]] = [(project, "lakefile.toml")]
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
+        kind = entry.get("type")
+        name = entry.get("name")
+        if not isinstance(name, str) or not name or "\x00" in name:
+            raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
+        if kind == "git":
+            revision = entry.get("rev")
+            if not isinstance(revision, str) or not revision or "\x00" in revision:
+                raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
+            continue
+        if kind != "path":
+            raise ClosureError(f"base Lake manifest has an unsupported package entry: {entry!r}")
+        directory, config_file = entry.get("dir"), entry.get("configFile")
+        if (not isinstance(directory, str) or "\x00" in directory
+                or not isinstance(config_file, str) or not config_file or "\x00" in config_file):
+            raise ClosureError(f"base Lake manifest has a malformed path package: {entry!r}")
+        try:
+            package_dir = (project / directory).resolve()
+        except (OSError, RuntimeError) as error:
+            raise ClosureError(
+                f"base Lake path package {name} has an invalid directory: {error}"
+            ) from None
+        if not within(package_dir, base_root):
+            raise ClosureError(
+                f"base Lake path package {name} resolves outside the base worktree: {directory!r}"
+            )
+        try:
+            config_path = (package_dir / config_file).resolve()
+        except (OSError, RuntimeError) as error:
+            raise ClosureError(
+                f"base Lake path package {name} has an invalid lakefile path: {error}"
+            ) from None
+        if not within(config_path, package_dir):
+            raise ClosureError(
+                f"base Lake path package {name} has a lakefile outside its directory: "
+                f"{config_file!r}"
+            )
+        configs.append((package_dir, config_file))
+
+    roots: list[tuple[str, Path]] = []
+    for package_dir, config_file in configs:
+        try:
+            config_path = (package_dir / config_file).resolve()
+        except (OSError, RuntimeError) as error:
+            raise ClosureError(f"cannot resolve base Lake config path: {error}") from None
+        if config_path.suffix != ".toml":
+            raise ClosureError(f"base Lake config is not TOML: {config_path}")
+        try:
+            config = tomllib.loads(config_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, tomllib.TOMLDecodeError) as error:
+            raise ClosureError(f"cannot read base Lake TOML config {config_path}: {error}") from None
+        libraries = config.get("lean_lib", []) if isinstance(config, dict) else None
+        if not isinstance(libraries, list):
+            raise ClosureError(f"base Lake config has malformed lean_lib entries: {config_path}")
+        for library in libraries:
+            if not isinstance(library, dict):
+                raise ClosureError(f"base Lake config has a malformed lean_lib: {library!r}")
+            if "globs" in library:
+                raise ClosureError(
+                    f"cannot attribute base modules from a Lake library with globs: {config_path}"
+                )
+            name = library.get("name")
+            if not isinstance(name, str) or not MODULE_NAME.fullmatch(name):
+                raise ClosureError(f"base Lake config has a malformed lean_lib: {library!r}")
+            module_roots = library.get("roots", [name])
+            source_dir = library.get("srcDir", ".")
+            if (not isinstance(module_roots, list)
+                    or any(not isinstance(root, str) or not MODULE_NAME.fullmatch(root)
+                           for root in module_roots)
+                    or not isinstance(source_dir, str) or "\x00" in source_dir):
+                raise ClosureError(f"base Lake config has a malformed lean_lib: {library!r}")
+            try:
+                source_path = (package_dir / source_dir).resolve()
+            except (OSError, RuntimeError) as error:
+                raise ClosureError(
+                    f"base Lake library has an invalid source directory: {error}"
+                ) from None
+            if not within(source_path, base_root):
+                raise ClosureError(
+                    f"base Lake library source directory is outside the base worktree: "
+                    f"{source_path}"
+                )
+            roots.extend((root, source_path) for root in module_roots)
+    return roots
+
+
+def is_declared_module(module: str, roots: list[tuple[str, Path]], base_tree: Path) -> bool:
+    if not MODULE_NAME.fullmatch(module):
+        return False
+    module_path = Path(*module.split(".")).with_suffix(".lean")
+    base_root = base_tree.resolve()
+    for root, source_dir in roots:
+        if module != root and not module.startswith(root + "."):
+            continue
+        source = source_dir / module_path
+        try:
+            resolved = source.resolve()
+            if not within(resolved, base_root):
+                raise ClosureError(
+                    f"base Lake module source resolves outside the base worktree: {source}"
+                )
+            if source.is_file():
+                return True
+        except (OSError, RuntimeError) as error:
+            raise ClosureError(f"cannot inspect base Lake module source {source}: {error}") from None
+    return False
 
 
 def require_prebuilt_dependencies(base_tree: Path, package: Package) -> None:
-    """Fail unless the base build would compile only modules of the base worktree itself.
+    """Fail unless every listed job is positively declared by an in-tree Lake library.
 
-    `lake build --no-build` on the base build targets restores what the Lake artifact cache
-    holds and compiles nothing. It lists each job that would have to run while every job it
-    depends on succeeded, so a dependency that would be built always contributes a listed job.
-    Each listed job must be a module whose source lies in the base worktree outside `.lake/` and
-    in no dependency checkout; any other job stops the comparison before the base build.
+    A job is declared when its module name belongs to a `[[lean_lib]]` root (the library name
+    when `roots` is absent) and its source exists at that library's exact `srcDir` path. Only the
+    base project's TOML lakefile and in-tree TOML lakefiles of path packages declare modules.
+    Any configuration this check cannot interpret blocks the base build; dependency checkouts do
+    not take part in the attribution decision.
     """
     project = base_tree / package.project
     targets = build_targets(package)
@@ -343,34 +458,17 @@ def require_prebuilt_dependencies(base_tree: Path, package: Package) -> None:
             f"{probe.returncode}, not with {NO_BUILD_EXIT} and a list of jobs to build; the base "
             f"tree is not built: {output[-3000:]}"
         )
-    try:
-        manifest = json.loads((project / "lake-manifest.json").read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
-        raise ClosureError(f"cannot read base Lake manifest: {error}") from None
-    dependencies = []
-    for entry in manifest.get("packages", []) if isinstance(manifest, dict) else []:
-        if isinstance(entry, dict) and entry.get("type") == "git":
-            name, revision = entry.get("name"), entry.get("rev")
-            if (not isinstance(name, str) or not name or not isinstance(revision, str)
-                    or "\x00" in revision):
-                raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
-            dependencies.append((name, revision,
-                                 lean_files(project / ".lake/packages" / package_directory(name))))
-    local = lean_files(base_tree)
+    module_roots = declared_module_roots(base_tree, package)
     blocking = []
     for job in dict.fromkeys(jobs):
-        owners = [f"{name} {revision}" for name, revision, files in dependencies
-                  if MODULE_NAME.fullmatch(job) and provides(files, job)]
-        if owners:
-            blocking.append(f"{job} (package {', '.join(owners)})")
-        elif not MODULE_NAME.fullmatch(job) or not provides(local, job):
-            blocking.append(f"{job} (not a module of the base worktree)")
+        if not is_declared_module(job, module_roots, base_tree):
+            blocking.append(f"{job} (not a declared module of the base worktree)")
     if blocking:
         directory = f"{package.project}/" if package.project else "the checkout root"
         launcher = "../scripts/lean.sh" if package.project == "frontier" else "scripts/lean.sh"
         raise ClosureError(
-            "the base build would build these jobs that are not modules of the base worktree, "
-            "and no dependency is built from source: " + "; ".join(blocking[:10])
+            "the base build lists jobs that are not declared modules of the base worktree; "
+            "refusing to build it: " + "; ".join(blocking[:10])
             + (f"; and {len(blocking) - 10} more" if len(blocking) > 10 else "")
             + ". The base worktree restores dependency artifacts only from the Lake artifact "
             "cache (LAKE_CACHE_DIR). To store them there, run in a checkout of the base commit "
@@ -409,10 +507,18 @@ def prepare_base_worktree(repo: Path, base_tree: Path, package: Package) -> None
     for entry in packages:
         if package.project and isinstance(entry, dict) and entry.get("type") == "path":
             directory = entry.get("dir")
+            if not isinstance(directory, str) or "\x00" in directory:
+                raise ClosureError(
+                    f"base Lake manifest has a malformed path package: {entry!r}"
+                )
             base_root = base_tree.resolve()
-            if not isinstance(directory, str) or not (
-                    (project_tree / directory).resolve() == base_root
-                    or base_root in (project_tree / directory).resolve().parents):
+            try:
+                path_package = (project_tree / directory).resolve()
+            except (OSError, RuntimeError) as error:
+                raise ClosureError(
+                    f"base Lake manifest has an invalid path package: {error}"
+                ) from None
+            if not within(path_package, base_root):
                 raise ClosureError(
                     f"base Lake manifest has a path package outside the base worktree: {entry!r}"
                 )

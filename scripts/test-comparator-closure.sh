@@ -523,30 +523,55 @@ repo = scratch / "repo"
 package = repo / ".lake/packages/fake"
 package.mkdir(parents=True)
 git(package, "init", "-q")
-(package / "lakefile.lean").write_text('package fake where\n  srcDir := ".src"\n')
-# A dependency module below a hidden source directory of its package.
-(package / ".src/Fake").mkdir(parents=True)
-(package / ".src/Fake.lean").write_text("def fakeValue : Nat := 1\n")
-(package / ".src/Fake/Deep.lean").write_text("def deepValue : Nat := 1\n")
+(package / "lakefile.toml").write_text(
+    '[[lean_lib]]\nname = "Fake"\nsrcDir = "vendor/.lake/src"\n')
+(package / "vendor/.lake/src/Fake").mkdir(parents=True)
+(package / "vendor/.lake/src/Fake.lean").write_text("def fakeValue : Nat := 1\n")
+(package / "vendor/.lake/src/Fake/Deep.lean").write_text("def deepValue : Nat := 1\n")
 revision = commit_all(package)
 git(scratch, "clone", "-q", "--", str(package), str(repo / "frontier/.lake/packages/fake"))
 git(repo, "init", "-q")
 (repo / ".gitignore").write_text(".lake/\n/.agents/\n")
+(repo / "lakefile.toml").write_text('''[[lean_lib]]
+name = "TDA"
+
+[[lean_lib]]
+name = "ComparatorStatements"
+roots = ["ComparatorStatements.Challenge", "ComparatorStatements.Solution"]
+
+[[lean_lib]]
+name = "RootedLib"
+roots = ["AliasRoot"]
+
+[[lean_lib]]
+name = "Fake"
+''')
+(repo / "frontier/lakefile.toml").write_text('''[[lean_lib]]
+name = "TDAFrontier"
+
+[[lean_lib]]
+name = "FrontierComparatorStatements"
+roots = ["FrontierComparatorStatements.Challenge", "FrontierComparatorStatements.Solution"]
+''')
 (repo / "TDA.lean").write_text("import Fake\n")
 (repo / "TDA").mkdir()
 (repo / "TDA/Sub.lean").write_text("import Fake.Deep\n")
-(repo / "examples/Fake").mkdir(parents=True)
-(repo / "examples/Fake/Deep.lean").write_text("def unrelated : Nat := 0\n")
+(repo / ".examples/Fake").mkdir(parents=True)
+(repo / ".examples/Fake/Deep.lean").write_text("def unrelated : Nat := 0\n")
+(repo / "AliasRoot").mkdir()
+(repo / "AliasRoot/Child.lean").write_text("def rootedValue : Nat := 0\n")
 (repo / "ComparatorStatements").mkdir()
 (repo / "ComparatorStatements/Challenge.lean").write_text("import TDA\n")
 (repo / "frontier/TDAFrontier.lean").write_text("import TDA\n")
+(repo / "frontier/FrontierComparatorStatements").mkdir()
+(repo / "frontier/FrontierComparatorStatements/Challenge.lean").write_text("import TDAFrontier\n")
 (repo / "lake-manifest.json").write_text(json.dumps({"packages": [
     {"type": "git", "name": "fake", "rev": revision, "subDir": None}
 ]}))
 # Lake keeps the package named «fake» in the directory `fake`.
 (repo / "frontier/lake-manifest.json").write_text(json.dumps({"packages": [
     {"type": "git", "name": "«fake»", "rev": revision, "subDir": None},
-    {"type": "path", "name": "TDA", "dir": ".."},
+    {"type": "path", "name": "TDA", "dir": "..", "configFile": "lakefile.toml"},
 ]}))
 for record in ("scripts/comparator", "frontier/scripts/comparator"):
     (repo / record).mkdir(parents=True)
@@ -612,28 +637,52 @@ def run_diff(no_build_status, no_build_output="", package="root", lock_base=""):
 status, out, err, calls = run_diff(
     3, lake_output(("Building", "Fake"), ("Building", "Fake.Deep"), ("Building", "TDA")))
 assert status == 1, (status, out, err)
-assert f"Fake (package fake {revision})" in err, err
 assert (
-    f"Fake.Deep (package fake {revision})" in err
-    and "no dependency is built from source" in err
+    "Fake (not a declared module of the base worktree)" in err
+    and "Fake.Deep (not a declared module of the base worktree)" in err
+    and "refusing to build it" in err
 ), err
-assert "TDA (" not in err, err
 assert calls == [ROOT_PROBE], calls
 assert "scripts/lean.sh lake build --no-build TDA ComparatorStatements.Challenge" in err, err
 assert "exits 3 if any are listed, or 0 when all required artifacts are present" in err, err
-print("PASS [base diff rejects dependency modules under hidden source directories "
-      "before any build]")
+print("PASS [base diff rejects dependency modules under vendor/.lake paths and .examples lookalikes before any build]")
 
 status, out, err, calls = run_diff(3, lake_output(("Running", "fake:extraDep")))
-assert status == 1 and "fake:extraDep (not a module of the base worktree)" in err, (status, err)
+assert (
+    status == 1
+    and "fake:extraDep (not a declared module of the base worktree)" in err
+), (status, err)
 assert calls == [ROOT_PROBE], calls
 status, out, err, calls = run_diff(1, lake_output(("Building", "TDA")))
 assert status == 1 and "exited with 1, not with 3 and a list of jobs to build" in err, (status, err)
 assert calls == [ROOT_PROBE], calls
 status, out, err, calls = run_diff(3, "✖ unexpected\n")
-assert status == 1 and "✖ unexpected (not a module of the base worktree)" in err, (status, err)
+assert (
+    status == 1
+    and "✖ unexpected (not a declared module of the base worktree)" in err
+), (status, err)
 assert calls == [ROOT_PROBE], calls
 print("PASS [base diff stops before any build on an unattributed job or status]")
+
+root_lakefile = repo / "lakefile.toml"
+valid_root_lakefile = root_lakefile.read_text()
+root_lakefile.write_text('[[lean_lib]]\nname = "TDA"\nglobs = ["**/*.lean"]\n')
+commit_all(repo)
+status, out, err, calls = run_diff(3, lake_output(("Building", "TDA")))
+assert status == 1 and "library with globs" in err, (status, err)
+assert calls == [ROOT_PROBE], calls
+root_lakefile.write_text(valid_root_lakefile)
+commit_all(repo)
+print("PASS [base diff blocks an undecidable library with globs]")
+
+root_lakefile.write_text('[[lean_lib]\nname = "TDA"\n')
+commit_all(repo)
+status, out, err, calls = run_diff(3, lake_output(("Building", "TDA")))
+assert status == 1 and "cannot read base Lake TOML config" in err, (status, err)
+assert calls == [ROOT_PROBE], calls
+root_lakefile.write_text(valid_root_lakefile)
+commit_all(repo)
+print("PASS [base diff blocks an unparsable Lake TOML configuration]")
 
 valid_manifest = (repo / "lake-manifest.json").read_text()
 (repo / "lake-manifest.json").write_text(json.dumps({"packages": [
@@ -660,8 +709,11 @@ assert not calls, calls
 print("PASS [base diff reports failure to create its temporary worktree directory]")
 
 for no_build_status, no_build_output in (
-        (0, ""), (3, lake_output(("Building", "TDA"),
-                                 ("Building", "ComparatorStatements.Challenge")))):
+        (0, ""),
+        (3, lake_output(("Building", "TDA"),
+                        ("Building", "ComparatorStatements.Challenge"),
+                        ("Building", "AliasRoot.Child"))),
+):
     status, out, err, calls = run_diff(no_build_status, no_build_output)
     assert status == 0, (status, out, err)
     assert calls[:2] == [ROOT_PROBE, ROOT_BUILD], calls
@@ -669,12 +721,15 @@ for no_build_status, no_build_output in (
     assert "pretty-printed value: same" in out, out
 print("PASS [base diff builds the base tree when only its own modules need building]")
 
-# Checking the Frontier project, a module of the root package (the path dependency `..`) is a
-# module of the base worktree; a module found in a dependency checkout is not.
+# Checking the Frontier project uses both its own declared library and the root package's path
+# dependency library roots.
 status, out, err, calls = run_diff(
     3, lake_output(("Building", "TDA.Sub"), ("Building", "TDAFrontier"), ("Building", "Fake.Deep")),
     package="frontier")
-assert status == 1 and f"Fake.Deep (package «fake» {revision})" in err, err
+assert (
+    status == 1
+    and "Fake.Deep (not a declared module of the base worktree)" in err
+), err
 assert "TDA.Sub (" not in err and "TDAFrontier (" not in err, err
 assert calls == [FRONTIER_PROBE], calls
 assert (
@@ -683,10 +738,53 @@ assert (
 ), err
 assert "exits 3 if any are listed, or 0 when all required artifacts are present" in err, err
 status, out, err, calls = run_diff(
-    3, lake_output(("Building", "TDA"), ("Building", "TDA.Sub"), ("Building", "TDAFrontier")),
+    3, lake_output(("Building", "TDA"), ("Building", "TDA.Sub"),
+                   ("Building", "TDAFrontier"),
+                   ("Building", "FrontierComparatorStatements.Challenge")),
     package="frontier")
 assert status == 0 and calls[:2] == [FRONTIER_PROBE, FRONTIER_BUILD], (status, err, calls)
 print("PASS [Frontier base diff checks the Frontier base build the same way]")
+
+frontier_manifest = repo / "frontier/lake-manifest.json"
+valid_frontier_manifest = frontier_manifest.read_text()
+manifest_data = json.loads(valid_frontier_manifest)
+path_package = next(entry for entry in manifest_data["packages"] if entry["type"] == "path")
+path_package["configFile"] = "lakefile.lean"
+frontier_manifest.write_text(json.dumps(manifest_data))
+commit_all(repo)
+status, out, err, calls = run_diff(
+    3, lake_output(("Building", "TDA")), package="frontier")
+assert status == 1 and "base Lake config is not TOML" in err, (status, err)
+assert calls == [FRONTIER_PROBE], calls
+frontier_manifest.write_text(valid_frontier_manifest)
+commit_all(repo)
+print("PASS [Frontier diff blocks a path package with a non-TOML lakefile]")
+
+manifest_data = json.loads(valid_frontier_manifest)
+path_package = next(entry for entry in manifest_data["packages"] if entry["type"] == "path")
+del path_package["configFile"]
+frontier_manifest.write_text(json.dumps(manifest_data))
+commit_all(repo)
+status, out, err, calls = run_diff(
+    3, lake_output(("Building", "TDA")), package="frontier")
+assert status == 1 and "malformed path package" in err, (status, err)
+assert calls == [FRONTIER_PROBE], calls
+frontier_manifest.write_text(valid_frontier_manifest)
+commit_all(repo)
+print("PASS [Frontier diff blocks a path package with a missing lakefile entry]")
+
+manifest_data = json.loads(valid_frontier_manifest)
+path_package = next(entry for entry in manifest_data["packages"] if entry["type"] == "path")
+path_package["dir"] = "../../outside"
+frontier_manifest.write_text(json.dumps(manifest_data))
+commit_all(repo)
+status, out, err, calls = run_diff(
+    3, lake_output(("Building", "TDA")), package="frontier")
+assert status == 1 and "path package outside the base worktree" in err, (status, err)
+assert not calls, calls
+frontier_manifest.write_text(valid_frontier_manifest)
+commit_all(repo)
+print("PASS [Frontier diff blocks a path package outside the base worktree]")
 
 status, out, err, calls = run_diff(0, lock_base="1")
 assert status == 1 and "COMPARATOR CLOSURE DIFF" not in out, (status, out, err)
