@@ -35,7 +35,8 @@ theorem preimageContent_apply {X : Type v} {Y : Type w} {G : Type*} [AddCommMono
     (hD : ∀ U ∈ D, g ⁻¹' U ∈ C) (U : Set X) :
     preimageContent m g hD U = m (g ⁻¹' U) := rfl
 
-/-- A cellwise nonnegative integer content is an actual natural-valued additive content. -/
+/-- Applies `Int.toNat` on every set: on cells of `C` it keeps the nonnegative value `m U`, and
+negative values outside the cell family are clipped to zero. -/
 noncomputable def naturalContentOfNonnegative {X : Type v} {C : Set (Set X)}
     (m : AddContent ℤ C) (hm : ∀ U ∈ C, 0 ≤ m U) : AddContent ℕ C where
   toFun U := (m U).toNat

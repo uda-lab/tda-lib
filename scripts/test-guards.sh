@@ -506,6 +506,39 @@ theorem target : True := trivial
 instance : Inhabited Nat := ⟨sorry⟩
 end TDA.Fixture
 EOF
+comparator_sorry_guard_case include_and_attribute_instance 0 TDA.Fixture.target <<'EOF'
+namespace TDA.Fixture
+variable (h : True)
+include h
+structure Holder where
+  [inh : Inhabited Nat]
+attribute [instance] Holder.inh
+theorem target : True := by sorry
+end TDA.Fixture
+EOF
+# `include` ends the target proof before it: the stray `sorry` after `include` is reported, and
+# its diagnostic is the last one.
+comparator_sorry_guard_case include_ends_target_proof 1 TDA.Fixture.target \
+  $'Reference.lean:5: sorry is not the whole proof of a contract target theorem\nERROR: disallowed' <<'EOF'
+namespace TDA.Fixture
+variable (h : True)
+theorem target : True := by sorry
+include h
+  · sorry
+end TDA.Fixture
+EOF
+# The incomplete instance is reported, and the `attribute [instance]` row after it adds no
+# diagnostic: the instance's diagnostic is the last one.
+comparator_sorry_guard_case attribute_instance_after_sorry_instance 1 TDA.Fixture.target \
+  $'Reference.lean:5: sorry is not the whole proof of a contract target theorem\nERROR: disallowed' <<'EOF'
+namespace TDA.Fixture
+structure Holder where
+  [inh : Inhabited Nat]
+theorem target : True := by sorry
+instance : Inhabited Nat := sorry
+attribute [instance] Holder.inh
+end TDA.Fixture
+EOF
 comparator_sorry_guard_case helper_lemma 1 <<'EOF'
 namespace TDA.Fixture
 theorem target : True := trivial
@@ -2382,8 +2415,9 @@ awk '
 ' "$wr/A.base.lean" > "$wr/TDA/A.lean"
 pin_mode_case blank_source_row strict "$wr"
 
-# The review's two whitespace/comment boundaries, plus comment-only edits, use the same
-# normalized code: comment replacement is one separator and trailing blanks are discarded.
+# An extra space before a line comment, a block comment appended with or without a space before
+# it, and a block comment between spaced tokens are comment-only edits with the same normalized
+# code: comment replacement is one separator and trailing blanks are discarded.
 lc="$tmp/pin-mode-line-comment"; pin_mode_seed "$lc" 'def first : Nat := 1 -- note'
 sed 's/ := 1 --/ := 1  --/' "$lc/TDA/A.lean" > "$lc/A.next.lean"
 mv "$lc/A.next.lean" "$lc/TDA/A.lean"

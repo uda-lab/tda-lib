@@ -15,7 +15,8 @@ trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp/scripts/lib" "$tmp/scripts/comparator" "$tmp/TDA" \
   "$tmp/ComparatorStatements/Challenge"
 cp scripts/lib/comparator-closure-record.py scripts/lib/comparator-closure-record-body.lean \
-  scripts/lib/comparator-coverage-body.lean "$tmp/scripts/lib/"
+  scripts/lib/comparator-closure-pretty-body.lean scripts/lib/comparator-coverage-body.lean \
+  "$tmp/scripts/lib/"
 
 cat > "$tmp/comparator-statements.json" <<'JSON'
 {
@@ -42,7 +43,9 @@ def otherDep : Nat := 2
 def binderDep : ∀ {n : Nat}, Nat := fun {n} => n
 def renamedDep : Nat → Nat := fun x => x
 def literalDep : Nat := 1
-def hashLinked := (stableDep, literalDep, renamedDep, @binderDep)
+def binderPair : (∀ {n : Nat}, Nat) × (Nat → Nat) :=
+  (fun {n : Nat} => n, fun (n : Nat) => n)
+def hashLinked := (stableDep, literalDep, renamedDep, @binderDep, binderPair)
 def linked : Nat := stableDep
 private def hidden : Nat := 7
 def privateUsesHidden : Nat := hidden
@@ -138,6 +141,25 @@ write_fixture
 compile_fixture
 render_and_run
 record_update
+
+python3 -I - "$tmp/scripts/lib/comparator-closure-record.py" <<'PY'
+import importlib.util
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+spec = importlib.util.spec_from_file_location("closure_record", path)
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+script = module.pretty_script([
+    "_private.TDA.Persistence.FaceOrderTemplate.0.TDA.Persistence.birthFaceIndex"
+])
+if "Lean.Name.num" not in script or "Lean.Name.str" not in script:
+    raise SystemExit("private numeric name was not emitted with Name constructors")
+print("PASS [private numeric name uses Lean Name constructors]")
+PY
+
 if ! grep -Fq $'hidden\tdefinition, private\t' "$tmp/closure.out"; then
   grep -E 'private|hidden|privateUsesHidden' "$tmp/closure.out" >&2 || true
   echo 'FAIL [private declaration]: private closure declaration missing from the record walk' >&2
@@ -171,6 +193,24 @@ python3 - "$tmp/TDA/CoverageFixture.lean" <<'PY'
 import pathlib, sys
 path = pathlib.Path(sys.argv[1])
 text = path.read_text()
+old = '(fun {n : Nat} => n, fun (n : Nat) => n)'
+new = '(fun {n : Nat} => n, fun {n : Nat} => n)'
+assert text.count(old) == 1
+path.write_text(text.replace(old, new))
+PY
+compile_fixture
+render_and_run
+expect_check_failure binder_kind_cache_collision \
+  'TDA.CoverageFixture.binderPair (definition): value hash'
+
+write_fixture
+compile_fixture
+render_and_run
+record_update
+python3 - "$tmp/TDA/CoverageFixture.lean" <<'PY'
+import pathlib, sys
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
 old = 'def renamedDep : Nat → Nat := fun x => x'
 new = 'def renamedDep : Nat → Nat := fun renamed => renamed'
 assert text.count(old) == 1
@@ -195,10 +235,20 @@ render_and_run
 expect_check_failure literal_change 'TDA.CoverageFixture.literalDep (definition): value hash'
 
 # A changed definition body is detected by the value hash.
+sed -i 's/def literalDep : Nat := 2/def literalDep : Nat := 1/' "$tmp/TDA/CoverageFixture.lean"
+compile_fixture
+render_and_run
+if ! record_check >"$tmp/check.log" 2>&1; then
+  cat "$tmp/check.log" >&2
+  echo 'FAIL [literal restore]: the fixture did not return to its recorded baseline' >&2
+  exit 1
+fi
+echo 'PASS [literal fixture restored before definition-body mutation]'
 sed -i 's/def stableDep : Nat := 1/def stableDep : Nat := 3/' "$tmp/TDA/CoverageFixture.lean"
 compile_fixture
 render_and_run
-expect_check_failure definition_body 'value hash'
+expect_check_failure definition_body \
+  'TDA.CoverageFixture.stableDep (definition): value hash'
 
 # The theorem proof changes structurally, but its closure record stores only its type.
 write_fixture
@@ -230,6 +280,76 @@ sed -i 's/def linked : Nat := stableDep + otherDep/def linked : Nat := stableDep
 compile_fixture
 render_and_run
 expect_check_failure removed_dependency 'COMPARATOR CLOSURE STALE: TDA.CoverageFixture.otherDep'
+
+# Base worktrees get independent package directories and reject unavailable revisions offline.
+python3 - "$tmp/scripts/lib/comparator-closure-record.py" "$tmp/base-preparation" <<'PY'
+import importlib.util, json, pathlib, subprocess, sys
+module_path, scratch = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("closure_record", module_path)
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+repo = scratch / "repo"
+source = repo / ".lake/packages/fake"
+source.mkdir(parents=True)
+subprocess.run(["git", "init", "-q", str(source)], check=True)
+subprocess.run(["git", "-C", str(source), "config", "user.name", "fixture"], check=True)
+subprocess.run(["git", "-C", str(source), "config", "user.email", "fixture@example.invalid"], check=True)
+(source / "Fixture.lean").write_text("def fixtureValue : Nat := 1\n")
+subprocess.run(["git", "-C", str(source), "add", "Fixture.lean"], check=True)
+subprocess.run(["git", "-C", str(source), "commit", "-qm", "fixture"], check=True)
+revision = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"],
+                          check=True, capture_output=True, text=True).stdout.strip()
+base = scratch / "base"
+base.mkdir(parents=True)
+(base / "lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "git", "name": "fake", "rev": revision}
+]}))
+module.prepare_base_worktree(repo, base, module.PACKAGES["root"])
+destination = base / ".lake/packages/fake"
+assert not destination.is_symlink()
+checked_out = subprocess.run(["git", "-C", str(destination), "rev-parse", "HEAD"],
+                             check=True, capture_output=True, text=True).stdout.strip()
+assert checked_out == revision
+(destination / "Fixture.lean").write_text("def fixtureValue : Nat := 2\n")
+assert (source / "Fixture.lean").read_text() == "def fixtureValue : Nat := 1\n"
+bad = scratch / "bad-base"
+bad.mkdir()
+(bad / "lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "git", "name": "fake", "rev": "0" * 40}
+]}))
+try:
+    module.prepare_base_worktree(repo, bad, module.PACKAGES["root"])
+except module.ClosureError as error:
+    assert "not available locally; refusing to fetch an external repository" in str(error)
+else:
+    raise AssertionError("unavailable base package revision was not rejected")
+# The Frontier project keeps its checkouts under frontier/; its path dependency on the
+# repository root must stay inside the base worktree.
+frontier_source = repo / "frontier/.lake/packages/fake"
+frontier_source.parent.mkdir(parents=True)
+subprocess.run(["git", "clone", "-q", "--", str(source), str(frontier_source)], check=True)
+frontier_base = scratch / "frontier-base"
+(frontier_base / "frontier").mkdir(parents=True)
+(frontier_base / "frontier/lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "git", "name": "fake", "rev": revision},
+    {"type": "path", "name": "TDA", "dir": ".."},
+]}))
+module.prepare_base_worktree(repo, frontier_base, module.PACKAGES["frontier"])
+assert (frontier_base / "frontier/.lake/packages/fake/Fixture.lean").is_file()
+escaping = scratch / "frontier-escaping-base"
+(escaping / "frontier").mkdir(parents=True)
+(escaping / "frontier/lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "path", "name": "TDA", "dir": "../.."},
+]}))
+try:
+    module.prepare_base_worktree(repo, escaping, module.PACKAGES["frontier"])
+except module.ClosureError as error:
+    assert "path package outside the base worktree" in str(error)
+else:
+    raise AssertionError("a path package outside the base worktree was not rejected")
+print("PASS [base diff uses isolated local package checkouts and fails closed offline]")
+PY
 
 # The Frontier package: its record contains the TDA and TDAFrontier declarations its targets
 # reach, and a changed TDAFrontier definition fails the check.

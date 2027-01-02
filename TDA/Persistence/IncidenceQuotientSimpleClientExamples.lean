@@ -3,7 +3,7 @@ import TDA.Persistence.IncidenceQuotientSimpleExamples
 /-!
 # Client statements of the right diagonal quotient classification
 
-Regression fixtures for #1148 (F-W2-3). Each statement is written as a client writes it: the file
+Regression fixtures for #1148. Each statement is written as a client writes it: the file
 opens no scope and declares no instance. The quotient ring structure of `RightQuotient` comes
 from the global instance `IncidenceQuotientSimple.diagonalIdealTwoSided`. The last fixture names
 the public example vertex `IncidenceQuotientSimpleExamples.boolLowerStrictVertex`.

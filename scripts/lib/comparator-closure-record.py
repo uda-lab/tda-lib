@@ -192,13 +192,26 @@ def parse_record(lines: list[str], record: str) -> dict[str, tuple[str, ...]]:
 
 
 def pretty_script(package: Package, names: list[str]) -> str:
+    def name_expression(name: str) -> str:
+        expression = "Lean.Name.anonymous"
+        components = name.split(".")
+        if not components or any(not component for component in components):
+            raise ClosureError(f"cannot encode declaration name for Lean: {name!r}")
+        for component in components:
+            if component.isdecimal():
+                expression = f"Lean.Name.num ({expression}) {int(component)}"
+            else:
+                literal = json.dumps(component, ensure_ascii=False)
+                expression = f"Lean.Name.str ({expression}) {literal}"
+        return expression
+
     lines = [
         "import Lean",
         f"import {package.production}",
         f"import {package.challenge}",
         "def comparatorClosurePrettyNames : Array Lean.Name := #[",
     ]
-    lines.extend(f"  `{name}," for name in names)
+    lines.extend(f"  {name_expression(name)}," for name in names)
     lines.extend(("]", PRETTY_BODY.read_text(encoding="utf-8")))
     return "\n".join(lines)
 
@@ -247,6 +260,83 @@ def pretty_dump(repo: Path, package: Package, names: list[str], *,
     finally:
         script.unlink(missing_ok=True)
         output.unlink(missing_ok=True)
+
+
+def prepare_base_worktree(repo: Path, base_tree: Path, package: Package) -> None:
+    """Give a temporary base worktree isolated, locally available package checkouts for the
+    package's Lake project; a path dependency must lie inside the base worktree."""
+    project_tree = base_tree / package.project
+    source_packages = repo / package.project / ".lake/packages"
+    if not source_packages.is_dir():
+        raise ClosureError(
+            f"cannot prepare base worktree: package sources are missing at {source_packages}"
+        )
+    manifest_path = project_tree / "lake-manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ClosureError(f"cannot read base Lake manifest {manifest_path}: {error}") from None
+    packages = manifest.get("packages") if isinstance(manifest, dict) else None
+    if not isinstance(packages, list):
+        raise ClosureError(f"base Lake manifest has no package list: {manifest_path}")
+    lake_dir = project_tree / ".lake"
+    try:
+        packages_dir = lake_dir / "packages"
+        packages_dir.mkdir(parents=True)
+    except OSError as error:
+        raise ClosureError(f"cannot create isolated base package directory: {error}") from None
+    for entry in packages:
+        if isinstance(entry, dict) and entry.get("type") == "path":
+            directory = entry.get("dir")
+            base_root = base_tree.resolve()
+            if not isinstance(directory, str) or not (
+                    (project_tree / directory).resolve() == base_root
+                    or base_root in (project_tree / directory).resolve().parents):
+                raise ClosureError(
+                    f"base Lake manifest has a path package outside the base worktree: {entry!r}"
+                )
+            continue
+        if not isinstance(entry, dict) or entry.get("type") != "git":
+            raise ClosureError(
+                "cannot prepare base worktree: only locked git packages are supported"
+            )
+        name = entry.get("name")
+        revision = entry.get("rev")
+        if not isinstance(name, str) or not name or not isinstance(revision, str):
+            raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
+        source = source_packages / name
+        destination = packages_dir / name
+        if not source.is_dir():
+            raise ClosureError(
+                f"cannot prepare base worktree: package source is missing locally: {name}"
+            )
+        available = subprocess.run(
+            ["git", "-C", str(source), "cat-file", "-e", f"{revision}^{{commit}}"],
+            capture_output=True, text=True, check=False,
+        )
+        if available.returncode != 0:
+            raise ClosureError(
+                f"cannot prepare base worktree: package {name} revision {revision} is not "
+                "available locally; refusing to fetch an external repository"
+            )
+        clone = subprocess.run(
+            ["git", "clone", "--shared", "--no-checkout", "--", str(source), str(destination)],
+            capture_output=True, text=True, check=False,
+        )
+        if clone.returncode != 0:
+            raise ClosureError(
+                f"cannot create isolated local checkout for base package {name}: "
+                f"{clone.stderr.strip()}"
+            )
+        checkout = subprocess.run(
+            ["git", "-C", str(destination), "checkout", "--quiet", "--detach", revision],
+            capture_output=True, text=True, check=False,
+        )
+        if checkout.returncode != 0:
+            raise ClosureError(
+                f"cannot check out locally available base package {name} revision {revision}: "
+                f"{checkout.stderr.strip()}"
+            )
 
 
 def unescape(text: str) -> str:
@@ -384,10 +474,11 @@ def command_diff(args: argparse.Namespace) -> int:
             ["git", "show", f"{commit}:{package.record}"],
             cwd=repo, capture_output=True, text=True, check=False,
         )
-        if old_text.returncode == 0:
-            old = parse_record(old_text.stdout.splitlines(), package.record)
-        else:
-            old = {}
+        if old_text.returncode != 0:
+            raise ClosureError(
+                f"base {commit} does not contain {package.record}; diff requires a recorded base"
+            )
+        old = parse_record(old_text.stdout.splitlines(), f"{commit}:{package.record}")
     except (subprocess.CalledProcessError, OSError, UnicodeError, ClosureError) as error:
         return fail(f"ERROR: cannot compare closure record with {args.base}: {error}")
 
@@ -406,6 +497,7 @@ def command_diff(args: argparse.Namespace) -> int:
             )
             if add.returncode != 0:
                 raise ClosureError(f"could not create temporary base worktree: {add.stderr.strip()}")
+            prepare_base_worktree(repo, base_tree, package)
             base_pretty = pretty_dump(base_tree, package, changed_names)
             current_pretty = pretty_dump(repo, package, changed_names, build=False)
         except (ClosureError, OSError) as error:

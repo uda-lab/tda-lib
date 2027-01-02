@@ -39,7 +39,7 @@ def universeNames (info : ConstantInfo) : String :=
   if info.levelParams.isEmpty then "-"
   else String.intercalate "," (info.levelParams.map toString)
 
-abbrev StructuralHashM := ExceptT String (StateM (Std.HashMap Expr UInt64))
+abbrev StructuralHashM := ExceptT String (StateM (Std.HashMap ExprStructEq UInt64))
 
 def hash64Seed : UInt64 := 0x6a09e667f3bcc909
 
@@ -65,7 +65,8 @@ partial def hashLevel64 : Level → StructuralHashM UInt64
   | .mvar _ => throw "unresolved universe metavariable"
 
 partial def hashExpr64 (expr : Expr) : StructuralHashM UInt64 := do
-  if let some cached := (← get).get? expr then return cached
+  let key : ExprStructEq := expr
+  if let some cached := (← get).get? key then return cached
   let result ← match expr with
     | .bvar index => return hashNode 10 #[Literal.natHash index]
     | .fvar _ => throw "unexpected free variable"
@@ -90,7 +91,7 @@ partial def hashExpr64 (expr : Expr) : StructuralHashM UInt64 := do
     | .mdata _ body => return ← hashExpr64 body
     | .proj structureName index body =>
       return hashNode 19 #[hash structureName, UInt64.ofNat index, ← hashExpr64 body]
-  modify fun cache => cache.insert expr result
+  modify fun cache => cache.insert key result
   return result
 
 def structuralHash64 (expr : Expr) : Except String UInt64 := Id.run do

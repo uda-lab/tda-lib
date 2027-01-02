@@ -5,6 +5,7 @@ import ComparatorStatements.Solution.Persistence.LocallyFiniteMatchingCompactnes
 import ComparatorStatements.Solution.Persistence.RankSignedStability
 import ComparatorStatements.Solution.Persistence.AffineSliceMatching
 import ComparatorStatements.Solution.Persistence.RipsGromovHausdorff
+import ComparatorStatements.Solution.Persistence.RipsQTame
 import ComparatorStatements.Solution.Persistence.CechHausdorff
 import ComparatorStatements.Solution.Persistence.RipsSampling
 import ComparatorStatements.Solution.Persistence.RipsSamplingConfidence

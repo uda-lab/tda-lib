@@ -472,7 +472,7 @@ import TDA
 #print axioms TDA.Topology.LastVertexClientExamples.contiguous_apexMap
 #print axioms TDA.Topology.LastVertexClientExamples.contiguous_apexMap_flags_one
 
--- Algebraic core of singular Mayer–Vietoris (#1190, part S1): small chains, short exactness,
+-- Algebraic core of singular Mayer–Vietoris (#1190): small chains, short exactness,
 -- the connecting map with its sign, flip and naturality, and the iteration quasi-isomorphism
 -- criterion.
 #print axioms TDA.Topology.subsetIncl
@@ -525,7 +525,7 @@ import TDA
 #print axioms TDA.Topology.SingularMayerVietorisExamples.quasiIso_zero_of_homotopy
 
 -- Affine chains on convex subsets of the standard simplex and the subdivision diameter bound
--- (#1190, part S2).
+-- (#1190).
 #print axioms TDA.Topology.AffineChains.affineSSet
 #print axioms TDA.Topology.AffineChains.affineSSet.mk
 #print axioms TDA.Topology.AffineChains.affineSSet.vertices
@@ -594,7 +594,7 @@ import TDA
 #print axioms TDA.Topology.AffineChainsExamples.diam_iterated_triangle_le
 
 -- Singular barycentric subdivision, its homotopy to the identity and the small-chain hooks
--- (#1190, part S3).
+-- (#1190).
 #print axioms TDA.Topology.chainHomotopyOfSucc
 #print axioms TDA.Topology.chainHomotopyOfSucc_hom_succ
 #print axioms TDA.Topology.AffineChains.d_comp_augmentation
@@ -654,7 +654,7 @@ import TDA
 #print axioms TDA.Topology.SingularSubdivisionExamples.singularSubdivision_segment_naturality
 
 -- Small chains of a cover are quasi-isomorphic to singular chains, and the Mayer–Vietoris long
--- exact sequence (#1190, part S4).
+-- exact sequence (#1190).
 #print axioms TDA.Topology.exists_isIteratedSubdivisionSimplex_subset
 #print axioms TDA.Topology.iSup_range_ιChainComplex
 #print axioms TDA.Topology.exists_iterate_singularSubdivision_ιChainComplex_mem_range
@@ -680,7 +680,7 @@ import TDA
 #print axioms TDA.Topology.SmallChainsQuasiIsoExamples.upperPart
 #print axioms TDA.Topology.SmallChainsQuasiIsoExamples.exists_isIteratedSubdivisionSimplex_one_subset
 
--- The Mayer–Vietoris connecting map: sign and naturality (#1190, part E3a).
+-- The Mayer–Vietoris connecting map: sign and naturality (#1190).
 #print axioms TDA.Topology.singularChainsSubsetIso_inv_comp_map_inclusion
 #print axioms TDA.Topology.singularChainsSubsetIso_hom_comp_homOfLE_comp_smallChainsι
 #print axioms TDA.Topology.homologySubsetIso

@@ -88,7 +88,8 @@ example (n : ℕ) : IsZero (H (n + 1)) ∧ IsZero (C (n + 1 : ℕ)) := by
   exact ⟨h, h.of_iso ((Φ (n + 1)).app I).symm⟩
 
 -- The forward and reverse maps for moving the vertex from a to b use the
--- actual E2 interleaving and the derived restrictions in opposite directions.
+-- actual interleaving `intervalSingularHomologyInterleaving` and the derived restrictions in
+-- opposite directions.
 example (b : ℝ) {ε : ℝ≥0} (hab : |a - b| ≤ ε) (n : ℕ) :
     let h : ∀ x, |(f a) x - (f b) x| ≤ ε := fun x => by rwa [height_eq, height_eq]
     let w := intervalSingularHomologyInterleaving (k := k) (n := n) h

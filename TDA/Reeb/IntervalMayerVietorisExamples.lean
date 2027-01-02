@@ -13,7 +13,8 @@ import TDA.Reeb.IntervalMayerVietoris
   (`exampleSquare_intervalMVδ_naturality`).
 * For `g x = x + 1/2`, the bound `|x - g x| ≤ 1/2` holds, the thickened square is the endpoint
   square of `(3/2, 3/2)` and `(5/2, 7/2)` (`exampleSquare_thickenEndpoints`), and the connecting
-  map commutes with E2's witness `φ` (`exampleSquare_intervalMVδ_comp_interleaving_φ`).
+  map commutes with the interleaving witness `φ`
+  (`exampleSquare_intervalMVδ_comp_interleaving_φ`).
 -/
 
 namespace TDA.Reeb.Examples.IntervalMayerVietoris

@@ -452,6 +452,91 @@ criterion is a library result;
 its fixed-space specialization recovers the perturbation result attributed above to de Silva, Munch
 and Patel.
 
+## Library conventions used by the statement
+
+The statements in this section are the library's own definitions and derived results.
+
+**Path components and inverse images.** For topological spaces `X : Type u` and `Z : Type w` in
+independent universes and a bundled continuous map `h : C(X, Z)`,
+`TDA.Topology.componentMap h : ZerothHomotopy X → ZerothHomotopy Z` sends the path class `[x]` to
+`[h x]`. This descends to path classes because `h` carries a path between representatives to a
+path between their images.
+
+For topological spaces `X : Type u` and `Y : Type v` in independent universes, let `f : C(X, Y)`.
+For any subsets `A B : Set Y` and proof `hAB : A ⊆ B`, `TDA.Topology.preimageSetInclusion f hAB`
+is the bundled continuous map
+`C({x : X // f x ∈ A}, {x : X // f x ∈ B})` sending `⟨x, hx⟩` to `⟨x, hAB hx⟩`. Both inverse
+images have their subspace topologies, so this same-point inclusion is continuous. For opens
+`U V : TopologicalSpace.Opens Y` and `hUV : U ≤ V`, `TDA.Reeb.preimageInclusion f hUV` is that
+same bundled map on the inverse images of the underlying sets of `U` and `V`.
+
+For every such `f`, `TDA.Reeb.componentFunctor f : TopologicalSpace.Opens Y ⥤ Type u` is
+covariant on all opens of `Y`. Its value at `U` is `ZerothHomotopy {x : X // f x ∈ U}`.
+On `i : U ⟶ V` it uses `TypeCat.ofHom` to bundle
+`TDA.Topology.componentMap (TDA.Reeb.preimageInclusion f (leOfHom i))`. It sends the class of
+`⟨x, hx⟩` to the class of `⟨x, leOfHom i hx⟩`. The functor laws `map (𝟙 U) = 𝟙 (obj U)` and
+`map (i ≫ j) = map i ≫ map j` hold since both sides keep the same underlying point.
+
+**Thickening of sets and intervals.** For every `ε : ℝ≥0` and every `s : Set ℝ`,
+`TDA.Reeb.OpenInterval.thickenSet ε s` is the pointwise sum `s + [−ε, ε]`, with the radius coerced
+to `ℝ` in the endpoints and absolute-value bounds. For every `x : ℝ`, `mem_thickenSet` gives
+`x ∈ thickenSet ε s ↔ ∃ y ∈ s, |x - y| ≤ ε`. Indeed, the offset in a sum representing `x` is
+`x - y`, and the two closed endpoint bounds are equivalent to the absolute-value bound.
+If `s` is open, `isOpen_thickenSet` gives openness of `thickenSet ε s` as a union of translates of
+`s`. If `s` is order-connected, `ordConnected_thickenSet` gives order-connectedness of
+`thickenSet ε s` by convexity of the two summands in `ℝ`. Each preservation result uses only its
+respective hypothesis on `s` and holds at every nonnegative radius, including zero.
+
+`OpenInterval` consists of open order-connected subsets of `ℝ`, with inclusions as arrows. For
+every `ε : ℝ≥0` and every such interval `I` (including the empty set, rays and the whole line), write
+`T_ε I = thicken ε I`. This bundled interval has carrier `thickenSet ε (I : Set ℝ)` and its
+openness and order-connectedness fields come from the two preservation results. For every
+`x : ℝ`, `mem_thicken` states `x ∈ T_ε I ↔ ∃ y ∈ I, |x - y| ≤ ε`. For independently chosen
+`ε δ : ℝ≥0` and every `I`, the equalities of bundled intervals are
+`T_ε (T_δ I) = T_(ε + δ) I` (`thicken_thicken`) and
+`T_δ (T_ε I) = T_(ε + δ) I` (`thicken_thicken'`).
+
+Writing `T_ε` also for the endofunctor `thickenFunctor ε`, which sends inclusions to the induced
+inclusions, `thickenCompIso ε δ : T_ε ⋙ T_δ ≅ T_(ε + δ)` applies `T_ε` first. Its component at
+`I` is `eqToIso (thicken_thicken' ε δ I)`, with forward and inverse arrows induced by the equality
+and its reverse. The interval category is thin, so parallel arrows agree and the components
+are natural.
+
+**Smoothing and interleavings.** Let `C : Type u` have a category structure `[Category.{v} C]`,
+with independent object universe `u` and morphism universe `v`. For `ε : ℝ≥0` and arbitrary
+`F : OpenInterval ⥤ C`, smoothing is the endofunctor `S_ε = TDA.Reeb.smoothing ε` with
+`S_ε F = T_ε ⋙ F`. On a natural transformation `α` its component at `I` is `α.app (T_ε I)`.
+The unit `(smoothingUnit ε).app F : F ⟶ S_ε F` at `I` is `F` applied to the inclusion
+`I ⟶ T_ε I`. For every `ε δ : ℝ≥0`,
+`TDA.Reeb.smoothingCompIso ε δ : S_δ ⋙ S_ε ≅ S_(ε + δ)` is a natural isomorphism of endofunctors
+of `OpenInterval ⥤ C`. Its component at `F` is `thickenCompIso ε δ` whiskered on the right by
+`F`. At `I` the forward and inverse arrows are `F.map` of the forward and inverse arrows of
+`thickenCompIso ε δ` at `I`. Naturality in `F` follows from the naturality of each transformation
+`α : F ⟶ G` on those interval arrows.
+
+For any `ε : ℝ≥0` and `F G : OpenInterval ⥤ C`, the structure `TDA.Reeb.Interleaving ε F G`
+consists of natural transformations `φ : F ⟶ S_ε G` and `ψ : G ⟶ S_ε F` with fields `φ_ψ` and
+`ψ_φ` requiring the following equalities of natural transformations.
+
+```lean
+φ ≫ (smoothing ε).map ψ ≫ (smoothingCompIso ε ε).hom.app F =
+  (smoothingUnit (ε + ε)).app F
+ψ ≫ (smoothing ε).map φ ≫ (smoothingCompIso ε ε).hom.app G =
+  (smoothingUnit (ε + ε)).app G
+```
+
+For the same arbitrary category and functors, `TDA.Reeb.interleavingDistance F G : ℝ≥0∞` is
+`⨅ (ε : ℝ≥0) (_ : Nonempty (Interleaving ε F G)), (ε : ℝ≥0∞)`. It is the infimum of all
+nonnegative real radii admitting an interleaving, taken in the extended nonnegative reals, where
+the infimum of the empty set is `⊤`.
+
+**Raw cells.** For any vertex type `V : Type u` and any `G : SimpleGraph V`,
+`TDA.Reeb.GraphRealization.instTopologicalSpaceCells` gives
+`Cells G = V ⊕ (Σ d : G.Dart, unitInterval)` the sum topology. The vertex summand has the discrete
+topology `⊥`. The dart summand has the sigma topology, the disjoint union of one copy of `[0, 1]`
+with its usual real subspace topology for each dart. Thus a subset of the raw cells is open
+exactly when its trace on each dart interval is open there, with arbitrary trace on the vertices.
+
 ## Source correspondence
 
 This is a library formulation of the standard combinatorial description of path components of

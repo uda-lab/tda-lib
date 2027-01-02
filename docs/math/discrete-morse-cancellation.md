@@ -306,10 +306,10 @@ edge to the grade-2 face.
   grade `cGrade ∘ Subtype.val` and differential `critD`, and `critFlat_proj` and
   `critFlat_incl` evaluate it.
 
-G2 is the contraction part of the transport the #1065 forward note asked for, on one
-instance; `submatrix` lemmas for `reducedDifferential`, `projection` and `inclusion` are not
-provided. No general equivalence from nested survivor subtypes to a Finset of critical cells
-is provided either; the schedule recursion of
+G2 gives, on one instance, the contraction part of the transport from nested survivors to a
+flat critical subtype; `submatrix` lemmas for `reducedDifferential`, `projection` and
+`inclusion` are not provided. No general equivalence from nested survivor subtypes to a Finset of
+critical cells is provided either; the schedule recursion of
 [iterated cancellation along a pivot schedule](#iterated-cancellation-along-a-pivot-schedule)
 avoids nested survivors by running each step on a Finset-indexed carrier.
 `TDA.Persistence.Morse.FilteredContraction` formalises no homology; the section
@@ -1632,8 +1632,8 @@ recorded on #1074 against TauCeti commit `25bd01c`, is the closest unfiltered no
 `FilteredContraction`; TauCeti is not a dependency, and if it became one the comparison would
 go through `Matrix.toLin'`.
 
-At the same commit, outside `GaussianElimination.lean`, TauCeti has filtered statements, as
-found in the review of #1115 (F-B15-1, F-X4-1); the paths are under `TauCeti/`. The closest
+At the same commit, outside `GaussianElimination.lean`, TauCeti has filtered statements; the
+paths are under `TauCeti/`. The closest
 filtered notion is `LinearMap.FilteredHomotopyEquiv` in
 `Algebra/Homology/SquareZero/Filtered.lean`, which concerns filtered homotopy equivalences of
 square-zero endomorphisms and comes with `refl`, `symm`, `trans` and restriction to each level;
@@ -1644,16 +1644,16 @@ the grade sublevels, `sublevelHomologyEquiv` at one grade. It filters by submodu
 `FilteredContraction` uses the sublevels of an integer grade; its data are linear maps, not
 matrices; and it is `noncomputable`, where `FilteredContraction` carries matrix data with
 `degree` and `grade` statements for the projection, inclusion and homotopy and a
-construction from a pivot schedule (`ofSchedule`). The review does not record whether the
-TauCeti file has a counterpart of `ofSchedule` or of the degree statements. The file
+construction from a pivot schedule (`ofSchedule`). Whether the TauCeti file has a counterpart
+of `ofSchedule` or of the degree statements has not been compared. The file
 `Algebra/Homology/Contraction/Perturbation/Filtered.lean` has a filtered perturbation lemma
 in the complete filtered regime. The modules under `TDA/Persistence/Morse/` have no
 perturbation lemma, and no statement of that file is compared with a declaration here.
 `LinearMap.ker_le_range_of_matching` (`Algebra/Homology/SquareZero/Contraction.lean`) gives
 exactness from a perfect matching of generators with unit coefficients and a well-founded
-weight, and its docstring calls it algebraic discrete Morse theory in its simplest form. The
-review records exactness as its conclusion and no reduced differential or contraction data
-for it, whereas `FilteredContraction` carries the projection, inclusion and homotopy and
+weight, and its docstring calls it algebraic discrete Morse theory in its simplest form. Its
+conclusion is exactness, and no reduced differential or contraction data for it were found,
+whereas `FilteredContraction` carries the projection, inclusion and homotopy and
 assumes no perfect matching.
 
 The sublevel homology modules, `sublevelHomologyPModule`, the induced maps,

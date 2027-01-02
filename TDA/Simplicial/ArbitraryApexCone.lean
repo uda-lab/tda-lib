@@ -111,6 +111,7 @@ private theorem tupleBoundarySum_cons {n : ℕ} (R : Type v) [Ring R]
   rw [Finset.sum_neg_distrib]
   abel
 
+/-- Prepend the apex to the face's vertices listed in ambiently increasing order. -/
 private def apexConsTuple (apex : V) {n : ℕ} (s : Face K n) : Fin (n + 2) → V :=
   Fin.cons apex (s.1.orderEmbOfFin s.2.2)
 
@@ -120,8 +121,9 @@ private theorem apexConsTuple_mem (apex : V)
   rw [apexConsTuple, fin_cons_image_eq]
   simpa only [Finset.image_orderEmbOfFin_univ] using hinsert s.1 s.2.1
 
-/-- Insert the chosen apex into the oriented tuple of each face.  The tuple
-orientation automatically accounts for its position in the ambient order. -/
+/-- Prepend the chosen apex to the sorted tuple of each face. A face that already contains the
+apex contributes zero; otherwise the sign of `orientedTuple` accounts for the apex's position in
+the ambient order. -/
 noncomputable def arbitraryApexConeOperator (K : PreAbstractSimplicialComplex V)
     (R : Type v) [Ring R] (apex : V)
     (_hapex : ({apex} : Finset V) ∈ K)
@@ -139,9 +141,10 @@ theorem arbitraryApexConeOperator_single (K : PreAbstractSimplicialComplex V)
       a • orientedTuple K R (apexConsTuple apex s) := by
   simp [arbitraryApexConeOperator]
 
-/-- The chain-valued arbitrary-apex filler. `orientedTuple` is allowed to
-vanish when a tuple does not lie in the carrier, so constructing the chain
-does not require a carrier-closure proof. -/
+/-- The filler prepends the apex to each ambiently sorted face tuple and applies `orientedTuple`.
+An injective tuple whose image is a face contributes that face with the sign of the permutation
+sorting the tuple in ambient order; repeated vertices and tuple images outside the carrier
+contribute zero. Constructing the chain does not require a carrier-closure proof. -/
 noncomputable def arbitraryApexConeFill (K : PreAbstractSimplicialComplex V)
     (R : Type v) [Ring R] (apex : V) (n : ℕ) (c : Chain K R n) :
     Chain K R (n + 1) :=

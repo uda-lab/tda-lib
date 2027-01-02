@@ -38,7 +38,8 @@ theorem boxRectangleCell_rectangleCellBox {U : Set (Cut ℝ × Cut ℝ)}
 
 variable {k : Type u} [Field k] (M : PModule.{u,0,w} k ℝ)
 
-/-- The actual module quotient dimension on nonempty rectangles, with zero at the empty set. -/
+/-- Zero at the empty set; otherwise the box value of `rectangleCellBox U`, including its default
+box when a nonempty set has no representing rectangle. -/
 noncomputable def moduleRectangleValue (U : Set (Cut ℝ × Cut ℝ)) : ℕ :=
   if U = ∅ then 0 else persistenceBoxValue M (rectangleCellBox U)
 

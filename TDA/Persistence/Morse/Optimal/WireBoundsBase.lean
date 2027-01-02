@@ -17,7 +17,7 @@ def padFace (G : Graph) : Finset ℕ :=
 def spokeFace (G : Graph) (v : Fin (Patch.size (ports G))) : Finset ℕ :=
   {v.val, rootId G}
 
-/-- The root label is the patch size and has the exact B7 input-size formula. -/
+/-- The root label is the patch size, in closed form. -/
 theorem rootId_eq (G : Graph) :
     rootId G = 12 * G.n + 51 * G.edges.length + 3 := by
   unfold rootId Patch.size

@@ -163,7 +163,8 @@ theorem parsedOccurrences_le_encodedInput (z : PairCode) (I : RawInput)
   rw [hcounts.1, hcounts.2.1, hcounts.2.2.1, hcounts.2.2.2]
   omega
 
-/-- The exact I4 prefix is bounded by the square of the encoded input length. -/
+/-- For an input `z` that parses and validates, the certificate length `wireBits z` is at most
+`(encPair z).length ^ 2`, the square of the encoded input length. -/
 theorem wireBits_le_encodedInput_sq (z : PairCode) (I : RawInput) (J : ValidatedInput)
     (hp : parse z = some I) (hv : validateInput I = .ok J) :
     wireBits z ≤ (encPair z).length ^ 2 := by

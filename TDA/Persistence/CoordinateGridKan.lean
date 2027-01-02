@@ -25,7 +25,8 @@ open scoped TDA.Persistence
 
 variable {n : ℕ} (G : CoordinateGrid n)
 
-private noncomputable abbrev floorArrow (a : Fin n → ℝ) (ha : G.HasLowerPoint a) :
+/-- The canonical costructured arrow from the greatest lower grid point to a real grade. -/
+noncomputable abbrev floorArrow (a : Fin n → ℝ) (ha : G.HasLowerPoint a) :
     CostructuredArrow G.embedding.monotone.functor a :=
   CostructuredArrow.mk (Y := G.floor a ha) (homOfLE (G.floor_le a ha))
 

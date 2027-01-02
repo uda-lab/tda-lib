@@ -172,7 +172,8 @@ def transportCost (c : X → Y → ℝ≥0∞) (μ : PMF X) (ν : PMF Y) : ℝ�
 theorem transportCost_le_coupling (c : X → Y → ℝ≥0∞) (μ : PMF X) (ν : PMF Y)
     (π : Coupling μ ν) : transportCost c μ ν ≤ π.cost c := iInf_le _ π
 
-/-- The rooted p-cost of ordinary probability transport on a ground type. -/
+/-- Rooted probability transport cost; at exponent zero it is one for every cost and pair of laws.
+-/
 def wasserstein (p : ℝ) (c : X → Y → ℝ≥0∞) (μ : PMF X) (ν : PMF Y) : ℝ≥0∞ :=
   transportCost (fun x y => c x y ^ p) μ ν ^ p⁻¹
 

@@ -6,7 +6,7 @@ namespace TDA.Simplicial.Patch
 
 /-- The parser, face-set and work facts are unconditional; the single oracle answer on the
 serialized stream yields the rank when it is the ordinary F₂ second Betti number of the same
-complex identified by B7's face-set equality. -/
+complex, identified by the face-set equality `decoded_faces`. -/
 theorem run_correctness (s : Sparse) (oracle : List ℕ → ℕ) :
     let e := runEval s
     let ans := oracle e.wire

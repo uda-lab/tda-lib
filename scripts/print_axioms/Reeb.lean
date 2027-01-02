@@ -3547,7 +3547,7 @@ import TDA
 #print axioms TDA.Reeb.Examples.ThickeningCylinder.nonempty_homeomorph_Prop
 #print axioms TDA.Reeb.Examples.ThickeningCylinder.not_t2Space_C4_Prop
 
--- Constructibility of the geometric thickening: windows and transfers of a cylinder presentation (Issue #708, part 1).
+-- Constructibility of the geometric thickening: windows and transfers of a cylinder presentation (Issue #708).
 -- TDA.Reeb.ThickeningWindow: raw windows with their inclusion and height bound; windows as quotients of the raw windows by the realization, with the quotient map, its product with a locally compact space, the normal-form gluing criterion, the continuous injection into the realization with its height bound, and compactness, local path-connectedness and emptiness inherited from the pieces; the raw joint transfer, the raw transfer under the transfer hypotheses and their agreement, descent along the window gluing, the window transfer with its vertex and edge formulas, the jointly continuous transfer family over a locally compact set of heights with its height bound, and the degenerate-uniform interior inverse with the transfer homeomorphism.
 #print axioms TDA.Reeb.CylinderPresentation.WindowRaw
 #print axioms TDA.Reeb.CylinderPresentation.windowIncl
@@ -3627,7 +3627,7 @@ import TDA
 #print axioms TDA.Reeb.Examples.ThickeningWindow.isEmpty_window_far
 #print axioms TDA.Reeb.Examples.ThickeningWindow.isEmpty_window_emptyData
 
--- Constructibility of the geometric thickening: the thickening presentation of a cylinder presentation (Issue #708, part 2).
+-- Constructibility of the geometric thickening: the thickening presentation of a cylinder presentation (Issue #708).
 -- TDA.Reeb.ThickeningPresentation: the inverse of the one-cylinder homeomorphism at level and slab points; the thickening presentation on any grid listing the shifted levels, with windows as pieces and window transfers as endpoint maps, and its compact and locally path-connected pieces; the band space, the joint slab cylinder, the comparison maps into the band and into the product thickening with their generator formulas and height preservation; the cylinder and vertex attachment maps as presentation morphisms with their compatibility squares; the inverse on the thickened raw pieces with its generator formulas at levels and open slabs, the two endpoint identifications, normal-form invariance and descent along the product quotient; both inverse laws, the height-preserving homeomorphism with the product thickening and its inverse at generators; and the shifted-witness instance.
 #print axioms TDA.Reeb.Thickening.cylinderThickHomeomorph_symm_of_eq_value
 #print axioms TDA.Reeb.Thickening.cylinderThickHomeomorph_symm_of_mem_seg
@@ -3892,7 +3892,7 @@ import TDA
 #print axioms TDA.Reeb.Examples.IntervalSingularHomologyStability.interleavingDistance_const
 #print axioms TDA.Reeb.Examples.IntervalSingularHomologyStability.not_nonempty_iso_const
 
--- Mayer–Vietoris sequences of interval squares (#1190, part E3b).
+-- Mayer–Vietoris sequences of interval squares (#1190).
 #print axioms TDA.Reeb.intervalAB
 #print axioms TDA.Reeb.coe_intervalAB
 #print axioms TDA.Reeb.intervalAB_mono

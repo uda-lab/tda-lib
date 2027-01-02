@@ -14,7 +14,8 @@ namespace TDA.Persistence.RectangleMeasure
 
 open Set
 
-/-- Numeric endpoint of a finite cut, interpreted only when a containing finite cell exists. -/
+/-- The endpoint `sSup c.lower`; an empty or unbounded-above lower set gives zero. For a cut in
+a finite cell, this agrees with its real endpoint. -/
 noncomputable def cutEndpoint (c : Cut ℝ) : ℝ := sSup c.lower
 
 /-- Forgetting the minus decoration recovers its real endpoint. -/

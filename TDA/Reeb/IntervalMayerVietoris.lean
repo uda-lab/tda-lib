@@ -37,10 +37,11 @@ sequence commute with the induced maps (`intervalMVδ_comp_map`, `intervalMVInte
   inclusions, for instance independent endpoint increases, `IntervalMVSquare.hom_ofEndpoints`)
   gives `intervalMVδ_naturality`, `intervalMVInterMap_naturality` and
   `intervalMVSumMap_naturality` for the maps of `intervalSingularHomology k n f`;
-* **compatibility with the thickening witness** of E2: for `|f - g| ≤ ε`, the corners of the
-  thickened square `IntervalMVSquare.thickenEndpoints` are literally `thicken ε` of the corners
-  (`thicken_intervalAB`), and the three maps commute with the components of
-  `intervalSingularHomologyPerturbation` (`intervalMVδ_comp_perturbation_app` and its companions),
+* **compatibility with the thickening witness** of `TDA.Reeb.IntervalSingularHomologyStability`:
+  for `|f - g| ≤ ε`, the corners of the thickened square `IntervalMVSquare.thickenEndpoints` are
+  literally `thicken ε` of the corners (`thicken_intervalAB`), and the three maps commute with
+  the components of `intervalSingularHomologyPerturbation` (`intervalMVδ_comp_perturbation_app`
+  and its companions),
   hence with both witnesses `φ` and `ψ` of `intervalSingularHomologyInterleaving`
   (`intervalMVδ_comp_interleaving_φ`, `intervalMVδ_comp_interleaving_ψ`).
 -/
@@ -147,8 +148,8 @@ def ofEndpoints (a b a' b' : ℝ) (hab : 0 < a + b) (ha : a ≤ a') (hb : b ≤ 
   union_eq := coe_intervalAB_union hab ha hb
 
 /-- The thickened endpoint square: its corners are `thicken ε` of the corners of
-`ofEndpoints a b a' b'`, so that the components of E2's thickening witness at the corners have
-these corners as targets. -/
+`ofEndpoints a b a' b'`, so that the components of the thickening witness
+`intervalSingularHomologyPerturbation` at the corners have these corners as targets. -/
 def thickenEndpoints (a b a' b' : ℝ) (hab : 0 < a + b) (ha : a ≤ a') (hb : b ≤ b') (ε : ℝ≥0) :
     IntervalMVSquare where
   sw := thicken ε (intervalAB a b)
@@ -488,7 +489,7 @@ theorem intervalPreimageTopCat_map_eq (f : C(X, ℝ)) {I J : OpenInterval} (i : 
     (intervalPreimageTopCat f).map i = intervalPreimageMap (fun _ hx => leOfHom i hx) :=
   rfl
 
-/-- E2's inclusions `perturbationTopHom` are instances of `intervalPreimageMap`. -/
+/-- The inclusions `perturbationTopHom` are instances of `intervalPreimageMap`. -/
 theorem perturbationTopHom_eq {f g : C(X, ℝ)} {ε : ℝ≥0} (h : ∀ x, |f x - g x| ≤ ε)
     (I : OpenInterval) :
     perturbationTopHom h I =
@@ -564,7 +565,7 @@ section Squares
 variable {X : Type u} [TopologicalSpace X] (k : Type u) [Ring k] (n : ℕ) (f : C(X, ℝ))
   {Q Q' : IntervalMVSquare}
 
-/-- **Naturality of the connecting map in the square** (G1): for a morphism of squares, for
+/-- **Naturality of the connecting map in the square**: for a morphism of squares, for
 instance independent increases of the endpoints (`IntervalMVSquare.hom_ofEndpoints`), the
 connecting maps commute with the maps of `intervalSingularHomology`. -/
 theorem intervalMVδ_naturality (h : IntervalMVSquare.Hom Q Q') :
@@ -598,7 +599,7 @@ variable {X : Type u} [TopologicalSpace X] (k : Type u) [Ring k] (n : ℕ) {f g 
   {ε : ℝ≥0} (h : ∀ x, |f x - g x| ≤ ε) (a b a' b' : ℝ) (hab : 0 < a + b) (ha : a ≤ a')
   (hb : b ≤ b')
 
-/-- **The connecting map commutes with the thickening witness** (G2): the components of
+/-- **The connecting map commutes with the thickening witness**: the components of
 `intervalSingularHomologyPerturbation` at the corners of the endpoint square map the sequence of
 `f` to the sequence of `g` on the thickened square. -/
 theorem intervalMVδ_comp_perturbation_app :

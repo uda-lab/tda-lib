@@ -196,8 +196,10 @@ TDA.Persistence.PositiveAffineLine.weightedSliceBottleneck	definition	u	13725718
 TDA.Persistence.RealHookTag	definition	-	9009516535868440525	15712914102979903963
 TDA.Persistence.RealInterleaving	structure/inductive	u,w	7325234169679740583	-
 TDA.Persistence.RealInterleaving.mk	constructor	u,w	11753891971417269571	-
-TDA.Persistence.RealShift.compIso	definition	u,w	10166965741050488381	14112809890240802038
+TDA.Persistence.RealShift.compIso	definition	u,w	10166965741050488381	4631557055690498686
 TDA.Persistence.RealShift.compIso._proof_1	theorem, generated auxiliary	-	8352004653046619226	-
+TDA.Persistence.RealShift.reindexIso	definition	u,w	10597289198318280503	8582443352975491323
+TDA.Persistence.RealShift.reindexIso._proof_1	theorem, generated auxiliary	-	14054251985904648484	-
 TDA.Persistence.RealShift.shift	definition	u,w	15085936059565170809	3178336487553896251
 TDA.Persistence.RealShift.shift._proof_1	theorem, generated auxiliary	u_1,u_2	2828854146147062310	-
 TDA.Persistence.RealShift.shift._proof_2	theorem, generated auxiliary	u_1,u_2	416062324657629530	-
@@ -353,6 +355,8 @@ TDA.Persistence.hookMultisetBottleneckDistance	definition	u	12587603964859580779
 TDA.Persistence.hookTagMultiset	definition	-	15865255573935507045	2293385504602856967
 TDA.Persistence.hookTagMultiset._f	definition, generated auxiliary	-	9947325397592194987	17752336827587434323
 TDA.Persistence.hookTagMultiset.match_1	definition, generated auxiliary	u_1	9816050868720127272	7782793450754211733
+TDA.Persistence.indexPoint	definition	u	15896072814744651275	14398398122378211330
+TDA.Persistence.indexPoint._proof_1	theorem, generated auxiliary	-	4581056023957447013	-
 TDA.Persistence.instFintypeEssentialOccurrences	definition, instance	-	11564522768733196759	5466609558146366373
 TDA.Persistence.instFintypeFiniteOccurrences	definition, instance	-	7615898895953435621	8908470763030036716
 TDA.Persistence.moduleMultiplicityInteger	definition	u	8881357719025741328	18237474750895651180
@@ -363,8 +367,8 @@ TDA.Persistence.moduleRankInteger._proof_3	theorem, generated auxiliary	-	101717
 TDA.Persistence.moduleRankInteger._proof_4	theorem, generated auxiliary	-	15087015849662875730	-
 TDA.Persistence.moduleRankInteger._proof_5	theorem, generated auxiliary	-	3174307962137146212	-
 TDA.Persistence.oddHookDegrees	definition	-	14825995849331464110	11625775060777084382
-TDA.Persistence.ofIndexBars	definition	u	1654391890638320306	9844570003955739282
-TDA.Persistence.ofIndexBars._proof_1	theorem, generated auxiliary	u_1	11452173902549650397	-
+TDA.Persistence.ofIndexBars	definition	u	1654391890638320306	4199195607309638679
+TDA.Persistence.ofIndexBars._proof_1	theorem, generated auxiliary	u_1	17184953226267283806	-
 TDA.Persistence.oneDimensionalHookEndpoints	definition	-	8484687580964609300	17142809606548576553
 TDA.Persistence.oneDimensionalHookEndpoints._proof_1	theorem, generated auxiliary	-	6243802310894122867	-
 TDA.Persistence.oneDimensionalHookEndpoints.match_1	definition, generated auxiliary	u_1	2766231632903757712	4819552056795647972
@@ -1195,11 +1199,7 @@ _private.TDA.Persistence.FaceOrderTemplate.0.TDA.Persistence.birthFaceIndex._pro
 _private.TDA.Persistence.FaceOrderTemplate.0.TDA.Persistence.deathFaceIndex	definition, private	u	4558598825611771406	12175428247215311329
 _private.TDA.Persistence.FaceOrderTemplate.0.TDA.Persistence.deathFaceIndex._proof_2	theorem, generated auxiliary, private	u_1	6755982867688479436	-
 _private.TDA.Persistence.FiniteRankProjectiveResolution.0.TDA.Persistence.instHasFiniteBiproductsPModuleForallFinReal	theorem, instance, private	u	297810305698014149	-
-_private.TDA.Persistence.IndexDiagram.0.TDA.Persistence.indexPoint	definition, private	u	15896072814744651275	5021992017829593489
-_private.TDA.Persistence.IndexDiagram.0.TDA.Persistence.indexPoint._proof_1	theorem, generated auxiliary, private	-	4581056023957447013	-
 _private.TDA.Persistence.PersistenceMeasureEssentialContent.0.TDA.Persistence.RectangleMeasure.preimage_mem_intervals	theorem, private	-	2820613272073514194	-
-_private.TDA.Persistence.RealInterleaving.0.TDA.Persistence.RealShift.reindexIso	definition, private	u,w	10597289198318280503	14195267223475500234
-_private.TDA.Persistence.RealInterleaving.0.TDA.Persistence.RealShift.reindexIso._proof_1	theorem, generated auxiliary, private	-	14054251985904648484	-
 _private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.columnReductionTraceAux	definition, private	u_1	11290078385302858491	8061786028791573739
 _private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.columnReductionTraceAux._f	definition, generated auxiliary, private	u_1	5504070960659791960	6312309579616338844
 _private.TDA.Persistence.Reduction.ColumnReduction.0.TDA.Persistence.Reduction.columnReductionTraceAux.match_1	definition, generated auxiliary, private	u_1,u_2	11985771234677266603	8617566596072050236

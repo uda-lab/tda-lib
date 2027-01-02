@@ -363,11 +363,11 @@ and `CollapsesTo` have the same bodies. At the same TauCeti commit, its ordered 
 complex (`ChainComplex.lean`, `InducedChainMap.lean` and `Subdivision/Chain.lean` in the same
 directory) has no free pair, no deletion of a face from a complex and no collapse of complexes;
 there, deleting a vertex or a tuple entry gives a boundary term, and a simplex collapses when a
-simplicial map is not injective on it. At the same commit, as found in the review of #1115
-(F-B18-6), TauCeti has more collapse declarations than the four above, under
+simplicial map is not injective on it. At the same commit, TauCeti has more collapse
+declarations than the four above, under
 `TauCeti/AlgebraicTopology/SimplicialComplex/Collapse/`. `Certificate.lean` has a checker
 that works with masks of generating faces, `checkMaskSteps`, with the soundness theorem
-`collapsesTo_ofMasks_of_checkMaskSteps`; the review records soundness only, where the
+`collapsesTo_ofMasks_of_checkMaskSteps`; no completeness theorem for it was found, where the
 checker `checkSteps` here works on a table of all faces and has soundness
 (`collapsesTo_of_checkSteps`) and completeness (`exists_checkSteps_of_collapsesTo`,
 `collapsesTo_iff_exists_checkSteps`) in `TDA.Simplicial.CollapseCertificate`.

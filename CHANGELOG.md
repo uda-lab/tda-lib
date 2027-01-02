@@ -109,7 +109,10 @@ cross-version compatibility promise.
   `exists_positiveSlope_candidate_dominating` is the resulting domination by a candidate point.
 - `SupportInterval.map` is the linear map between supported fibers at any two indices.
 - `CoordinateShift.reindexIso` identifies pointwise-equal reindexings of a persistence module.
+- `RealShift.reindexIso` identifies pointwise-equal real reindexings of a persistence module.
 - `FiniteInterval.alive_middle` preserves interval membership between live endpoints.
+- `indexPoint` maps finite index-bar endpoints through a grid and sends terminal death `N` to
+  `⊤`; `indexPoint_positive` proves strict endpoint order when the grid is strictly monotone.
 - `TDA.Persistence.MatrixPresentationSliceTemplateLabels` reindexes slice templates to client
   occurrence labels. `MatrixPresentation.SliceBarcodeTemplate.finitePart_toDiagram` identifies
   the finite part of an evaluated template with its finite-token endpoint multiset when every
@@ -132,10 +135,10 @@ cross-version compatibility promise.
   `weightedSliceBottleneck_active_cost_on_cell` to fresh client labels and keeps its cost equal
   to the actual ordinary bottleneck at two parameters of one joint sign cell.
 - `TDAFrontier.Persistence.Morse.Optimal.HardnessEmit` adds natural-number emitters for the
-  B7 patch stream and the rooted, size-bucketed face list of `toWire`, with polynomial-time
-  certificates under unary IDs. `rawEmit_eq` identifies the raw stream with
-  `(Patch.emit s).map Patch.Record.ids`, and `toWire_faces_eq_rawRootedFaces` identifies the
-  rooted bucket list with the faces of `toWire`.
+  record stream of `TDA.Simplicial.Patch.emit` and the rooted, size-bucketed face list of
+  `toWire`, with polynomial-time certificates under unary IDs. `rawEmit_eq` identifies the raw
+  stream with `(Patch.emit s).map Patch.Record.ids`, and `toWire_faces_eq_rawRootedFaces`
+  identifies the rooted bucket list with the faces of `toWire`.
 
 - `TDAFrontier.Persistence.Morse.Optimal.Hardness` defines the vertex-cover reduction `reduceVC`
   to rooted Morse wires through the dense graph of a source graph, proves that it preserves
@@ -168,7 +171,7 @@ cross-version compatibility promise.
 - The ordered-face chain-complex API exposes `swapDeletion`, `deletedFace_twice`, and
   `doubleTerm`, with involution, distinctness, pair cancellation, boundary expansion, and total
   cancellation theorems.
-- Nineteen root headline results use statement-only Comparator contracts. Coverage matches each
+- Twenty root headline results use the statement-only Comparator contract. Coverage matches each
   challenge theorem to its production statement, Comparator checks the solution and permitted
   axioms, and `scripts/comparator/closure-record.tsv` hashes reachable project declaration types
   and non-theorem values.
@@ -187,6 +190,8 @@ cross-version compatibility promise.
   `essentialPoint`, and `realInterleaving` gives `RealInterleaving ε M N`
   from a labeled cost below `ε`. `TDA.Persistence.LabeledOccurrenceInterleavingExamples` applies
   it to fresh interval families, with `clientInterleaving` a `1`-interleaving.
+- `CoordinateGrid.floorArrow` exposes the canonical costructured arrow from the greatest lower
+  grid point to a real grade.
 - Shared Reeb wire encodings and raw arithmetic in
   `TDAFrontier.Reeb.Complexity.Encoding` provide
   polynomial-time certificates for fraction, radius and strict-grid scans, signed fraction
@@ -420,8 +425,8 @@ cross-version compatibility promise.
   private implementation lemma,
   including ragged rows and `a = 0`; `replicatedColumn` retains its row-local `getD j false`
   lookup. The public `parityWire_poly` theorem certifies the exact `parityWire a` from
-  `XORSAT.encoding` to H8's
-  right-nested output encoding `encEq` on every typed `XORSAT.System`, for each fixed `a`.
+  `XORSAT.encoding` to the right-nested equation-wire encoding `encEq` on every typed
+  `XORSAT.System`, for each fixed `a`.
 
 - `TDAFrontier.Simplicial.Localization.GapSource` defines the GapLin promise `parityGap a` with
   completeness `1 - 1 / (8 * a)` and soundness `3 / 4`. `parity_reduction` uses the exact
@@ -818,21 +823,23 @@ cross-version compatibility promise.
   `wireCertificateCheck_poly` certifies this exact checker under `encProd encPair encBits` to
   `encBool`.
 
-- Part 3 of Issue #1694 defines the total `verify` wrapper, proves its parser/checker/padding
-  characterization and exact quadratic witness-length characterization, and establishes
+- `TDAFrontier.Persistence.InterleavingComplexity.Membership` defines the total `verify`
+  wrapper, proves its parser/checker/padding characterization and exact quadratic
+  witness-length characterization, and establishes
   `problem ∈ NP encPair`. Proof-level fixtures cover empty, one-generator, repeated-generator,
   short-prefix, malformed-row, zero-denominator and unsupported-coefficient cases, including the
   corrected exact input/witness lengths 7/128, 349/245000 and 691/957728.
 
 - `TDAFrontier.Persistence.InterleavingComplexity.Hardness` adds the injective
   `encMask` serialization for dimension-tagged Boolean masks and the stage carrier encodings.
-  `denseNames_eq_distinctVars` and `denseFormula_matches_denseRelabel` identify I11's numbering
-  with Frontier's first-occurrence relabeling; `emit_eq_emitMask_of_syntax` identifies I11's
-  valid-CNF emitter with the concrete mask emitter. The TDA bridge `denseFormula_index_eq_idxOf`
+  `denseNames_eq_distinctVars` and `denseFormula_matches_denseRelabel` identify the variable
+  numbering of the library's `denseNames` and `denseFormula` with Frontier's first-occurrence
+  relabeling; `emit_eq_emitMask_of_syntax` identifies the library's emitter `emit` on valid CNF
+  syntax with the concrete mask emitter. The TDA bridge `denseFormula_index_eq_idxOf`
   exposes the index equation needed for that comparison.
 
 - `TDAFrontier.Persistence.InterleavingComplexity.Hardness` proves `cnfToMask_poly`, a
-  polynomial-time certificate for I11's total CNF-to-mask encoder `maskOf` from `encCNF` to
+  polynomial-time certificate for the library's total CNF-to-mask encoder `maskOf` from `encCNF` to
   `encOption encMask`. The TDA equations `tests_allowA_eq`, `tests_allowB_eq`, `tests_must_eq`,
   `corner_banF_eq` and `corner_banG_eq` state the masks of `tests` and `corner` at natural
   indices through `literalCode`, `testsAllowANat`, `testsAllowBNat`, `testsMustNat`,
@@ -963,12 +970,12 @@ cross-version compatibility promise.
   records in row, column and pad order. `emitColumnPorts_nil`, `emitColumnPorts_cons`,
   `emitColumns_nil`, `emitColumns_cons` and `emit_eq` expose its occurrence and column
   recursion. `emit_ids` bounds each record's sorted IDs; `decoded_nodup` proves the decoded
-  face list has no duplicates, and `decoded_faces` equates its `toFinset` with the B3 face
-  set after relabelling by `Fin.val`. `emit_length` gives the exact record count.
+  face list has no duplicates, and `decoded_faces` equates its `toFinset` with the faces
+  of `complex s.ports` after relabelling by `Fin.val`. `emit_length` gives the exact record count.
 
 - Tagged serialization and linear charge bounds for sparse port streams in
   `TDA.Simplicial.Patch.WordCost`. `parseWire_serialize`, `run_fst`, `run_columnCount`, and
-  `run_wire_roundtrip` connect the parser and stream to B7 emission;
+  `run_wire_roundtrip` connect the parser and stream to `emit`;
   `parseRecord_encodeRecord_append` gives the record parser roundtrip with an appended suffix;
   `run_wire_length` counts
   record tags and vertex words. For declared rows `r`, columns `c`, and occurrences `N`,
@@ -988,7 +995,7 @@ cross-version compatibility promise.
   For one column with 20 occurrences, the returned work plus the counted decoder work is
   `115293 > 4096 * 24 = 98304`, so the earlier constant is insufficient. The evaluator retains
   column and occurrence counts without a second indexed mass traversal. `oracle_decode` applies
-  B6's rank recovery to the retained count. `run_correctness` proves the face-set, parser and
+  `recover_rank` to the retained count. `run_correctness` proves the face-set, parser and
   work facts unconditionally, and uses the single ordinary F₂ `beta2` answer contract to decode
   the matrix rank for that same duplicate-free emitted complex.
 
@@ -1148,7 +1155,7 @@ cross-version compatibility promise.
   `activeBit` uses natural-number endpoint positions, with `activeBit_iff` and
   `activeBit_roundCell_iff` connecting its result to token support and rounded cells.
   `reachSeed` records active equality and incidence, `reachStep` adds one pivot, and
-  `reachTable` folds the first `min k (tokens L).length` pivots in the R2 token order.
+  `reachTable` folds the first `min k (tokens L).length` pivots in the order of `tokens L`.
   `reachTable_zero`, `reachTable_succ`, `reachTable_seed_entry` and `reachStep_entry`
   specify the seed and one-pivot equations. `reachTable_shape`, `reachTable_inactive_entry`
   and `reachTable_entry_symm` specify the table; `linkedBit` reads its final entry, with

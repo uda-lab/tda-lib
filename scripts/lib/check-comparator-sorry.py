@@ -13,7 +13,7 @@ from pathlib import Path
 
 COMMANDS = {
     "abbrev", "attribute", "axiom", "builtin_initialize", "class", "def", "end",
-    "example", "export", "import", "inductive", "initialize", "instance", "lemma",
+    "example", "export", "import", "include", "inductive", "initialize", "instance", "lemma",
     "macro", "mutual", "namespace", "notation", "opaque", "open", "section", "set_option",
     "structure", "syntax", "theorem", "universe", "variable",
 }
@@ -99,6 +99,19 @@ def command_start(code: str) -> tuple[re.Match[str], str, list[re.Match[str]]] |
                      and not match.group("kind").startswith("#")):
         return None
     return match, code[match.end():].strip(), modifiers
+
+
+def is_attribute_instance_modifier(code: str, token_start: int) -> bool:
+    """Recognize the `instance` modifier in Lean's `attribute [instance]` command."""
+    command = command_start(code)
+    if not command or command[0].group("kind") != "attribute":
+        return False
+    rest_start = command[0].end()
+    match = re.match(r"\s*\[\s*instance(?=\s|\])", code[rest_start:])
+    if not match:
+        return False
+    instance_start = rest_start + match.start() + match.group(0).find("instance")
+    return token_start == instance_start
 
 
 def modifier_prefix_only(code: str) -> bool:
@@ -516,6 +529,8 @@ def check_file(path: Path, root: Path, scanner: Path,
             elif (token in COMMANDS or token.startswith("#")) and (
                 word.start() != command_columns.get(line_no)
             ):
+                if token == "instance" and is_attribute_instance_modifier(code, word.start()):
+                    continue
                 errors.append(f"{path}:{line_no}: unexpected command keyword {token}")
         if VISIBILITY_WORD.search(rows_without_modifiers.get(line_no, code)):
             errors.append(

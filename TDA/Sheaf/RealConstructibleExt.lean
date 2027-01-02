@@ -38,7 +38,7 @@ on `ℝ` (`TDA.Sheaf.RealConstructible`).
 * `ext_extension_eq_zero_of_two_le`: `Ext^n(Φ M, Φ N) = 0` for `n ≥ 2`, and
   `ext_constructible_eq_zero_of_two_le`: `Ext^n(F, G) = 0` for `n ≥ 2` for all sheaves `F` and
   `G` constructible for the breakpoints of `p`, with `Ext` computed in all sheaves of
-  `k`-modules on `ℝ` (transport along D1's unit `sectionsExtensionIso`).
+  `k`-modules on `ℝ` (transport along the unit `sectionsExtensionIso`).
 
 The diagrams are arbitrary: no finite-dimensionality is assumed. The `Ext` groups are those of
 Mathlib's `Abelian.Ext` for instances `HasExt.{0}` of the two categories, which hold by
