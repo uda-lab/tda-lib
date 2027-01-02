@@ -55,6 +55,13 @@ DECL_PREFIX = "COMPARATOR_CLOSURE_DECL\t"
 UNRESOLVED_PREFIX = "COMPARATOR_CLOSURE_UNRESOLVED\t"
 SUMMARY_PREFIX = "COMPARATOR_CLOSURE_SUMMARY\t"
 NAME = re.compile(r"TDA(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)+")
+# Lake's exit status for `lake build --no-build` when some job would have to run a build
+# (`noBuildCode` in the toolchain's Lake/Build/Run.lean).
+NO_BUILD_EXIT = 3
+# A job line of Lake's build monitor, e.g. `✖ [12/40] Building Mathlib.Order.Basic (1.2s)`.
+MONITOR_JOB = re.compile(r"^✖ \[\d+/\d+\]( \(Optional\))? [A-Z][a-z]+ (.+?)(?: \([0-9.]+m?s\))?$")
+MODULE_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 
 class ClosureError(Exception):
@@ -217,6 +224,10 @@ def pretty_script(package: Package, names: list[str]) -> str:
     return "\n".join(lines)
 
 
+def build_targets(package: Package) -> list[str]:
+    return [package.production, package.challenge]
+
+
 def pretty_dump(repo: Path, package: Package, names: list[str], *,
                 build: bool = True) -> dict[str, tuple[str, str]]:
     scratch = repo / ".agents/scratch"
@@ -227,8 +238,7 @@ def pretty_dump(repo: Path, package: Package, names: list[str], *,
     try:
         if build:
             build_result = subprocess.run(
-                [str(repo / "scripts/lean.sh"), "lake", "build", package.production,
-                 package.challenge],
+                [str(repo / "scripts/lean.sh"), "lake", "build", *build_targets(package)],
                 cwd=project, capture_output=True, text=True, check=False,
             )
             if build_result.returncode != 0:
@@ -272,6 +282,100 @@ def package_directory(name: str) -> str:
     if not match:
         raise ClosureError(f"base Lake manifest has an unsupported package name: {name!r}")
     return match.group(1) or match.group(2)
+
+
+def lean_files(directory: Path) -> set[str]:
+    """Relative paths of the Lean files below `directory`, outside hidden directories such as
+    `.lake` and `.git`."""
+    found: set[str] = set()
+    for current, directories, files in os.walk(directory):
+        directories[:] = [name for name in directories if not name.startswith(".")]
+        relative = Path(current).relative_to(directory)
+        found.update((relative / name).as_posix() for name in files if name.endswith(".lean"))
+    return found
+
+
+def provides(files: set[str], module: str) -> bool:
+    """Whether a file set holds the source of `module` under some source directory."""
+    relative = "/".join(module.split(".")) + ".lean"
+    return relative in files or any(path.endswith("/" + relative) for path in files)
+
+
+def require_prebuilt_dependencies(base_tree: Path, package: Package) -> None:
+    """Fail unless the base build would compile only modules of the base worktree itself.
+
+    `lake build --no-build` on the base build targets restores what the Lake artifact cache
+    holds and compiles nothing. It lists each job that would have to run while every job it
+    depends on succeeded, so a dependency that would be built always contributes a listed job.
+    Each listed job must be a module whose source lies in the base worktree outside `.lake/` and
+    in no dependency checkout; any other job stops the comparison before the base build.
+    """
+    project = base_tree / package.project
+    targets = build_targets(package)
+    try:
+        probe = subprocess.run(
+            [str(base_tree / "scripts/lean.sh"), "lake", "build", "--no-build", *targets],
+            cwd=project, capture_output=True, check=False,
+        )
+    except OSError as error:
+        raise ClosureError(f"could not run lake build --no-build in the base worktree: {error}") from None
+    if probe.returncode == 0:
+        return
+    output = ANSI_ESCAPE.sub("", (probe.stdout + b"\n" + probe.stderr).decode("utf-8", "replace"))
+    jobs: list[str] = []
+    listing = False
+    for line in output.splitlines():
+        match = MONITOR_JOB.match(line)
+        if match and not match.group(1):
+            jobs.append(match.group(2))
+        elif not match and line.startswith("✖"):
+            jobs.append(line)  # an unrecognised job line can never be attributed
+        if line == "Some required targets logged failures:":
+            listing = True
+        elif listing and line.startswith("- "):
+            jobs.append(line[2:].strip())
+        else:
+            listing = False
+    if probe.returncode != NO_BUILD_EXIT or not jobs:
+        raise ClosureError(
+            f"lake build --no-build {' '.join(targets)} in the base worktree exited with "
+            f"{probe.returncode}, not with {NO_BUILD_EXIT} and a list of jobs to build; the base "
+            f"tree is not built: {output[-3000:]}"
+        )
+    try:
+        manifest = json.loads((project / "lake-manifest.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ClosureError(f"cannot read base Lake manifest: {error}") from None
+    dependencies = []
+    for entry in manifest.get("packages", []) if isinstance(manifest, dict) else []:
+        if isinstance(entry, dict) and entry.get("type") == "git":
+            name, revision = entry.get("name"), entry.get("rev")
+            if not isinstance(name, str) or not name or not isinstance(revision, str):
+                raise ClosureError(f"base Lake manifest has a malformed package entry: {entry!r}")
+            dependencies.append((name, revision,
+                                 lean_files(project / ".lake/packages" / package_directory(name))))
+    local = lean_files(base_tree)
+    blocking = []
+    for job in dict.fromkeys(jobs):
+        owners = [f"{name} {revision}" for name, revision, files in dependencies
+                  if MODULE_NAME.fullmatch(job) and provides(files, job)]
+        if owners:
+            blocking.append(f"{job} (package {', '.join(owners)})")
+        elif not MODULE_NAME.fullmatch(job) or not provides(local, job):
+            blocking.append(f"{job} (not a module of the base worktree)")
+    if blocking:
+        directory = f"{package.project}/" if package.project else "the checkout root"
+        raise ClosureError(
+            "the base build would build these jobs that are not modules of the base worktree, "
+            "and no dependency is built from source: " + "; ".join(blocking[:10])
+            + (f"; and {len(blocking) - 10} more" if len(blocking) > 10 else "")
+            + ". The base worktree restores dependency artifacts only from the Lake artifact "
+            "cache (LAKE_CACHE_DIR). To store them there, run in a checkout of the base commit "
+            "whose dependency builds are present (after scripts/bootstrap.sh), from "
+            f"{directory} and with the same LAKE_CACHE_DIR: scripts/lean.sh lake build "
+            f"--no-build {' '.join(targets)}. It lists that checkout's own unbuilt modules and "
+            "exits 3; the dependency artifacts it finds are stored all the same. Then retry."
+        )
 
 
 def prepare_base_worktree(repo: Path, base_tree: Path, package: Package) -> None:
@@ -473,6 +577,35 @@ def command_update(args: argparse.Namespace) -> int:
     return 0
 
 
+def remove_base_worktree(repo: Path, parent: Path, base_tree: Path) -> list[str]:
+    """Remove the temporary base worktree and its parent directory; return what failed."""
+    problems = []
+    try:
+        listed = subprocess.run(["git", "worktree", "list", "--porcelain", "-z"],
+                                cwd=repo, capture_output=True, check=False)
+        registered = any(
+            Path(os.fsdecode(entry[len(b"worktree "):])).resolve() == base_tree.resolve()
+            for entry in listed.stdout.split(b"\0") if entry.startswith(b"worktree ")
+        )
+        if listed.returncode != 0 or registered or base_tree.exists():
+            removal = subprocess.run(["git", "worktree", "remove", "--force", str(base_tree)],
+                                     cwd=repo, capture_output=True, check=False)
+            if removal.returncode != 0 and (registered or listed.returncode != 0):
+                problems.append(
+                    f"could not remove the temporary base worktree {base_tree}: "
+                    f"{removal.stderr.decode('utf-8', 'replace').strip()}"
+                )
+    except OSError as error:
+        problems.append(f"could not remove the temporary base worktree {base_tree}: {error}")
+    try:
+        shutil.rmtree(parent)
+    except FileNotFoundError:
+        pass
+    except OSError as error:
+        problems.append(f"could not remove the temporary directory {parent}: {error}")
+    return problems
+
+
 def command_diff(args: argparse.Namespace) -> int:
     repo = Path(args.repo)
     package = PACKAGES[args.package]
@@ -503,6 +636,7 @@ def command_diff(args: argparse.Namespace) -> int:
     if changed_names:
         parent = Path(tempfile.mkdtemp(prefix="comparator-closure-diff-", dir=repo / ".agents/scratch"))
         base_tree = parent / "base"
+        status = 0
         try:
             add = subprocess.run(
                 ["git", "worktree", "add", "--detach", str(base_tree), commit],
@@ -511,17 +645,16 @@ def command_diff(args: argparse.Namespace) -> int:
             if add.returncode != 0:
                 raise ClosureError(f"could not create temporary base worktree: {add.stderr.strip()}")
             prepare_base_worktree(repo, base_tree, package)
+            require_prebuilt_dependencies(base_tree, package)
             base_pretty = pretty_dump(base_tree, package, changed_names)
             current_pretty = pretty_dump(repo, package, changed_names, build=False)
-        except (ClosureError, OSError) as error:
-            return fail(f"ERROR: could not compare printed closure declarations with {args.base}: {error}")
+        except (ClosureError, OSError, UnicodeError) as error:
+            status = fail(f"ERROR: could not compare printed closure declarations with {args.base}: {error}")
         finally:
-            if base_tree.exists():
-                subprocess.run(
-                    ["git", "worktree", "remove", "--force", str(base_tree)],
-                    cwd=repo, capture_output=True, text=True, check=False,
-                )
-            shutil.rmtree(parent, ignore_errors=True)
+            for problem in remove_base_worktree(repo, parent, base_tree):
+                status = fail(f"ERROR: {problem}")
+        if status != 0:
+            return status
 
     for name in sorted(old.keys() | rows.keys()):
         before = old.get(name)

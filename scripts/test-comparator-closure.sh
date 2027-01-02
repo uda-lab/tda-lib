@@ -480,6 +480,172 @@ if [ -e "$tmp/decoy-index" ]; then
 fi
 echo 'PASS [Frontier diff with caller GIT_DIR and GIT_INDEX_FILE passes the recorded-base preflight, reaches the current-side build stub without either variable, and leaves the decoy index absent]'
 
+# diff <base> first runs `lake build --no-build` on the base build targets and builds the base
+# tree only when every job it lists is a module of the base worktree; a dependency module or
+# any other job stops it before any build. The temporary worktree and its directory are removed.
+python3 - "$tmp/scripts/lib/comparator-closure-record.py" "$tmp/diff-dependencies" <<'PY'
+import argparse, contextlib, importlib.util, io, json, os, pathlib, subprocess, sys
+module_path, scratch = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+scratch.mkdir()
+# Git here acts only on repositories created below `scratch`: no inherited git variables, no
+# global or system configuration, no repository discovery above `scratch`, no template copied
+# into a new repository and no hook run, for these calls and those of the module under test.
+for key in [key for key in os.environ if key.startswith("GIT_")]:
+    del os.environ[key]
+os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                  GIT_CEILING_DIRECTORIES=str(scratch), GIT_TEMPLATE_DIR="",
+                  GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.hooksPath",
+                  GIT_CONFIG_VALUE_0=os.devnull)
+spec = importlib.util.spec_from_file_location("closure_record", module_path)
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+
+def git(directory, *args):
+    return subprocess.run(["git", "-C", str(directory), *args], check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+def require_own_repository(directory):
+    top = pathlib.Path(git(directory, "rev-parse", "--show-toplevel")).resolve()
+    git_dir = pathlib.Path(git(directory, "rev-parse", "--absolute-git-dir")).resolve()
+    if top != directory.resolve() or scratch.resolve() not in git_dir.parents:
+        raise AssertionError(f"{directory} is not the root of a fixture repository")
+
+def commit_all(directory):
+    require_own_repository(directory)
+    git(directory, "config", "user.name", "fixture")
+    git(directory, "config", "user.email", "fixture@example.invalid")
+    git(directory, "add", "-A")
+    git(directory, "commit", "-qm", "fixture")
+    return git(directory, "rev-parse", "HEAD")
+
+repo = scratch / "repo"
+package = repo / ".lake/packages/fake"
+package.mkdir(parents=True)
+git(package, "init", "-q")
+(package / "Fake.lean").write_text("def fakeValue : Nat := 1\n")
+# A dependency module below a source directory of its package.
+(package / "src/Fake").mkdir(parents=True)
+(package / "src/Fake/Deep.lean").write_text("def deepValue : Nat := 1\n")
+revision = commit_all(package)
+git(scratch, "clone", "-q", "--", str(package), str(repo / "frontier/.lake/packages/fake"))
+git(repo, "init", "-q")
+(repo / ".gitignore").write_text(".lake/\n/.agents/\n")
+(repo / "TDA.lean").write_text("import Fake\n")
+(repo / "TDA").mkdir()
+(repo / "TDA/Sub.lean").write_text("import Fake.Deep\n")
+(repo / "ComparatorStatements").mkdir()
+(repo / "ComparatorStatements/Challenge.lean").write_text("import TDA\n")
+(repo / "frontier/TDAFrontier.lean").write_text("import TDA\n")
+(repo / "lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "git", "name": "fake", "rev": revision, "subDir": None}
+]}))
+# Lake keeps the package named «fake» in the directory `fake`.
+(repo / "frontier/lake-manifest.json").write_text(json.dumps({"packages": [
+    {"type": "git", "name": "«fake»", "rev": revision, "subDir": None},
+    {"type": "path", "name": "TDA", "dir": ".."},
+]}))
+for record in ("scripts/comparator", "frontier/scripts/comparator"):
+    (repo / record).mkdir(parents=True)
+    (repo / record / "closure-record.tsv").write_text("TDA.X\tdefinition\t\tt0\tv0\n")
+wrapper = repo / "scripts/lean.sh"
+wrapper.write_text("""#!/usr/bin/env bash
+printf '%s %s\\n' "${PWD##*/}" "$*" >>"$FIXTURE_LAKE_LOG"
+case "$*" in
+  'lake build --no-build '*)
+    printf '%b' "$FIXTURE_NO_BUILD_OUTPUT"
+    if [ -n "$FIXTURE_LOCK_BASE" ]; then git worktree lock "$(git rev-parse --show-toplevel)"; fi
+    exit "$FIXTURE_NO_BUILD_STATUS" ;;
+  'lake build '*) exit 0 ;;
+  'lake env lean '*) printf 'TDA.X\\tNat\\t1\\n' >"$TDA_CLOSURE_PRETTY_OUT"; exit 0 ;;
+esac
+exit 97
+""")
+wrapper.chmod(0o755)
+commit_all(repo)
+output = scratch / "lean.out"
+output.write_text("COMPARATOR_CLOSURE_DECL\tTDA.X\tdefinition\t\tt0\tv1\tTDA.T\n"
+                  "COMPARATOR_CLOSURE_SUMMARY\t1\t1\n")
+log = scratch / "lake.log"
+os.environ["FIXTURE_LAKE_LOG"] = str(log)
+ROOT_PROBE = "base lake build --no-build TDA ComparatorStatements.Challenge"
+ROOT_BUILD = "base lake build TDA ComparatorStatements.Challenge"
+FRONTIER_PROBE = "frontier lake build --no-build TDAFrontier FrontierComparatorStatements.Challenge"
+FRONTIER_BUILD = "frontier lake build TDAFrontier FrontierComparatorStatements.Challenge"
+
+def lake_output(*jobs):
+    lines = [f"✖ [{index}/{len(jobs)}] {verb} {job}\\nerror: target is out-of-date and needs to be rebuilt"
+             for index, (verb, job) in enumerate(jobs)]
+    return "\\n".join([*lines, "Some required targets logged failures:",
+                      *(f"- {job}" for _verb, job in jobs)]) + "\\n"
+
+def run_diff(no_build_status, no_build_output="", package="root", lock_base=""):
+    log.write_text("")
+    os.environ.update(FIXTURE_NO_BUILD_STATUS=str(no_build_status),
+                      FIXTURE_NO_BUILD_OUTPUT=no_build_output, FIXTURE_LOCK_BASE=lock_base)
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        status = module.command_diff(argparse.Namespace(repo=str(repo), base="HEAD",
+                                                        output=str(output), package=package))
+    if lock_base:
+        assert "could not remove the temporary base worktree" in err.getvalue(), err.getvalue()
+        registered = [line[len("worktree "):] for line in git(repo, "worktree", "list", "--porcelain")
+                      .splitlines() if line.startswith("worktree ")][1:]
+        assert len(registered) == 1, registered
+        git(repo, "worktree", "unlock", registered[0])
+        git(repo, "worktree", "prune")
+    if len(git(repo, "worktree", "list").splitlines()) != 1:
+        raise AssertionError("temporary base worktree is still registered")
+    if list((repo / ".agents/scratch").glob("comparator-closure-diff-*")):
+        raise AssertionError("temporary base worktree directory was not removed")
+    return status, out.getvalue(), err.getvalue(), log.read_text().splitlines()
+
+status, out, err, calls = run_diff(3, lake_output(("Building", "Fake"), ("Building", "TDA")))
+assert status == 1, (status, out, err)
+assert f"Fake (package fake {revision})" in err and "no dependency is built from source" in err, err
+assert "TDA (" not in err, err
+assert calls == [ROOT_PROBE], calls
+print("PASS [base diff stops before any build when a dependency module would be built]")
+
+status, out, err, calls = run_diff(3, lake_output(("Running", "fake:extraDep")))
+assert status == 1 and "fake:extraDep (not a module of the base worktree)" in err, (status, err)
+assert calls == [ROOT_PROBE], calls
+status, out, err, calls = run_diff(1, lake_output(("Building", "TDA")))
+assert status == 1 and "exited with 1, not with 3 and a list of jobs to build" in err, (status, err)
+assert calls == [ROOT_PROBE], calls
+status, out, err, calls = run_diff(3, "✖ unexpected\n")
+assert status == 1 and "✖ unexpected (not a module of the base worktree)" in err, (status, err)
+assert calls == [ROOT_PROBE], calls
+print("PASS [base diff stops before any build on an unattributed job or status]")
+
+for no_build_status, no_build_output in (
+        (0, ""), (3, lake_output(("Building", "TDA"), ("Building", "ComparatorStatements.Challenge")))):
+    status, out, err, calls = run_diff(no_build_status, no_build_output)
+    assert status == 0, (status, out, err)
+    assert calls[:2] == [ROOT_PROBE, ROOT_BUILD], calls
+    assert "COMPARATOR CLOSURE DIFF: TDA.X (definition)" in out, out
+    assert "pretty-printed value: same" in out, out
+print("PASS [base diff builds the base tree when only its own modules need building]")
+
+# Checking the Frontier project, a module of the root package (the path dependency `..`) is a
+# module of the base worktree; a module found in a dependency checkout is not.
+status, out, err, calls = run_diff(
+    3, lake_output(("Building", "TDA.Sub"), ("Building", "TDAFrontier"), ("Building", "Fake.Deep")),
+    package="frontier")
+assert status == 1 and f"Fake.Deep (package «fake» {revision})" in err, err
+assert "TDA.Sub (" not in err and "TDAFrontier (" not in err, err
+assert calls == [FRONTIER_PROBE], calls
+status, out, err, calls = run_diff(
+    3, lake_output(("Building", "TDA"), ("Building", "TDA.Sub"), ("Building", "TDAFrontier")),
+    package="frontier")
+assert status == 0 and calls[:2] == [FRONTIER_PROBE, FRONTIER_BUILD], (status, err, calls)
+print("PASS [Frontier base diff checks the Frontier base build the same way]")
+
+status, out, err, calls = run_diff(0, lock_base="1")
+assert status == 1 and "COMPARATOR CLOSURE DIFF" not in out, (status, out, err)
+print("PASS [base diff reports a temporary worktree it could not remove]")
+PY
+
 # The Frontier package: its record contains the TDA and TDAFrontier declarations its targets
 # reach, and a changed TDAFrontier definition fails the check.
 write_fixture

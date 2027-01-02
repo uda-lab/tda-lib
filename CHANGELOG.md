@@ -178,6 +178,7 @@ cross-version compatibility promise.
   solution and permitted axioms, and `scripts/comparator/closure-record.tsv` hashes reachable
   project declaration types and non-theorem values. The two remaining headline results are
   definitions and are exempt.
+- Comparator `diff <base>` fails before its base build when dependency artifacts are missing.
 - The Frontier headline `TDA.Reeb.Complexity.gi_to_reeb` uses a statement-only Comparator
   contract in `frontier/comparator-statements.json`, with its closure record in
   `frontier/scripts/comparator/closure-record.tsv`; `scripts/check.sh --frontier` runs both. The
