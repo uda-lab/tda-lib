@@ -233,6 +233,7 @@ mkdir -p "$sol/FrontierComparatorStatements/Solution"
 printf '%s\n' 'import FrontierComparatorStatements.Solution.Target' \
   > "$sol/FrontierComparatorStatements/Solution.lean"
 cat > "$sol/FrontierComparatorStatements/Solution/Target.lean" <<'LEAN'
+import Lean
 namespace ComparatorStatement.TDA.Fixture
 theorem target : True := trivial
 set_option debug.proofAsSorry true in
