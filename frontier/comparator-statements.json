@@ -2,7 +2,25 @@
   "challenge_module": "FrontierComparatorStatements.Challenge",
   "solution_module": "FrontierComparatorStatements.Solution",
   "theorem_names": [
-    "ComparatorStatement.TDA.Reeb.Complexity.gi_to_reeb"
+    "ComparatorStatement.TDA.Reeb.Complexity.gi_to_reeb",
+    "ComparatorStatement.TDA.Reeb.Complexity.reeb_to_gi",
+    "ComparatorStatement.TDA.Reeb.Complexity.reeb_mem_NP",
+    "ComparatorStatement.TDA.Reeb.Complexity.merge_mem_NP",
+    "ComparatorStatement.TDA.Reeb.Complexity.reeb_fourHeightUnitRadius_npHard",
+    "ComparatorStatement.TDA.Reeb.Complexity.merge_fourHeightUnitRadius_npHard",
+    "ComparatorStatement.TDA.Reeb.Complexity.reeb_npComplete",
+    "ComparatorStatement.TDA.Reeb.Complexity.merge_npComplete",
+    "ComparatorStatement.TDA.Persistence.InterleavingComplexity.one_mem_NP",
+    "ComparatorStatement.TDA.Persistence.InterleavingComplexity.one_npComplete",
+    "ComparatorStatement.TDA.Persistence.InterleavingComplexity.distancePromise_npHard",
+    "ComparatorStatement.TDA.Persistence.InterleavingComplexity.estimator_implies_P_eq_NP",
+    "ComparatorStatement.TDA.Simplicial.Localization.unit_poly",
+    "ComparatorStatement.TDA.Simplicial.Localization.unit_hard",
+    "ComparatorStatement.TDA.Simplicial.Localization.residual_gap_hard",
+    "ComparatorStatement.TDA.Simplicial.Localization.cycle_gap_hard",
+    "ComparatorStatement.TDA.Simplicial.Localization.approx_implies_P_eq_NP",
+    "ComparatorStatement.TDA.Simplicial.Localization.emitter_implies_P_eq_NP",
+    "ComparatorStatement.TDA.Persistence.Morse.Optimal.morse_hard"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]

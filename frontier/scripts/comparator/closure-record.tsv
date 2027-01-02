@@ -1,3 +1,146 @@
+TDA.Persistence.CoordinateInterleaving	structure/inductive	u,w	7376662110172653835	-
+TDA.Persistence.CoordinateInterleaving.mk	constructor	u,w	11856974207070533882	-
+TDA.Persistence.CoordinateShift.compIso	definition	u,w	1107379521145101890	635395080548554974
+TDA.Persistence.CoordinateShift.compIso._proof_1	theorem, generated auxiliary	-	8251804118867748690	-
+TDA.Persistence.CoordinateShift.reindexIso	definition	u,w	16617935912420053249	4355322692397431048
+TDA.Persistence.CoordinateShift.reindexIso._proof_1	theorem, generated auxiliary	-	6645130504768186819	-
+TDA.Persistence.CoordinateShift.shift	definition	u,w	15207591519487060688	3203296398896299611
+TDA.Persistence.CoordinateShift.shift._proof_1	theorem, generated auxiliary	u_1,u_2	3911020366837567600	-
+TDA.Persistence.CoordinateShift.shift._proof_2	theorem, generated auxiliary	u_1,u_2	2341499334173213785	-
+TDA.Persistence.CoordinateShift.transition	definition	u,w	16876056951788350742	16031858157441665923
+TDA.Persistence.CoordinateShift.transition._proof_1	theorem, generated auxiliary	-	5554227823751214783	-
+TDA.Persistence.CoordinateShift.transition._proof_2	theorem, generated auxiliary	-	14951951518883371568	-
+TDA.Persistence.CoordinateShift.transition._proof_3	theorem, generated auxiliary	u_1,u_2	11590551650989713554	-
+TDA.Persistence.CoordinateShift.translation	definition	-	5872848345240813146	7823011392193030494
+TDA.Persistence.CoordinateShift.translation._proof_1	theorem, generated auxiliary	-	18162779975015783992	-
+TDA.Persistence.GradedFree.GradedGenerators	structure/inductive	v,w	697754906386221250	-
+TDA.Persistence.GradedFree.GradedGenerators.Carrier	definition	v,w	13591977326475524863	12132262292374286495
+TDA.Persistence.GradedFree.GradedGenerators.grade	definition	v,w	13598844911204613225	3400730653790059239
+TDA.Persistence.GradedFree.GradedGenerators.mk	constructor	v,w	14268587359056074051	-
+TDA.Persistence.GradedFree.Presentation	structure/inductive	u,v,w	4889298625720172405	-
+TDA.Persistence.GradedFree.Presentation.generators	definition	u,v,w	85584606751982625	18395475012325239774
+TDA.Persistence.GradedFree.Presentation.mk	constructor	u,v,w	2269853737640661494	-
+TDA.Persistence.GradedFree.Presentation.ofRelations	definition	u,v,w	18352626580429191710	8080592605073752343
+TDA.Persistence.GradedFree.Presentation.presented	definition	u,v,w	2458057979968449070	14444233288445988668
+TDA.Persistence.GradedFree.Presentation.presented._proof_1	theorem, generated auxiliary	u_1,u_2,u_3	15184301244839070575	-
+TDA.Persistence.GradedFree.Presentation.relationMap	definition	u,v,w	8250513830653287145	1117400881997968608
+TDA.Persistence.GradedFree.Presentation.relations	definition	u,v,w	85584606751982625	14033869564626196869
+TDA.Persistence.GradedFree.fiber	definition	u,v,w	15751578258600622502	5344243426131563001
+TDA.Persistence.GradedFree.fiberEquiv	definition	u,v,w	8413925487434051011	14671267562776710757
+TDA.Persistence.GradedFree.fiberLift	definition	u,v,w,u_1	16491761520633266931	9995050650538633004
+TDA.Persistence.GradedFree.fiberLift._proof_1	theorem, generated auxiliary	u_1	11591012951133580246	-
+TDA.Persistence.GradedFree.fiberLift._proof_2	theorem, generated auxiliary	u_1	2744663728124194126	-
+TDA.Persistence.GradedFree.lift	definition	u,v,w	12667389072042238385	18310173680369292088
+TDA.Persistence.GradedFree.lift._proof_1	theorem, generated auxiliary	u_1,u_2	4784556285759435958	-
+TDA.Persistence.GradedFree.lift._proof_2	theorem, generated auxiliary	u_1,u_2,u_3	5191066295893873116	-
+TDA.Persistence.GradedFree.module	definition	u,v,w	15751453961689042759	8602674606541753007
+TDA.Persistence.GradedFree.module._proof_1	theorem, generated auxiliary	u_1,u_2,u_3	16809076174312909386	-
+TDA.Persistence.GradedFree.module._proof_2	theorem, generated auxiliary	u_1,u_2,u_3	1529321769462163713	-
+TDA.Persistence.GradedFree.module._proof_3	theorem, generated auxiliary	u_1,u_2,u_3	9361484496508303725	-
+TDA.Persistence.GradedFree.module._proof_4	theorem, generated auxiliary	u_1,u_2,u_3	11079601109471352358	-
+TDA.Persistence.GradedFree.module._proof_5	theorem, generated auxiliary	u_1,u_2,u_3	15971784253884705298	-
+TDA.Persistence.InterleavingComplexity.PairCode	definition	-	13787700963599611948	8733858599433113512
+TDA.Persistence.InterleavingComplexity.PointCode	definition	-	13787700963599611948	6477180606580616049
+TDA.Persistence.InterleavingComplexity.PresCode	definition	-	13787700963599611948	17890247097599525536
+TDA.Persistence.InterleavingComplexity.RatCode	definition	-	13787700963599611948	15167775788411503912
+TDA.Persistence.InterleavingComplexity.distancePromise	definition	-	8827302035760138268	18004237462695970480
+TDA.Persistence.InterleavingComplexity.distancePromise._proof_1	theorem, generated auxiliary	-	9537921173382730723	-
+TDA.Persistence.InterleavingComplexity.distancePromise_disjoint	theorem	-	12460184535236575102	-
+TDA.Persistence.InterleavingComplexity.encPair	definition	-	8250971550680245942	15057855728265144915
+TDA.Persistence.InterleavingComplexity.encPointCode	definition	-	18079986223117698555	4813311644241442934
+TDA.Persistence.InterleavingComplexity.encPresCode	definition	-	3600833181553353767	493944522773507171
+TDA.Persistence.InterleavingComplexity.encRatCode	definition	-	9966184435181224198	10435563409058437454
+TDA.Persistence.InterleavingComplexity.oneYes	definition	-	14770150332502415917	309375301667503021
+TDA.Persistence.InterleavingComplexity.pairHasDistance	definition	-	1182815466656201090	10801035951815744177
+TDA.Persistence.InterleavingComplexity.parse	definition	-	4430147576979279841	10634997852894025976
+TDA.Persistence.InterleavingComplexity.parsePresentation	definition	-	8242825415180649102	11019015626494626978
+TDA.Persistence.InterleavingComplexity.pointCodeValue	definition	-	3081849399381806645	13302358420605317832
+TDA.Persistence.InterleavingComplexity.problem	definition	-	1398036680009101683	9522714441799532941
+TDA.Persistence.InterleavingComplexity.ratCodeValue	definition	-	1796499602538269592	563228829860393643
+TDA.Persistence.MatrixPresentation	structure/inductive	u,v	5567442188836510263	-
+TDA.Persistence.MatrixPresentation.coefficients	definition	u,v	3138418166303549851	11289808274454817418
+TDA.Persistence.MatrixPresentation.generatorGrade	definition	u,v	18335914014148888824	3224347357473866803
+TDA.Persistence.MatrixPresentation.generators	definition	u,v	2299618643846414804	10808982928221857271
+TDA.Persistence.MatrixPresentation.mk	constructor	u,v	5631404652885234611	-
+TDA.Persistence.MatrixPresentation.relationGrade	definition	u,v	17067330848082841380	2669954735996546740
+TDA.Persistence.MatrixPresentation.relationVector	definition	u,v	15498747866410138676	6398085334634958767
+TDA.Persistence.MatrixPresentation.relationVector._proof_1	theorem, generated auxiliary	-	3755945432689621110	-
+TDA.Persistence.MatrixPresentation.relationVector._proof_2	theorem, generated auxiliary	u_1,u_2	2994012869983509190	-
+TDA.Persistence.MatrixPresentation.relations	definition	u,v	2299618643846414804	6317451331961543151
+TDA.Persistence.MatrixPresentation.toPresentation	definition	u,v	924035149803652516	5126526549265037694
+TDA.Persistence.Morse.MatchingInput.IsCover	definition	-	9747111453687491401	1871806303979289896
+TDA.Persistence.Morse.MatchingInput.IsMatching	definition	-	9855750205728594552	9111074497883963859
+TDA.Persistence.Morse.MatchingInput.IsTopologicalRank	definition	-	16379376843680782824	12154078475852505259
+TDA.Persistence.Morse.MatchingInput.Pairs	definition	-	15176914793036497612	11067447988661467102
+TDA.Persistence.Morse.MatchingInput.arrow	definition	-	7539871531761132647	15324807739390055158
+TDA.Persistence.Morse.MatchingInput.check	definition	-	6890981557035794716	3404011642804937911
+TDA.Persistence.Morse.MatchingInput.endpoints	definition	-	1931339994482411298	14474015753023753478
+TDA.Persistence.Morse.MatchingInput.instDecidableArrow	definition, instance	-	16145815821700074630	10002096559254381318
+TDA.Persistence.Morse.MatchingInput.instDecidableIsCover	definition, instance	-	13944601192333033217	3727088734151748227
+TDA.Persistence.Morse.MatchingInput.instDecidableIsMatching	definition, instance	-	13402341811821858084	803595614473066287
+TDA.Persistence.Morse.MatchingInput.instDecidableIsMatching._proof_1	theorem, generated auxiliary	-	16738064879793433987	-
+TDA.Persistence.Morse.MatchingInput.instDecidableIsTopologicalRank	definition, instance	-	187784471214258146	3877790050839906807
+TDA.Persistence.Morse.Optimal.MorseWire	definition	-	13787700963599611948	13891616176597824847
+TDA.Persistence.Morse.Optimal.decodeFaces	definition	-	12964872351621303881	326184654033270517
+TDA.Persistence.Morse.Optimal.encFace	definition	-	4522010836135465245	553314668126813169
+TDA.Persistence.Morse.Optimal.encFaces	definition	-	17820312094657800942	4108556361888586938
+TDA.Persistence.Morse.Optimal.encLengthFramedList	definition	u_1	12092578256631096473	5016315986222996018
+TDA.Persistence.Morse.Optimal.encMorse	definition	-	15739569656452646604	1268574005487747866
+TDA.Persistence.Morse.Optimal.listLengthPair	definition	u_1	11626967051303259503	4724973788031457509
+TDA.Persistence.Morse.Optimal.listLengthPair._proof_1	theorem, generated auxiliary	u_1	7737181866080711247	-
+TDA.Persistence.Morse.Optimal.morseYes	definition	-	7765200768431272124	11151846113509658903
+TDA.Persistence.PModule	definition	u,v,w	9401234286208902322	8215323105894353331
+TDA.Persistence.RationalPresentationInput.RawInput	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.RationalPresentationInput.RawInput.left	definition	-	15274021775619560393	10834560365793302323
+TDA.Persistence.RationalPresentationInput.RawInput.mk	constructor	-	784432170058602383	-
+TDA.Persistence.RationalPresentationInput.RawInput.right	definition	-	15274021775619560393	216335265310744451
+TDA.Persistence.RationalPresentationInput.RawPresentation	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.RationalPresentationInput.RawPresentation.coefficients	definition	-	7131912843359021641	8175913805619919314
+TDA.Persistence.RationalPresentationInput.RawPresentation.generatorCount	definition	-	8503506871091457189	12774618175560564390
+TDA.Persistence.RationalPresentationInput.RawPresentation.generatorGrade	definition	-	4825711317671178169	12280223645232849812
+TDA.Persistence.RationalPresentationInput.RawPresentation.mk	constructor	-	8116996228568260666	-
+TDA.Persistence.RationalPresentationInput.RawPresentation.relationCount	definition	-	8503506871091457189	6239422853032262172
+TDA.Persistence.RationalPresentationInput.RawPresentation.relationGrade	definition	-	5055126634348024437	6703589163423273534
+TDA.Persistence.RationalPresentationInput.ValidatedInput	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.RationalPresentationInput.ValidatedInput.left	definition	-	11720841971146223952	8337232289434572569
+TDA.Persistence.RationalPresentationInput.ValidatedInput.mk	constructor	-	6130165363709010809	-
+TDA.Persistence.RationalPresentationInput.ValidatedInput.right	definition	-	11720841971146223952	5383599998997633914
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation.mk	constructor	-	16927906582373173027	-
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation.presentedModule	definition	-	17933098160897381494	8892221275263327887
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation.raw	definition	-	2832298500311772056	1693253864448782673
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation.toMatrixPresentation	definition	-	16542182593203627647	168688591549193476
+TDA.Persistence.RationalPresentationInput.ValidatedPresentation.toMatrixPresentation._proof_1	theorem, generated auxiliary	-	17619592609454223273	-
+TDA.Persistence.RationalPresentationInput.ValidationError	structure/inductive	-	13787700963599611948	-
+TDA.Persistence.RationalPresentationInput.ValidationError.gradedSupportViolation	constructor	-	1966341351317116451	-
+TDA.Persistence.RationalPresentationInput.supportCheck	definition	-	7014754173817480213	7455742539472811551
+TDA.Persistence.RationalPresentationInput.validate	definition	-	13230984042410253163	364459357639008515
+TDA.Persistence.RationalPresentationInput.validate._proof_1	theorem, generated auxiliary	-	9051899544369957283	-
+TDA.Persistence.RationalPresentationInput.validateInput	definition	-	17945174521564071603	18386515923463077012
+TDA.Persistence.Reduction.FiniteInput.Entry	definition	-	13787700963599611948	6342398604723631245
+TDA.Persistence.Reduction.FiniteInput.Input	definition	-	13787700963599611948	13768310893844781679
+TDA.Persistence.Reduction.FiniteInput.Valid	definition	-	3351338733523574670	11408506423117178349
+TDA.Persistence.Reduction.FiniteInput.faces	definition	-	295904664573012478	13914875531140505247
+TDA.Persistence.Reduction.FiniteInput.validDecidable	definition, instance	-	4827555774410846332	18101558005504451630
+TDA.Persistence.Reduction.FiniteInput.validDecidable._proof_1	theorem, generated auxiliary	-	6455901220864791208	-
+TDA.Persistence.coordinateInterleavingDistance	definition	u,w	4833452454457485954	8712108013603506057
+TDA.Persistence.realCoordinatePreorderCategory	definition	-	6905520863293719576	7712697102033606375
+TDA.Persistence.reindex	definition	u,v,w,x	389375783933318869	10328957825568107071
+TDA.Persistence.reindexNatTrans	definition	u,v,w,x	10749901863517268986	13684161850619452127
+TDA.Persistence.structureMap	definition	u,v,w	8638462116688886298	18406725895084573118
+TDA.Persistence.structureMapLinear	definition	u,v,w	16756177349090489090	16394697327423552633
+TDA.Reeb.Complexity.Cut	structure/inductive	-	13787700963599611948	-
+TDA.Reeb.Complexity.Cut.Below	definition	-	8012236459101454916	3500274840066149859
+TDA.Reeb.Complexity.Cut.Below.match_1	definition, generated auxiliary	u_1	16916916114759749205	15489801128832839979
+TDA.Reeb.Complexity.Cut.casesOn	definition	u	4928492516214317577	8618444802233180095
+TDA.Reeb.Complexity.Cut.closed	constructor	-	10842187510496288672	-
+TDA.Reeb.Complexity.Cut.decidableBelow	definition, instance	-	7042459243940755273	14912526482695915977
+TDA.Reeb.Complexity.Cut.decidableBelow._aux_1	definition, generated auxiliary	-	7577061005107411784	64040630842252531
+TDA.Reeb.Complexity.Cut.decidableBelow._aux_3	definition, generated auxiliary	-	16365079921033263828	14981116608436781213
+TDA.Reeb.Complexity.Cut.decidableBelow.match_5	definition, generated auxiliary	u_1	8013175513910544416	11825582897904973156
+TDA.Reeb.Complexity.Cut.rec	recursor	u	9624648976988406	-
+TDA.Reeb.Complexity.Cut.strict	constructor	-	10842187510496288672	-
+TDA.Reeb.Complexity.DecisionCode	definition	-	13787700963599611948	3033169839462446251
 TDA.Reeb.Complexity.DiagramCode	definition	-	13787700963599611948	5668649697893850693
 TDA.Reeb.Complexity.FractionCode	definition	-	13787700963599611948	15167775788411503912
 TDA.Reeb.Complexity.Grid	structure/inductive	-	1787195174951527250	-
@@ -16,19 +159,63 @@ TDA.Reeb.Complexity.Layers.left	definition	-	16140694355995985813	12329986837243
 TDA.Reeb.Complexity.Layers.mk	constructor	-	16976951420524694747	-
 TDA.Reeb.Complexity.Layers.right	definition	-	2567004176444855981	16731235022211107695
 TDA.Reeb.Complexity.Layers.verts	definition	-	12675040411096874006	755538054337300500
+TDA.Reeb.Complexity.Merge	structure/inductive	-	1787195174951527250	-
+TDA.Reeb.Complexity.Merge.mk	constructor	-	16439624008796674232	-
+TDA.Reeb.Complexity.Merge.size	definition	-	4156699004468075395	13354425682116152746
+TDA.Reeb.Complexity.Merge.step	definition	-	4917119365650012164	12108398899066429114
+TDA.Reeb.Complexity.Radius	definition	-	13787700963599611948	11265174970098433243
+TDA.Reeb.Complexity.ReebAt	definition	-	2089715940447283068	7670399144130722427
+TDA.Reeb.Complexity.SetInterleaving	definition	-	5079104035247527271	6413943617480005076
+TDA.Reeb.Complexity.TreeAt	definition	-	6430230157917148489	13910025524894660697
+TDA.Reeb.Complexity.WireDiagram.asMerge	definition	-	8085352472560664171	11971656238142968422
+TDA.Reeb.Complexity.WireDiagram.asMerge._proof_1	theorem, generated auxiliary	-	7933314696957486478	-
+TDA.Reeb.Complexity.WireDiagram.asMerge._proof_2	theorem, generated auxiliary	-	8738375558210441745	-
 TDA.Reeb.Complexity.WireDiagram.read	definition	-	11243566026205570957	18219090014071248740
 TDA.Reeb.Complexity.WireDiagram.read._proof_1	theorem, generated auxiliary	-	4142482531562555645	-
 TDA.Reeb.Complexity.WireFraction.numerator	definition	-	3647096095110877531	13361740126733439737
 TDA.Reeb.Complexity.WireFraction.readGrid	definition	-	15425541811661366655	16161613963633704905
 TDA.Reeb.Complexity.WireFraction.readGrid._proof_1	theorem, generated auxiliary	-	410411870424554494	-
+TDA.Reeb.Complexity.WireFraction.readRadius	definition	-	7692850644973534061	828870663500362042
+TDA.Reeb.Complexity.WireFraction.readRadius._proof_1	theorem, generated auxiliary	-	7168256574315079809	-
 TDA.Reeb.Complexity.WireFraction.value	definition	-	720893783078899939	5904354441000411917
+TDA.Reeb.Complexity.advance	definition	-	11095292527945245321	6181191361033383839
+TDA.Reeb.Complexity.advance._proof_3	theorem, generated auxiliary	-	11184276277866365005	-
+TDA.Reeb.Complexity.advance._proof_4	theorem, generated auxiliary	-	10916393036286516971	-
+TDA.Reeb.Complexity.encDecision	definition	-	15267170733629903380	9369453937521904344
 TDA.Reeb.Complexity.encDiagram	definition	-	9228915335251971050	11270526569903673808
 TDA.Reeb.Complexity.encFraction	definition	-	7927743434356676565	10435563409058437454
 TDA.Reeb.Complexity.encIso	definition	-	15097174258506799404	3232878212202720372
+TDA.Reeb.Complexity.eps	definition	-	7139997933733070858	2053560132832297926
+TDA.Reeb.Complexity.eps._proof_1	theorem, generated auxiliary	-	2093243115145768231	-
+TDA.Reeb.Complexity.fourHeightUnitRadius	definition	-	15803780865407708916	17556502560591407846
+TDA.Reeb.Complexity.hop	definition	-	8085899992542638922	3562797981736774589
+TDA.Reeb.Complexity.hop._proof_1	theorem, generated auxiliary	-	985758948526746312	-
 TDA.Reeb.Complexity.isoProblem	definition	-	14080695041232830672	7521802276070067668
 TDA.Reeb.Complexity.isoProblem.match_1	definition, generated auxiliary	u_1	9604740208095031753	7879078265944086815
+TDA.Reeb.Complexity.levels0345	definition	-	14880071554090586835	14874744650193532807
+TDA.Reeb.Complexity.levels0345._proof_1	theorem, generated auxiliary	-	12813570135263784913	-
+TDA.Reeb.Complexity.mergeProblem	definition	-	6081888209449040070	17358199134553705764
+TDA.Reeb.Complexity.mergeProblem.match_1	definition, generated auxiliary	u_1	3704420594734891953	7198752435028534006
+TDA.Reeb.Complexity.readM	definition	-	14663703835268408178	6170602361271213156
+TDA.Reeb.Complexity.readM.match_1	definition, generated auxiliary	u_1	8160554106273966062	17171429709545076844
 TDA.Reeb.Complexity.readPair	definition	-	13485242957808096136	15209733738340273580
 TDA.Reeb.Complexity.readPair.match_1	definition, generated auxiliary	u_1	4094055578893346707	13547741454759205016
+TDA.Reeb.Complexity.readR	definition	-	3975951869595944549	13751407951505751206
+TDA.Reeb.Complexity.readR.match_1	definition, generated auxiliary	u_1	17392870625048451541	15755396596682342261
+TDA.Reeb.Complexity.reebProblem	definition	-	6081888209449040070	7838394346550584297
+TDA.Reeb.Complexity.reebProblem.match_1	definition, generated auxiliary	u_1	12302197883338439898	5131572858136143746
+TDA.Reeb.Complexity.setFlow	definition	-	8200279648270303252	18433708397735737825
+TDA.Reeb.Complexity.stage	definition	-	11073959406933886639	5316829084537703859
+TDA.Reeb.Complexity.stage._proof_1	theorem, generated auxiliary	-	4041895429891651731	-
+TDA.Reeb.Complexity.tree	definition	-	12042309216562046912	11982739268973173973
+TDA.Reeb.Complexity.tree._proof_1	theorem, generated auxiliary	-	428685675970598962	-
+TDA.Reeb.Complexity.tree._proof_2	theorem, generated auxiliary	-	3834854562856895041	-
+TDA.Reeb.Complexity.tree._proof_3	theorem, generated auxiliary	-	5463483763925489945	-
+TDA.Reeb.Complexity.tree._proof_4	theorem, generated auxiliary	-	4823562358511871218	-
+TDA.Reeb.Complexity.tree._proof_5	theorem, generated auxiliary	-	15415296033876870320	-
+TDA.Reeb.Complexity.unitRadius	definition	-	1734791759643666887	11106023459956823036
+TDA.Reeb.Complexity.unitRadius._proof_1	theorem, generated auxiliary	-	7542569342260436826	-
+TDA.Reeb.Complexity.width	definition	-	11354646672246656554	1390745011743400838
 TDA.Reeb.CriticalValues	structure/inductive	-	1787195174951527250	-
 TDA.Reeb.CriticalValues.mk	constructor	-	14231704085311135672	-
 TDA.Reeb.CriticalValues.value	definition	-	12280725148467667687	11379716650626978694
@@ -72,12 +259,298 @@ TDA.Reeb.FiniteReebData.V	definition	u	12849462459519960408	14074668058803136465
 TDA.Reeb.FiniteReebData.left	definition	u	17593196392147985870	16006237440121650205
 TDA.Reeb.FiniteReebData.mk	constructor	u	7165767090674802461	-
 TDA.Reeb.FiniteReebData.right	definition	u	9323454797362507032	3991089520297997940
+TDA.Reeb.FiniteReebData.toCosheaf	definition	u	13692573272968976016	13352907450597839241
+TDA.Reeb.Interleaving	structure/inductive	v,u	17373338055349404404	-
+TDA.Reeb.Interleaving.mk	constructor	v,u	8003640334082078495	-
+TDA.Reeb.OpenInterval	structure/inductive	-	13787700963599611948	-
+TDA.Reeb.OpenInterval.carrier	definition	-	13780845774257612690	12234364246272484817
+TDA.Reeb.OpenInterval.instPartialOrder	definition, instance	-	12079932407633349049	17894577442626219848
+TDA.Reeb.OpenInterval.instSetLikeReal	definition, instance	-	17186978463114370720	5725905975533902038
+TDA.Reeb.OpenInterval.instSetLikeReal._proof_1	theorem, generated auxiliary	-	360624240461250547	-
+TDA.Reeb.OpenInterval.isOpen	theorem	-	13993820533129377802	-
+TDA.Reeb.OpenInterval.le_thicken	theorem	-	10633302535288859714	-
+TDA.Reeb.OpenInterval.mk	constructor	-	7156952581997766272	-
+TDA.Reeb.OpenInterval.thicken	definition	-	9258107670186492920	16892163244505717094
+TDA.Reeb.OpenInterval.thicken._proof_1	theorem, generated auxiliary	-	1641821826559482660	-
+TDA.Reeb.OpenInterval.thicken._proof_2	theorem, generated auxiliary	-	6225034299356917008	-
+TDA.Reeb.OpenInterval.thickenCompIso	definition	-	3169856955301581263	5150775372887649342
+TDA.Reeb.OpenInterval.thickenCompIso._proof_1	theorem, generated auxiliary	-	13469117782293133252	-
+TDA.Reeb.OpenInterval.thickenFunctor	definition	-	8343199753553984461	16030893087551226814
+TDA.Reeb.OpenInterval.thickenSet	definition	-	5404498770352669427	15431911478469598381
+TDA.Reeb.OpenInterval.thickenUnit	definition	-	4724497554120211308	17685472172269563976
+TDA.Reeb.OpenInterval.thickenUnit._proof_1	theorem, generated auxiliary	-	13708840189895618812	-
+TDA.Reeb.OpenInterval.thicken_monotone	theorem	-	12447522572982918849	-
+TDA.Reeb.OpenInterval.thicken_thicken'	theorem	-	8896762148490327247	-
+TDA.Reeb.OpenInterval.toOpens	definition	-	14522463896339637065	12922106203483078024
+TDA.Reeb.OpenInterval.toOpensFunctor	definition	-	5910579656077337773	10301632681407247514
+TDA.Reeb.OpenInterval.toOpens_monotone	theorem	-	6773040375456681928	-
 TDA.Reeb.RGraph.toOver	definition	-	2655080641632805524	9255001191446220660
+TDA.Reeb.componentFunctor	definition	u,v	9014587290508658056	3567544189065128755
+TDA.Reeb.componentFunctor._proof_1	theorem, generated auxiliary	u_1	3405841071226064931	-
+TDA.Reeb.componentFunctor._proof_2	theorem, generated auxiliary	u_1	14723637809306977748	-
+TDA.Reeb.componentFunctor._proof_3	theorem, generated auxiliary	u_1,u_2	5789341845425043019	-
+TDA.Reeb.componentFunctor._proof_4	theorem, generated auxiliary	u_1	3217396137999250465	-
+TDA.Reeb.componentFunctor._proof_5	theorem, generated auxiliary	u_1,u_2	6169802081129206764	-
+TDA.Reeb.intervalComponents	definition	u	824345477871168151	2690794004752132572
+TDA.Reeb.preimageInclusion	definition	u,v	10919317329707569994	6408692420331217646
+TDA.Reeb.smoothing	definition	v,u	15072325515417743740	10059876960087225639
+TDA.Reeb.smoothing._proof_1	theorem, generated auxiliary	u_1,u_2	9171467354896051100	-
+TDA.Reeb.smoothing._proof_2	theorem, generated auxiliary	u_1,u_2	10144097662800788137	-
+TDA.Reeb.smoothing._proof_3	theorem, generated auxiliary	u_1,u_2	8083239222936647707	-
+TDA.Reeb.smoothing._proof_4	theorem, generated auxiliary	u_1,u_2	16014095531492167074	-
+TDA.Reeb.smoothing._proof_5	theorem, generated auxiliary	u_1,u_2	8974893822488340219	-
+TDA.Reeb.smoothing._proof_6	theorem, generated auxiliary	u_1,u_2	14308397374740888743	-
+TDA.Reeb.smoothing._proof_7	theorem, generated auxiliary	u_1,u_2	9946173918429246575	-
+TDA.Reeb.smoothingCompIso	definition	v,u	14796911275598128771	12431596844044386597
+TDA.Reeb.smoothingCompIso._proof_1	theorem, generated auxiliary	u_1,u_2	3237717458214456169	-
+TDA.Reeb.smoothingUnit	definition	v,u	16214270791617413225	12362623036559780225
+TDA.Reeb.smoothingUnit._proof_1	theorem, generated auxiliary	u_1,u_2	9095138476135344339	-
+TDA.Simplicial.Chain	definition	u,u_1	1909325376124872111	8049944218406976172
+TDA.Simplicial.Face	definition	u	2241751345745881980	14480985240254659269
+TDA.Simplicial.FiniteComplex	structure/inductive	-	1787195174951527250	-
+TDA.Simplicial.FiniteComplex.faces	definition	-	1683116672467675082	2241542869740206006
+TDA.Simplicial.FiniteComplex.mk	constructor	-	12358344663666826103	-
+TDA.Simplicial.FiniteComplex.toPre	definition	-	12724148257419320407	1277463327708668713
+TDA.Simplicial.FiniteComplex.toPre._proof_1	theorem, generated auxiliary	-	9365467200968713542	-
+TDA.Simplicial.Localization.Approximates	definition	-	11884307495965402663	17556422095333953180
+TDA.Simplicial.Localization.Chain1	definition	-	18395707648470101565	10315421778037425691
+TDA.Simplicial.Localization.CollarEdge	structure/inductive	-	14744970266533802438	-
+TDA.Simplicial.Localization.CollarEdge.casesOn	definition	u	4795224690672411972	5460355180121108774
+TDA.Simplicial.Localization.CollarEdge.diagonal	constructor	-	14163186235430895555	-
+TDA.Simplicial.Localization.CollarEdge.radial	constructor	-	14163186235430895555	-
+TDA.Simplicial.Localization.CollarEdge.rec	recursor	u	6672536349068988933	-
+TDA.Simplicial.Localization.CollarEdge.ring	constructor	-	14163186235430895555	-
+TDA.Simplicial.Localization.CollarEdge.spoke	constructor	-	1483792579440986290	-
+TDA.Simplicial.Localization.CollarTri	structure/inductive	-	14744970266533802438	-
+TDA.Simplicial.Localization.CollarTri.band	constructor	-	6234734107371561356	-
+TDA.Simplicial.Localization.CollarTri.cap	constructor	-	4764311031995160103	-
+TDA.Simplicial.Localization.CollarTri.casesOn	definition	u	8671556773990267375	5266438023906085406
+TDA.Simplicial.Localization.CollarTri.rec	recursor	u	4447668899578064150	-
+TDA.Simplicial.Localization.Cycle1	definition	-	7771752874507995675	2877935705697605879
+TDA.Simplicial.Localization.Cycle1._proof_1	theorem, generated auxiliary	-	9794706218287595452	-
+TDA.Simplicial.Localization.CycleWire	definition	-	13787700963599611948	15841101560365291443
+TDA.Simplicial.Localization.EdgeLabel	definition	-	8159242854186053292	14545839541512120351
+TDA.Simplicial.Localization.EdgeOf	definition	-	18395707648470101565	15173665291904122651
+TDA.Simplicial.Localization.EmitsFactorApproximation	definition	-	7161354344810422161	16739855962756026503
+TDA.Simplicial.Localization.EquationWire	definition	-	13787700963599611948	5713855147697097406
+TDA.Simplicial.Localization.F	definition	-	13787700963599611948	120198552040224025
+TDA.Simplicial.Localization.Plan	structure/inductive	-	1787195174951527250	-
+TDA.Simplicial.Localization.Plan.base	definition	-	14620663416603500740	1811657976687678725
+TDA.Simplicial.Localization.Plan.depth	definition	-	10724093003492068877	15734526123121923390
+TDA.Simplicial.Localization.Plan.mk	constructor	-	18057545246172357078	-
+TDA.Simplicial.Localization.Plan.weight	definition	-	17597013549146362598	1872818578679259770
+TDA.Simplicial.Localization.Tag	structure/inductive	-	8159242854186053292	-
+TDA.Simplicial.Localization.Tag.casesOn	definition	u	2290905655504407509	17397512954784737262
+TDA.Simplicial.Localization.Tag.center	constructor	-	1976367818897155335	-
+TDA.Simplicial.Localization.Tag.old	constructor	-	1740832202624446420	-
+TDA.Simplicial.Localization.Tag.path	constructor	-	16269032829470030702	-
+TDA.Simplicial.Localization.Tag.rec	recursor	u	11912408054637901224	-
+TDA.Simplicial.Localization.Tag.ring	constructor	-	9667865960204179413	-
+TDA.Simplicial.Localization.TriLabel	definition	-	8159242854186053292	1395541618712013
+TDA.Simplicial.Localization.attainable	definition	-	15885018861416334661	12929688459914410834
+TDA.Simplicial.Localization.attainable._proof_1	theorem, generated auxiliary	-	9779559434836488697	-
+TDA.Simplicial.Localization.cost	definition	-	81409038600230857	13445183971287029978
+TDA.Simplicial.Localization.cycleGap	definition	-	13026239355939597498	15624500827755419822
+TDA.Simplicial.Localization.cycleHomologous	definition	-	14850194586385504545	10147360534708338004
+TDA.Simplicial.Localization.cycleHomologous._proof_1	theorem, generated auxiliary	-	16257944357664535377	-
+TDA.Simplicial.Localization.cycleNo	definition	-	8457418540509992371	13707738604072597708
+TDA.Simplicial.Localization.cycleValid	definition	-	16923724645839884018	6914359073146539708
+TDA.Simplicial.Localization.cycleYes	definition	-	18362970578351133019	3098633943897849648
+TDA.Simplicial.Localization.decodePorts	definition	-	16820104311780015998	6831295864699896571
+TDA.Simplicial.Localization.decodePorts._proof_1	theorem, generated auxiliary	-	8090776865384666938	-
+TDA.Simplicial.Localization.decodeTarget	definition	-	13835107435854725084	1847233883461955581
+TDA.Simplicial.Localization.emitUnit	definition	-	8865098034879252401	1016648338958703525
+TDA.Simplicial.Localization.emitUnit._aux_1	definition, generated auxiliary	-	5239492629764728550	16221591248474604343
+TDA.Simplicial.Localization.encCycle	definition	-	16741499437208808854	11572865249396313441
+TDA.Simplicial.Localization.encEq	definition	-	17608404850722943366	7566474723085348281
+TDA.Simplicial.Localization.equationGap	definition	-	5468576494508709918	15909748323707888540
+TDA.Simplicial.Localization.equationNo	definition	-	2116043094503136347	9714711871356999292
+TDA.Simplicial.Localization.equationValid	definition	-	8757665517725696864	2607643517900562110
+TDA.Simplicial.Localization.equationYes	definition	-	7376366318310448145	13025297937380274718
+TDA.Simplicial.Localization.faceFintype	definition	-	18295107681621737583	9193537031253539081
+TDA.Simplicial.Localization.faceFintype._proof_1	theorem, generated auxiliary	-	2357961573766775009	-
+TDA.Simplicial.Localization.lastBand	definition	-	17328443633073937383	11271435894868431754
+TDA.Simplicial.Localization.lastBand._proof_2	theorem, generated auxiliary	-	10600321675930914786	-
+TDA.Simplicial.Localization.perimeter	definition	-	3286790264100481056	16819722844144221568
+TDA.Simplicial.Localization.residualLE	definition	-	3794442479869144554	6881121587484549669
+TDA.Simplicial.Localization.side	definition	-	17556837166283860651	3468584901472312106
+TDA.Simplicial.Localization.sideDeleted	definition	-	14770729635015796105	3794068994137571115
+TDA.Simplicial.Localization.sideDeleted._proof_1	theorem, generated auxiliary	-	8746258919679004777	-
+TDA.Simplicial.Localization.sideDeleted.match_1	definition, generated auxiliary	u_1	2418218813727590506	6122238403939592575
+TDA.Simplicial.Localization.withCycleBound	definition	-	403242516648202086	15071115675736133464
+TDA.Simplicial.Localization.withEqBound	definition	-	3629012266663248505	1970736834928420987
+TDA.Simplicial.Localization.wt	definition	-	4256281340632249460	8302016173787781939
+TDA.Simplicial.Patch.K	definition	-	7307029150209042708	3170119968926949287
+TDA.Simplicial.Patch.Occ	definition	-	17359049745027627906	1982038128748807693
+TDA.Simplicial.Patch.PatchTri	definition	-	17359049745027627906	11525644228641106915
+TDA.Simplicial.Patch.Ports	structure/inductive	-	14744970266533802438	-
+TDA.Simplicial.Patch.Ports.mk	constructor	-	14777460524019049681	-
+TDA.Simplicial.Patch.Ports.rows	definition	-	9358640610510965168	15442710822723844698
+TDA.Simplicial.Patch.Record	structure/inductive	-	13787700963599611948	-
+TDA.Simplicial.Patch.Record.casesOn	definition	u	516051978242092557	3609979595215832978
+TDA.Simplicial.Patch.Record.e	constructor	-	5191305934931880461	-
+TDA.Simplicial.Patch.Record.ids	definition	-	10547581419012810097	13105403298911861930
+TDA.Simplicial.Patch.Record.rec	recursor	u	543185009477179856	-
+TDA.Simplicial.Patch.Record.t	constructor	-	5384279905907414462	-
+TDA.Simplicial.Patch.Record.v	constructor	-	13188815799945987815	-
+TDA.Simplicial.Patch.Rim	definition	-	17359049745027627906	1182431860739935520
+TDA.Simplicial.Patch.Sparse	structure/inductive	-	13787700963599611948	-
+TDA.Simplicial.Patch.Sparse.cols	definition	-	839949087811057205	10044212355807074906
+TDA.Simplicial.Patch.Sparse.mk	constructor	-	9029535447503041344	-
+TDA.Simplicial.Patch.Sparse.ports	definition	-	957568052696822220	8916896538411314359
+TDA.Simplicial.Patch.Sparse.r	definition	-	815910305572462155	3336540840581783882
+TDA.Simplicial.Patch.Tri	definition	-	5290746051666793948	9030477982404642686
+TDA.Simplicial.Patch.Vertex	definition	-	5290746051666793948	8283347723289238184
+TDA.Simplicial.Patch.bottomPole	definition	-	16853744337551124219	9746335770480599690
+TDA.Simplicial.Patch.code	definition	-	1844493429545614804	5344448405339904636
+TDA.Simplicial.Patch.code._proof_1	theorem, generated auxiliary	-	4724113452258166399	-
+TDA.Simplicial.Patch.collarId	definition	-	15041092027107336461	11370997518621528833
+TDA.Simplicial.Patch.collarRing	definition	-	18350893885855601925	12748787012910270596
+TDA.Simplicial.Patch.complex	definition	-	12489048507746086424	15285557489121899351
+TDA.Simplicial.Patch.complex._proof_1	theorem, generated auxiliary	-	6642954085386881169	-
+TDA.Simplicial.Patch.complex._proof_2	theorem, generated auxiliary	-	17210650529064105166	-
+TDA.Simplicial.Patch.cycNext	definition	-	18104658617559339832	14474983896122451427
+TDA.Simplicial.Patch.edgeRecord	definition	-	5191305934931880461	17950507519991276356
+TDA.Simplicial.Patch.emit	definition	-	15496194764359141086	7020359258114631739
+TDA.Simplicial.Patch.emitColumn	definition	-	15544934816152314026	682274517967991478
+TDA.Simplicial.Patch.emitColumnPort	definition	-	207965495316575870	738915788860050018
+TDA.Simplicial.Patch.emitColumnPorts	definition	-	7304686669678507753	15536072264279862363
+TDA.Simplicial.Patch.emitColumnPorts._f	definition, generated auxiliary	-	7199051152924490427	1607004312513357300
+TDA.Simplicial.Patch.emitColumnPorts.match_1	definition, generated auxiliary	u_1	16533796461048555280	13234552978222973391
+TDA.Simplicial.Patch.emitColumnRun	definition	-	5911978187978371542	18016143930912416687
+TDA.Simplicial.Patch.emitColumnShellEdges	definition	-	4329366275181589455	3820698003293686441
+TDA.Simplicial.Patch.emitColumnShellTriangles	definition	-	4329366275181589455	2307392520463408122
+TDA.Simplicial.Patch.emitColumnShellVertices	definition	-	4329366275181589455	3987600377830642776
+TDA.Simplicial.Patch.emitColumns	definition	-	1710853658586586155	12224221033599615636
+TDA.Simplicial.Patch.emitColumns._f	definition, generated auxiliary	-	13155492629021358489	9316098900637726574
+TDA.Simplicial.Patch.emitColumns.match_1	definition, generated auxiliary	u_1	7771001172720777891	16209343135513934319
+TDA.Simplicial.Patch.emitPad	definition	-	984610614597840218	15968571152542652765
+TDA.Simplicial.Patch.emitRowBlock	definition	-	984610614597840218	1978577769631273154
+TDA.Simplicial.Patch.emitRows	definition	-	984610614597840218	17855686829197534715
+TDA.Simplicial.Patch.gapId	definition	-	14096115045004057714	3258400525535067957
+TDA.Simplicial.Patch.gapRing	definition	-	18350893885855601925	6764928797396935956
+TDA.Simplicial.Patch.inner	definition	u	11710726719805609244	4419882363133512606
+TDA.Simplicial.Patch.instReprRecord.repr.match_1	definition, generated auxiliary	u_1	10190568121042546920	5545530601582393521
+TDA.Simplicial.Patch.mass	definition	-	4878179010752174392	17936308815200526991
+TDA.Simplicial.Patch.mat	definition	-	6829218906836380964	4324133211201592810
+TDA.Simplicial.Patch.nextThree	definition	-	2616099317403255088	19091056135037087
+TDA.Simplicial.Patch.outer	definition	u	11710726719805609244	7008721876672430706
+TDA.Simplicial.Patch.padVertex	definition	-	3188508257629843020	17364561990456788472
+TDA.Simplicial.Patch.portEdgeRecord	definition	-	5465151846616455628	12072280650412499282
+TDA.Simplicial.Patch.rimId	definition	-	3512203206331795054	9640034620074509262
+TDA.Simplicial.Patch.rimNext	definition	-	3512203206331795054	17911574767482428707
+TDA.Simplicial.Patch.rimVertex	definition	-	4918612829816368127	8707510215379080102
+TDA.Simplicial.Patch.rowEdge	definition	-	12833131706517696173	17748688524294171506
+TDA.Simplicial.Patch.rowId	definition	-	3512203206331795054	3212284039425981081
+TDA.Simplicial.Patch.rowRing	definition	-	5354914903573578349	2564160741973894893
+TDA.Simplicial.Patch.size	definition	-	4878179010752174392	596395454805050658
+TDA.Simplicial.Patch.stripTri	definition	u	10320466953122131746	577468397377447256
+TDA.Simplicial.Patch.stripTri.match_1	definition, generated auxiliary	u_1	4283537101013213084	6399386970236885050
+TDA.Simplicial.Patch.stripTriangleRecord	definition	-	10938010745804412524	2893119865668524903
+TDA.Simplicial.Patch.topPole	definition	-	16853744337551124219	4560613560621381194
+TDA.Simplicial.Patch.topPole._proof_1	theorem, generated auxiliary	-	5243498032199695169	-
+TDA.Simplicial.Patch.tri	definition	-	7147550818193072574	1919300952417220332
+TDA.Simplicial.Patch.tri._proof_1	theorem, generated auxiliary	-	8746258919679004777	-
+TDA.Simplicial.Patch.tri.match_1	definition, generated auxiliary	u_1	18067210444453040861	5543581640565036773
+TDA.Simplicial.Patch.triangleRecord	definition	-	5384279905907414462	16535419421982255695
+TDA.Simplicial.Patch.triangleRecord.match_1	definition, generated auxiliary	u_1	4664926464635402211	11130938045524046288
+TDA.Simplicial.TotalFace	definition	u	17060070815030631832	6926266548997448611
+TDA.Simplicial.boundary	definition	u,v	15587048383039022342	16680729284832659711
+TDA.Simplicial.boundaryMatrix	definition	u,v	13764792323191523149	5618263643970018761
+TDA.Simplicial.boundaryMatrix._proof_1	theorem, generated auxiliary	u_1	11241784169998405231	-
+TDA.Simplicial.boundaryMatrix._proof_2	theorem, generated auxiliary	u_1,u_2	6610294077563193619	-
+TDA.Simplicial.chainCoordinates	definition	u,v	738879005008162776	4711901360133482227
+TDA.Simplicial.coordinateBoundaries	definition	u,v	17884045852409769543	1348131762796820333
+TDA.Simplicial.coordinateBoundaries._proof_1	theorem, generated auxiliary	u_1	10254774222382829800	-
+TDA.Simplicial.coordinateBoundaryToCycles	definition	u,v	1901409123511021323	16471413005159978032
+TDA.Simplicial.coordinateBoundaryToCycles._proof_1	theorem, generated auxiliary	u_1,u_2	2995620123782201612	-
+TDA.Simplicial.coordinateBoundaryToCycles._proof_2	theorem, generated auxiliary	u_1,u_2	17412866029723700910	-
+TDA.Simplicial.coordinateCycles	definition	u,v	4612957718829508495	9607678637021846421
+TDA.Simplicial.coordinateCycles._proof_1	theorem, generated auxiliary	u_1	11241784169998405231	-
+TDA.Simplicial.deletedFace	definition	u	15378058715677260637	18116764808037376538
+TDA.Simplicial.deletedFace._proof_3	theorem, generated auxiliary	u_1	529696934505267023	-
+TDA.Simplicial.deletedFace._proof_4	theorem, generated auxiliary	u_1	15024316504125180527	-
+TDA.Simplicial.deletedFace._proof_5	theorem, generated auxiliary	u_1	16227494033769591194	-
+TDA.Simplicial.deletedFace._proof_6	theorem, generated auxiliary	u_1	12890244853294981696	-
+TDA.Simplicial.deletedFace._proof_7	theorem, generated auxiliary	u_1	15142421930522864087	-
+TDA.Simplicial.deletedFace._proof_8	theorem, generated auxiliary	u_1	16383949323261572920	-
+TDA.Simplicial.faceBasis	definition	u,u_1	7080947072299521557	4639494545533873572
+TDA.Simplicial.faceFiniteOfTotalFinite	theorem, instance	u	6632313633975405620	-
+TDA.Simplicial.faceFintypeOfTotalFinite	definition	u	3514294841488824909	6176182521534231431
+TDA.Simplicial.simplicialChainComplex	definition	u,v	11575882127903556758	16548599866028466805
+TDA.Simplicial.simplicialChainComplex._proof_1	theorem, generated auxiliary	u_1,u_2	12775564329397346630	-
+TDA.Simplicial.simplicialCycles	definition	u,v	15743976063620583559	1196495244894409119
+TDA.Simplicial.simplicialHomology._proof_1	theorem, generated auxiliary	-	5978666517921595486	-
+TDA.Stability.Flow	structure/inductive	v,u	3202287506123104988	-
+TDA.Stability.Flow.Interleaving	structure/inductive	v,u	4352561160739192437	-
+TDA.Stability.Flow.Interleaving.mk	constructor	v,u	16902012769326304778	-
+TDA.Stability.Flow.compIso	definition	v,u	13223296185616553274	16730896977954051059
+TDA.Stability.Flow.le	definition	v,u	16463962140976640608	1051353859745285154
+TDA.Stability.Flow.mk	constructor	v,u	17633991495199468165	-
+TDA.Stability.Flow.obj	definition	v,u	6031304930947380394	17400070610785451407
+TDA.Stability.Flow.ofTranslation	definition	w,v,u	13414322999662574779	2209128917251621698
+TDA.Stability.Flow.ofTranslation._proof_1	theorem, generated auxiliary	u_1	18203651431552526780	-
+TDA.Stability.Flow.ofTranslation._proof_10	theorem, generated auxiliary	u_1	301951655806367453	-
+TDA.Stability.Flow.ofTranslation._proof_11	theorem, generated auxiliary	u_1	1258335540404708323	-
+TDA.Stability.Flow.ofTranslation._proof_12	theorem, generated auxiliary	u_1	11085773342359677004	-
+TDA.Stability.Flow.ofTranslation._proof_13	theorem, generated auxiliary	u_1	1668324010629272597	-
+TDA.Stability.Flow.ofTranslation._proof_14	theorem, generated auxiliary	u_1,u_2,u_3	3338110168526605105	-
+TDA.Stability.Flow.ofTranslation._proof_15	theorem, generated auxiliary	u_1	4200401114235280299	-
+TDA.Stability.Flow.ofTranslation._proof_16	theorem, generated auxiliary	u_1	15631420826511952080	-
+TDA.Stability.Flow.ofTranslation._proof_17	theorem, generated auxiliary	u_1	17937861784667987275	-
+TDA.Stability.Flow.ofTranslation._proof_18	theorem, generated auxiliary	u_1,u_2,u_3	7841540293442663917	-
+TDA.Stability.Flow.ofTranslation._proof_19	theorem, generated auxiliary	u_1	1155136601875882431	-
+TDA.Stability.Flow.ofTranslation._proof_2	theorem, generated auxiliary	u_1,u_2,u_3	3188107320692211664	-
+TDA.Stability.Flow.ofTranslation._proof_20	theorem, generated auxiliary	u_1	16656924447732904642	-
+TDA.Stability.Flow.ofTranslation._proof_21	theorem, generated auxiliary	u_1	14740686219041590579	-
+TDA.Stability.Flow.ofTranslation._proof_22	theorem, generated auxiliary	u_1,u_2,u_3	15853664828861434167	-
+TDA.Stability.Flow.ofTranslation._proof_3	theorem, generated auxiliary	u_1	2599176044081637756	-
+TDA.Stability.Flow.ofTranslation._proof_4	theorem, generated auxiliary	u_1,u_2,u_3	16108914382598048556	-
+TDA.Stability.Flow.ofTranslation._proof_5	theorem, generated auxiliary	u_1	16092371376521767314	-
+TDA.Stability.Flow.ofTranslation._proof_6	theorem, generated auxiliary	u_1,u_2,u_3	12842339495084659261	-
+TDA.Stability.Flow.ofTranslation._proof_7	theorem, generated auxiliary	u_1	3197943413798118598	-
+TDA.Stability.Flow.ofTranslation._proof_8	theorem, generated auxiliary	u_1,u_2,u_3	2719945403272198018	-
+TDA.Stability.Flow.ofTranslation._proof_9	theorem, generated auxiliary	u_1	10335267732478288858	-
+TDA.Stability.Flow.unit	definition	v,u	9999233285397001640	8783094828724017839
+TDA.Stability.Flow.unit._proof_1	theorem, generated auxiliary	-	13950827156397241512	-
+TDA.Stability.Flow.zeroIso	definition	v,u	16769754352290762235	4688665158329748736
+TDA.Stability.Translation	structure/inductive	w	14160221159791328850	-
+TDA.Stability.Translation.apply_apply_le	theorem	w	17365885805851963717	-
+TDA.Stability.Translation.apply_le_apply	theorem	w	16239980296477126484	-
+TDA.Stability.Translation.apply_zero_le	theorem	w	16231739513295107249	-
+TDA.Stability.Translation.le_apply_apply	theorem	w	10160212050624774280	-
+TDA.Stability.Translation.le_apply_zero	theorem	w	12235202553987626581	-
+TDA.Stability.Translation.mk	constructor	w	7817038980170556962	-
+TDA.Stability.Translation.toFun	definition	w	9575737631943143052	13002136337120666946
+TDA.Stability.realTranslation	definition	-	1012820524475392954	2198257107843666777
+TDA.Stability.realTranslation._proof_1	theorem, generated auxiliary	-	3931393326824859449	-
+TDA.Stability.realTranslation._proof_2	theorem, generated auxiliary	-	16262950482074417650	-
+TDA.Stability.realTranslation._proof_3	theorem, generated auxiliary	-	4405894451257468250	-
+TDA.Stability.realTranslation._proof_4	theorem, generated auxiliary	-	16184083563971933683	-
+TDA.Stability.realTranslation._proof_5	theorem, generated auxiliary	-	97447650763440979	-
+TDA.Stability.realTranslation._proof_6	theorem, generated auxiliary	-	990199448910358894	-
+TDA.Stability.realTranslation._proof_7	theorem, generated auxiliary	-	10238385752868051681	-
+TDA.Stability.realTranslation._proof_8	theorem, generated auxiliary	-	8936716923392324358	-
+TDA.Topology.componentMap	definition	u,w	6178402941620244603	5575001346123829058
+TDA.Topology.componentMap._proof_1	theorem, generated auxiliary	u_1,u_2	16172746677532345041	-
+TDA.Topology.preimageSetInclusion	definition	u,v	15057998911236795925	6774831967854022030
+TDA.Topology.preimageSetInclusion._proof_1	theorem, generated auxiliary	u_1,u_2	4619424155572251268	-
+TDA.Topology.preimageSetInclusion._proof_2	theorem, generated auxiliary	u_1,u_2	16833228816296156927	-
+_private.TDA.Persistence.InterleavingComplexity.Wire.Format.0.TDA.Persistence.InterleavingComplexity.pointShape	definition, private	-	13813633174257248039	2319215352821244903
+_private.TDA.Persistence.InterleavingComplexity.Wire.Format.0.TDA.Persistence.InterleavingComplexity.presentationDenominators	definition, private	-	6171432714506300348	16942644755402869881
+_private.TDA.Persistence.InterleavingComplexity.Wire.Format.0.TDA.Persistence.InterleavingComplexity.presentationShape	definition, private	-	6171432714506300348	486285088513397817
+_private.TDA.Persistence.RationalPresentationInput.0.TDA.Persistence.RationalPresentationInput.supportAt	definition, private	-	4909908743817100850	5121691136573372072
+_private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN	definition, private	-	3401832043304911329	6132479031126469214
+_private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN._f	definition, generated auxiliary, private	-	2171754511045498532	9777949001185924084
+_private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN._proof_3	theorem, generated auxiliary, private	-	3887842801123434825	-
+_private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN._proof_4	theorem, generated auxiliary, private	-	4594523430153489037	-
+_private.TDA.Reeb.Complexity.Merge.0.TDA.Reeb.Complexity.advanceN.match_1	definition, generated auxiliary, private	u_1	3356900030728704171	15931375102363045084
 _private.TDA.Reeb.Complexity.Wire.0.TDA.Reeb.Complexity.height	definition, private	-	1360341466086056272	4919476178668594540
 _private.TDA.Reeb.Complexity.Wire.0.TDA.Reeb.Complexity.height._proof_1	theorem, generated auxiliary, private	-	17022378583698596046	-
 _private.TDA.Reeb.Complexity.Wire.0.TDA.Reeb.Complexity.readPairAt	definition, private	-	12809030520013379795	1981443276505581148
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.InBounds	definition, private	-	13578239028300886169	16653245725293270099
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.InBounds._proof_1	theorem, generated auxiliary, private	-	10142060709104419651	-
+_private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.OrderedLeft	definition, private	-	4786305963069763679	17172087338490057078
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.arcBlock	definition, private	-	6302583244251217110	9022649817472377051
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.block	definition, private	-	11213290902736442121	16576450701154008116
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.block._proof_1	theorem, generated auxiliary, private	-	4728175091955875451	-
@@ -87,3 +560,106 @@ _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.layer
 _private.TDA.Reeb.Complexity.WireDiagram.0.TDA.Reeb.Complexity.WireDiagram.widths	definition, private	-	844120148894703225	2128751541850576667
 _private.TDA.Reeb.Complexity.WireFraction.0.TDA.Reeb.Complexity.WireFraction.CrossLT	definition, private	-	1479386771626525996	5364875693531634997
 _private.TDA.Reeb.Complexity.WireFraction.0.TDA.Reeb.Complexity.WireFraction.Valid	definition, private	-	7633970469233541182	6840872660562108753
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.VertexLayout	structure/inductive, private	-	4797383393289622283	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.VertexLayout.edgeStarts	definition, private	-	14731834224491279799	5659539409466992765
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.VertexLayout.edges	definition, private	-	1705308759549854063	16975810346023057855
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.VertexLayout.mk	constructor, private	-	13978157204966280206	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.VertexLayout.oldCount	definition, private	-	14371782233605330980	17746587962409049904
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.VertexLayout.pathEnd	definition, private	-	14371782233605330980	10273409358563257178
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.VertexLayout.perimeters	definition, private	-	14731834224491279799	14631180652987052910
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.VertexLayout.triangleStarts	definition, private	-	14731834224491279799	10762840655092324107
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.VertexLayout.triangles	definition, private	-	1969158991882085748	5445997996489190823
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.baseFaces	definition, private	-	2783655139382686372	10297534105502812634
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.baseFaces._proof_1	theorem, generated auxiliary, private	-	9115243552696927420	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.baseFaces._proof_2	theorem, generated auxiliary, private	-	2408169240840264589	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.bitValue	definition, private	-	10171719647799740474	11447402081035414321
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.cachedVertexID	definition, private	-	1190858652254821157	13957640736995729826
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.collarEdgeLabels	definition, private	-	2756075462598207413	11635182856263537188
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.collarTriLabels	definition, private	-	4679370252829066552	10730319930403755048
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.decodedCycle	definition, private	-	13690569415780914109	11807639821146347782
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.decodedCycle._proof_1	theorem, generated auxiliary, private	-	12256808337916508905	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.decodedCycle._proof_2	theorem, generated auxiliary, private	-	3797839440902924329	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.decodedCycle._proof_3	theorem, generated auxiliary, private	-	10475608835414306012	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.decodedCycleBits	definition, private	-	9678266727742402704	6313452587886918409
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.decodedCycleBits._proof_1	theorem, generated auxiliary, private	-	16474365902593473161	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.decodedCycleBits._proof_2	theorem, generated auxiliary, private	-	16135505259258858311	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.edgeTagList	definition, private	-	671502331513356510	9538558729488160071
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.edgeTagList.match_1	definition, generated auxiliary, private	u_1	15578645121546646409	17777074300515766206
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.equationValidBits	definition, private	-	1582769553965269770	5821452564375748527
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.findRow	definition, private	-	9924360450147463602	8009193332891590636
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.orderedList	definition, private	-	1950537042034988768	5181438402280166942
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.orderedList._proof_1	theorem, generated auxiliary, private	-	9888252388860323994	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.orderedVertex	definition, private	-	16246812625073011095	5514302390763447133
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.orderedVertex._proof_1	theorem, generated auxiliary, private	-	13080583558698522651	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.packRecords	definition, private	-	16559313535219648286	3096364251262891965
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.pathWidth	definition, private	-	1162954363837880338	4772185136732226003
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.pathsEnd	definition, private	-	815910305572462155	2668565737320334745
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.prefixTable	definition, private	-	9709453760741057477	17718002098395494012
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.recordVertices	definition, private	-	6824640466263489882	13911371132989140430
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.recordVertices._proof_1	theorem, generated auxiliary, private	-	1098621613238891914	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.rowTags	definition, private	-	16609564139122376105	14498342800721267544
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.segmentBit	definition, private	-	118159053818704428	17756180827486930658
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.segmentBit.match_1	definition, generated auxiliary, private	u_1	17051888210833454784	824511611770613239
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.sortedImage._proof_1	theorem, generated auxiliary, private	-	10711832006143271394	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.sortedTagList	definition, private	-	1860114470501293516	7674952911713068203
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.sparseColumns	definition, private	-	6049788692787366512	16743268702643038029
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.sparseColumns._proof_1	theorem, generated auxiliary, private	-	2186545554211737025	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.tableAt	definition, private	-	17727657474910683684	7402138925217875035
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.triTagList	definition, private	-	10361625968896885530	17839207297433364815
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.triTagList.match_1	definition, generated auxiliary, private	u_1	9925648693971661973	8392483558189227075
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.vertexCount	definition, private	-	815910305572462155	16713500378093284164
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.vertexLayout	definition, private	-	10530130215557353791	9374943295818262366
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireChain	definition, private	-	5097661169214280662	11613055743468626334
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireChainBits	definition, private	-	12939511532212834032	1429053186097861473
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireCollarSize	definition, private	-	3286790264100481056	411787822663953735
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireComplex	definition, private	-	18192366001577527298	13398851697498188522
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireComplex._proof_1	theorem, generated auxiliary, private	-	15334158241864418050	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireComplex._proof_2	theorem, generated auxiliary, private	-	4823532516460961187	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireEdgeLabels	definition, private	-	1929484238663662319	13379563798107900729
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireEdges	definition, private	-	9115245201726768122	12093449621980475147
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireFace	definition, private	-	8979219992105986186	8060033807827945398
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireFace._proof_1	theorem, generated auxiliary, private	-	9489601057299979005	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireFaceSet	definition, private	-	6356207347403689828	8076637919514472050
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireFaceSet._proof_1	theorem, generated auxiliary, private	-	796529321276498151	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireFin	definition, private	-	16415249137229663102	9963170779176768255
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireFin._proof_1	theorem, generated auxiliary, private	-	5238152936593719467	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireFin._proof_2	theorem, generated auxiliary, private	-	13697928825760309237	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePathTag	definition, private	-	11860012108389132756	7821116660697617482
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePathTag._proof_2	theorem, generated auxiliary, private	-	15502242857871395502	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePathTag._proof_3	theorem, generated auxiliary, private	-	5243498032199695169	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePathTag._proof_4	theorem, generated auxiliary, private	-	4642154986677235885	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePerimeter	definition, private	-	3286790264100481056	18103209631678816879
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePerimeter._proof_1	theorem, generated auxiliary, private	-	8746258919679004777	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePerimeter_eq	theorem, private	-	2017499454539738784	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePlan	definition, private	-	17777136239195919164	10297509284520762624
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePlan._proof_4	theorem, generated auxiliary, private	-	13600229790251433637	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePlan._proof_5	theorem, generated auxiliary, private	-	18368716901840216252	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePlan._proof_6	theorem, generated auxiliary, private	-	7298151133552383732	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wirePositions	definition, private	-	9541758226647104252	11607388318458660778
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireRecords	definition, private	-	5529712797648163623	2532622307571870442
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireRingTag	definition, private	-	7644319383188648519	13241780688082493979
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireRingTag._proof_2	theorem, generated auxiliary, private	-	4446962632364369275	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireSelectedDegree	definition, private	-	2485201980821602240	12181069145046172130
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireSelectedDegreeBits	definition, private	-	641365645956804434	4212758192464961346
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireSelectedDegreeBits._proof_1	theorem, generated auxiliary, private	-	11001666825248990003	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireSelectedDegreeBits_valid	theorem, private	-	2070704517845387874	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireSide	definition, private	-	17556837166283860651	5912010232160315754
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireSide._proof_1	theorem, generated auxiliary, private	-	5158317128527535002	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireSide._proof_2	theorem, generated auxiliary, private	-	9801264879997768569	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireSide._proof_3	theorem, generated auxiliary, private	-	75092727877600145	-
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireSize	definition, private	-	14819291031594365056	14049006725697582849
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireSyntax	definition, private	-	16923724645839884018	11774973487053555495
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireTriLabels	definition, private	-	8990920372878910054	13728666157518392972
+_private.TDA.Simplicial.Localization.Wire.0.TDA.Simplicial.Localization.wireVertexID.match_1	definition, generated auxiliary, private	u_1	17145521821837635425	174485695546234255
+_private.TDA.Simplicial.Patch.Ports.0.TDA.Simplicial.Patch.columnCode	definition, private	-	6651995512192606239	4160096929756347257
+_private.TDA.Simplicial.Patch.Ports.0.TDA.Simplicial.Patch.columnCode._proof_2	theorem, generated auxiliary, private	-	904530706952143620	-
+_private.TDA.Simplicial.Patch.Ports.0.TDA.Simplicial.Patch.columnsCode	definition, private	-	9974126615305602600	16651649086974045376
+_private.TDA.Simplicial.Patch.Ports.0.TDA.Simplicial.Patch.partsCode	definition, private	-	15312064588641086421	9361399998814182170
+_private.TDA.Simplicial.Patch.Ports.0.TDA.Simplicial.Patch.partsCode._proof_1	theorem, generated auxiliary, private	-	6743122713127047654	-
+_private.TDA.Stability.FlowTranslation.0.TDA.Stability.Flow.precompHom	definition, private	w,v,u	14590842770791988601	5535668623465439549
+_private.TDA.Stability.FlowTranslation.0.TDA.Stability.Flow.precompHom._proof_1	theorem, generated auxiliary, private	u_1	6244296794603180508	-
+_private.TDA.Stability.FlowTranslation.0.TDA.Stability.Flow.precompIso	definition, private	w,v,u	3860987522702794774	16639287183629263902
+_private.TDA.Stability.FlowTranslation.0.TDA.Stability.Flow.precompIso._proof_1	theorem, generated auxiliary, private	u_1,u_2,u_3	10491374569537877304	-
+_private.TDA.Stability.FlowTranslation.0.TDA.Stability.Flow.precompIso._proof_2	theorem, generated auxiliary, private	u_1,u_2,u_3	5352262682993728790	-
+_private.TDAFrontier.Simplicial.Localization.Gap.0.TDA.Simplicial.Localization.cycleNo_disjoint	theorem, private	-	17733016294568365029	-
+_private.TDAFrontier.Simplicial.Localization.Gap.0.TDA.Simplicial.Localization.equationNo_disjoint	theorem, private	-	13541864027874425738	-
