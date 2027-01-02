@@ -14,8 +14,8 @@
 scripts/bootstrap.sh   # cached mathlib + git hooks; never cold-build mathlib
 scripts/check.sh       # guarded build, live axiom audit, coverage and Comparator agreement
 scripts/check.sh --incremental # local pre-PR gate; content-hash incremental audit, fail-closed to full; not merge evidence
-scripts/check.sh --frontier # Frontier build, audit and coverage; first `lake exe cache get` (frontier/README.md)
-scripts/check-comparator.sh # standalone Comparator run for the contract in comparator.json
+scripts/check.sh --frontier # Frontier gate; first `lake exe cache get` (frontier/README.md)
+scripts/check-comparator.sh # standalone Comparator run
 scripts/lean.sh lake <args> # mandatory for direct Lean/Lake commands
 scripts/lean.sh lean <args> # mandatory for direct Lean invocation
 scripts/agent/session-brief.sh # reports Lake cache location and warm-build probe
@@ -37,7 +37,7 @@ setup for particular harnesses are optional adapters; see `docs/orchestration.md
 
 ## Code Conventions
 - No unmarked `sorry`/`admit` or custom axioms; Issue-authorized private staging holes on develop obey inherited guards and cannot enter pinned theorem closures or stable releases. In `ComparatorChallenge/` (docs/adr/0003-comparator-pilot-contract.md) every definition is complete, and `sorry` is allowed only as the proof of a theorem named in a Comparator contract's `theorem_names`; the gate checks this in both guard modes.
-- In `ComparatorStatements/Challenge/` the only declarations are the theorems named in `comparator-statements.json`, each with `sorry` as its proof, and a change of `scripts/comparator/closure-record.tsv` needs the review a statement change needs; the gate checks both the form and the record.
+- In a statement-only Comparator challenge the only declarations are the theorems its contract names, each with `sorry` as its proof, and a change of a closure record needs the review a statement change needs; the gate checks both the form and the record.
 - Never weaken or trivialize statements to close proofs; statement changes need independent source ↔ Lean review.
 - Apply `.agents/skills/lean-review-routing/SKILL.md` § Semantic and API quality to current work and the pre-release consolidated review; use existing CI evidence for mechanical checks.
 - Pin every public theorem in its area's append-only `scripts/print_axioms/<Area>.lean`; keep `TDA.lean` and each `TDA/<Area>.lean` aggregator imports-only. Add modules to their owning area aggregator.
